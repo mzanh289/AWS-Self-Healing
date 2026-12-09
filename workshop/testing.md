@@ -8,10 +8,12 @@ Tài liệu này gồm hai phần: (1) Kiểm thử cục bộ offline không c�
 
 ## Phần A: Kiểm thử Offline tại máy cục bộ (Zero AWS/GitHub APIs)
 
-### 1. Chạy toàn bộ bộ unit test (9 files)
+### 1. Chạy toàn bộ bộ unit test (12 files)
+
+Dùng môi trường cô lập của repository (ví dụ `.venv\\Scripts\\python.exe` trên Windows) và không cài pytest global:
 
 ```powershell
-python -m pytest -q
+.venv\\Scripts\\python.exe -m pytest -q
 ```
 
 Bộ test bao gồm:
@@ -23,7 +25,10 @@ Bộ test bao gồm:
 - `tests/test_prompt_builder.py` — kiểm tra tách biệt `SYSTEM POLICY` và `INCIDENT DATA`, gắn nhãn file và giới hạn `max_input_chars`.
 - `tests/test_model_response_validation.py` — kiểm tra `fixtures/model_response_valid.json` và từ chối `fixtures/model_response_invalid.json`.
 - `tests/test_patch_validation.py` — kiểm tra patch hợp lệ từ `fixtures/broken_lambda.tf` -> `REQUIRED_BUCKET`, và từ chối path traversal, file ngoài allowlist, lệnh shell nguy hiểm.
-- `tests/test_github_payload.py` — kiểm tra format PR body 8 mục, payload commit, `load_github_token` từ chối `INITIALIZE_MANUALLY`, chống trùng lặp PR và toàn bộ pipeline offline.
+- `tests/test_gate2_regressions.py` — regression cho redaction, structured logging, timestamp fallback, tight evidence bounds và HCL comment safety.
+- `tests/test_github_payload.py` — kiểm tra format PR body 8 mục, payload commit, `load_github_token` từ chối `INITIALIZE_MANUALLY`, chống trùng lặp PR và client retry bằng fake HTTP.
+- `tests/test_config_contract.py` — kiểm tra defaults, environment keys, limits, region fallback và mock-vs-Bedrock mode gate mà không parse Terraform.
+- `tests/test_pipeline.py` — kiểm tra fake full pipeline: invalid event, duplicate PR before evidence/model, successful branch/commit/PR, branch retry without duplicate commit, strict response failure và injected fail-closed errors.
 
 ### 2. Kiểm tra biên dịch bytecode & JSON fixtures
 
@@ -35,6 +40,8 @@ python -m json.tool fixtures/model_response_invalid.json > $null
 ```
 
 ### 3. Chạy mô phỏng pipeline cục bộ với `MODEL_MODE=mock`
+
+Bộ test dùng fake CloudWatch Logs, fake Bedrock Converse và in-memory GitHub; không gọi AWS, Bedrock hoặc GitHub thật. `MODEL_MODE=mock` là lựa chọn offline mặc định. `MODEL_MODE=bedrock` chỉ kiểm tra adapter generic Converse bằng fake client; model ID cụ thể và quyền truy cập live chưa được xác minh.
 
 Bạn có thể chạy nhanh pipeline trong Python với `MODEL_MODE=mock` và client giả lập (không gọi AWS hay GitHub thật):
 

@@ -91,11 +91,14 @@ aws ssm put-parameter `
 Model trả về JSON thiếu một trong 7 khóa bắt buộc, đặt `requires_human_approval: false`, cố sửa file ngoài `allowed_files` (ví dụ `terraform/iam.tf`), hoặc sửa nội dung ngoài block `environment { variables = { ... } }`.
 
 ### Cách xử lý
-Đây là **hành vi an toàn có chủ đích** (Fail Safely) để ngăn AI tạo thay đổi vượt phạm vi. Kiểm tra log của Orchestrator (không chứa prompt/secret thô) để biết stage lỗi (`MODEL_RESPONSE_VALIDATED` / patch validation), tinh chỉnh `bedrock_model_id` sang model tuân thủ JSON tốt hơn nếu cần.
+Đây là **hành vi an toàn có chủ đích** (Fail Safely) để ngăn AI tạo thay đổi vượt phạm vi. Kiểm tra log của Orchestrator (không chứa prompt/secret thô) để biết stage lỗi (`MODEL_RESPONSE_VALIDATED` / patch validation). Trong offline mode, dùng mock hoặc fake Converse; production chỉ dùng generic Bedrock Converse và không có model ID cụ thể nào được live verify trong phạm vi này.
 
 ---
 
 ## 8. Lỗi chạy `pytest` hoặc `compileall` tại máy cục bộ
 
-- Nếu gặp `ModuleNotFoundError: No module named 'config'` khi chạy `pytest`: hãy chạy `python -m pytest -q` từ **thư mục gốc repository** (`d:\Project\AWS Self-Healing`) để `pyproject.toml` áp dụng `pythonpath = ["lambda/orchestrator"]`.
-- Nếu máy cục bộ chưa cài `boto3`: toàn bộ 9 tệp unit test trong `tests/` đều dùng fake client/dependency injection nên **không yêu cầu `boto3`** để chạy offline; chỉ cần cài `pytest` (hoặc `pip install -r requirements-dev.txt`).
+- Nếu gặp `ModuleNotFoundError: No module named 'pytest'`: tạo môi trường cô lập `.venv` trong repository và cài `requirements-dev.txt`; không cài dependency global. Trên Windows chạy `.venv\\Scripts\\python.exe -m pytest -q` từ **thư mục gốc repository**.
+- Nếu gặp `ModuleNotFoundError: No module named 'config'`: chạy từ thư mục gốc để `pyproject.toml` áp dụng `pythonpath = ["lambda/orchestrator"]`.
+- Bộ hiện tại có 12 test modules và dùng fake/dependency injection cho CloudWatch, SSM, Bedrock Converse và GitHub; các kiểm tra offline không gọi dịch vụ thật. `boto3` chỉ cần cho code path tạo client mặc định, không cần credentials để chạy test fake.
+- Nếu model adapter lỗi: kiểm tra fake Converse/schema trong test trước; adapter production là generic Bedrock Converse, model ID cụ thể và quyền truy cập chưa được live verify.
+- Nếu thiếu log lỗi, response schema sai hoặc patch vượt allowlist: pipeline fail closed, không tạo branch/commit/PR tiếp theo. Kiểm tra stage/code trong structured log, không in prompt, raw response hay secret.

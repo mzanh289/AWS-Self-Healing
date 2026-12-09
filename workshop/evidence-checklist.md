@@ -8,10 +8,10 @@ Sử dụng danh sách này để kiểm tra và thu thập đầy đủ bằng 
 
 ## 1. Minh chứng kiểm thử cục bộ (Offline)
 
-- [ ] Ảnh chụp kết quả chạy `python -m pytest -q` (tất cả unit test trong 9 file đều pass, 0 failed).
+- [ ] Ảnh chụp kết quả chạy `.venv\\Scripts\\python.exe -m pytest -q` (12 test modules; ghi số pass/fail thực tế, không suy đoán từ cache).
 - [ ] Ảnh chụp kết quả chạy `python -m compileall lambda tests` thành công.
 - [ ] Ảnh chụp kiểm tra JSON hợp lệ cho `fixtures/alarm_event.json`, `fixtures/model_response_valid.json`, `fixtures/model_response_invalid.json`.
-- [ ] Ảnh chụp chạy thử `MODEL_MODE=mock` tạo ra bản vá hợp lệ `REQUIRED_BUKET` -> `REQUIRED_BUCKET` trong bộ nhớ.
+- [ ] Ảnh chụp chạy thử `MODEL_MODE=mock` tạo ra bản vá hợp lệ `REQUIRED_BUKET` -> `REQUIRED_BUCKET` trong bộ nhớ; không chụp prompt, raw model response hoặc secret.
 
 ## 2. Minh chứng hạ tầng & cấu hình (Terraform & AWS Console)
 
