@@ -40,7 +40,7 @@ Mở `terraform/terraform.tfvars` (tệp này đã được liệt kê trong `.g
 
 ## Bước 2: Kiểm tra định dạng và hợp lệ hóa Terraform
 
-Chạy từ thư mục gốc repository (`d:\Project\AWS Self-Healing`):
+Chạy từ thư mục gốc repository (ví dụ `D:\CODE\AWS\AWS Self-Healing`):
 
 ```powershell
 terraform -chdir=terraform fmt -check -recursive
@@ -53,9 +53,13 @@ Kỳ vọng:
 - `init` tải xong provider `hashicorp/aws` (`~> 5.0`) và `hashicorp/archive` (`~> 2.4`).
 - `validate` trả về `Success! The configuration is valid.`
 
+`plan` chỉ là kiểm tra cấu trúc; dùng giá trị placeholder, không dùng credential thật. Không chạy `apply`/`destroy` trong bước kiểm tra. `terraform init` có thể tạo `.terraform/` và lockfile; kiểm tra policy repo trước khi đưa file sinh ra vào version control.
+
 ---
 
 ## Bước 3: Xem trước kế hoạch triển khai (`terraform plan`)
+
+Chỉ dùng `plan` sau khi owner đã xác nhận Bedrock model ID/profile, Converse support, region và IAM scope. Nếu lựa chọn chưa được xác nhận, chỉ dùng placeholder không apply được để kiểm tra cấu trúc; kế hoạch đó không chứng minh model tồn tại, đã bật hoặc được phép gọi.
 
 ```powershell
 terraform -chdir=terraform plan
@@ -69,6 +73,8 @@ Kiểm tra kỹ các tài nguyên sẽ được tạo:
 - 1 EventBridge Rule (`<project_name>-demo-alarm-rule`) + Target + `aws_lambda_permission`.
 - 1 SSM Parameter `SecureString` với giá trị khởi tạo giữ chỗ `INITIALIZE_MANUALLY`.
 
+Đối chiếu plan với các tài nguyên dự kiến; kiểm tra hai log group, Lambda environment variables, alarm dimension `FunctionName`, EventBridge alarm name/state filter, target và `aws_lambda_permission.source_arn`. Plan không xác nhận alarm transition hay event delivery thực tế. Không sửa lỗi demo có chủ đích `REQUIRED_BUKET`.
+
 Xác nhận trong `terraform/demo_lambda.tf` vẫn giữ biến cấu hình lỗi có chủ đích `REQUIRED_BUKET = "self-healing-demo"` để phục vụ kịch bản demo.
 
 ---
@@ -79,7 +85,7 @@ Xác nhận trong `terraform/demo_lambda.tf` vẫn giữ biến cấu hình lỗ
 terraform -chdir=terraform apply
 ```
 
-Nhập `yes` khi được hỏi. Sau khi hoàn tất, ghi nhận các giá trị non-secret từ `terraform -chdir=terraform output` (tên 2 Lambda, tên Alarm, tên EventBridge rule, tên SSM parameter).
+Nhập `yes` khi được hỏi. Sau khi hoàn tất, ghi nhận các giá trị non-secret từ `terraform -chdir=terraform output` (tên 2 Lambda, tên Alarm, tên EventBridge rule, tên SSM parameter). Việc apply chỉ được thực hiện sau owner authorization, review plan, xác nhận account/region/model, quyền GitHub tối thiểu và thiết lập budget alert; chưa có triển khai AWS nào được xác nhận trong repo này.
 
 ---
 

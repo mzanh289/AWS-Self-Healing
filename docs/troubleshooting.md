@@ -22,8 +22,8 @@ Hành vi kiểm tra quyền của Bedrock khác nhau giữa hai loại ID:
 
 ### Cách khắc phục
 - **Cách 1 (Khuyến nghị cho MVP):** Sử dụng **Direct Regional Foundation Model ID** có sẵn và đã bật Model Access trong đúng `var.aws_region` (ví dụ `us-east-1`).
-- **Cách 2 (Nếu bắt buộc dùng Cross-Region Inference Profile):** Giữ nguyên nguyên tắc Least Privilege (không dùng `*`), cập nhật bổ sung danh sách các Region đích cụ thể của profile đó vào statement `bedrock:InvokeModel` trong `terraform/iam.tf` (ví dụ thêm các ARN `arn:${data.aws_partition.current.partition}:bedrock:<target-region>::foundation-model/<underlying-model-id>`).
-- Đồng thời kiểm tra bạn đã bật **Model Access** cho model đó trong **Amazon Bedrock Console -> Model access** tại đúng `var.aws_region`.
+- **Cách 2 (chỉ sau khi được phê duyệt):** Không tự mở rộng quyền. Owner phải xác nhận inference profile ID, danh sách Region đích/model ARN chính xác và Person 2 phải rà soát thay đổi contract; khi được duyệt, chỉ thêm ARN cụ thể cần thiết vào statement `bedrock:InvokeModel` (không wildcard), rồi chạy lại `fmt`, `validate` và `plan`.
+- Việc chọn model, xác nhận Converse support, Model Access và IAM Region là điều kiện của owner trước khi dùng real `terraform.tfvars`/triển khai. Hiện chưa có model cụ thể được chọn hay xác thực.
 
 ---
 
