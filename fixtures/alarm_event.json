@@ -1,0 +1,46 @@
+{
+  "version": "0",
+  "id": "8f3c2a10-4b7d-4e9a-9c12-112233445566",
+  "detail-type": "CloudWatch Alarm State Change",
+  "source": "aws.cloudwatch",
+  "account": "123456789012",
+  "time": "2026-12-06T12:00:00Z",
+  "region": "us-east-1",
+  "resources": [
+    "arn:aws:cloudwatch:us-east-1:123456789012:alarm:aws-self-healing-agent-demo-errors"
+  ],
+  "detail": {
+    "alarmName": "aws-self-healing-agent-demo-errors",
+    "state": {
+      "value": "ALARM",
+      "reason": "Threshold Crossed: 1 out of the last 1 datapoints [1.0 (06/12/26 11:59:00)] was greater than or equal to the threshold (1.0) (minimum 1 datapoint for OK -> ALARM transition).",
+      "reasonData": "{\"version\":\"1.0\",\"queryDate\":\"2026-12-06T12:00:00.000+0000\",\"startDate\":\"2026-12-06T11:59:00.000+0000\",\"statistic\":\"Sum\",\"period\":60,\"recentDatapoints\":[1.0],\"threshold\":1.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-12-06T11:59:00.000+0000\",\"sampleCount\":1.0,\"value\":1.0}]}",
+      "timestamp": "2026-12-06T12:00:00.000+0000"
+    },
+    "previousState": {
+      "value": "OK",
+      "reason": "Threshold Crossed: 1 out of the last 1 datapoints [0.0 (06/12/26 11:58:00)] was less than the threshold (1.0).",
+      "timestamp": "2026-12-06T11:59:00.000+0000"
+    },
+    "configuration": {
+      "description": "Triggers when the Demo Lambda records at least 1 error in 60 seconds.",
+      "metrics": [
+        {
+          "id": "m1",
+          "metricStat": {
+            "metric": {
+              "namespace": "AWS/Lambda",
+              "name": "Errors",
+              "dimensions": {
+                "FunctionName": "aws-self-healing-agent-demo"
+              }
+            },
+            "period": 60,
+            "stat": "Sum"
+          },
+          "returnData": true
+        }
+      ]
+    }
+  }
+}

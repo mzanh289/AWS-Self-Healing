@@ -1,0 +1,151 @@
+# PR-Based AWS Self-Healing Agent for Lambda Incident Remediation
+
+## Tóm tắt dự án / Project Summary
+
+### 1. Tổng quan / Overview
+
+**Tiếng Việt**
+
+Dự án xây dựng một hệ thống Self-Healing Agent trên AWS có khả năng phát hiện sự cố của một AWS Lambda, thu thập bằng chứng từ CloudWatch, phân tích nguyên nhân gốc bằng Amazon Bedrock, sau đó tạo một Pull Request trên GitHub chứa bản vá đề xuất. Agent không sửa trực tiếp production và không tự động merge Pull Request. Con người luôn kiểm tra, phê duyệt và quyết định việc triển khai.
+
+**English**
+
+This project builds an AWS-based Self-Healing Agent that detects an AWS Lambda incident, collects evidence from CloudWatch, analyzes the root cause using Amazon Bedrock, and creates a GitHub Pull Request containing a proposed fix. The agent does not modify production directly and does not merge the Pull Request automatically. A human reviews, approves, and decides whether the fix should be deployed.
+
+### 2. Problem Statement / Bài toán
+
+Khi một Lambda bị lỗi, kỹ sư thường phải chuyển qua nhiều công cụ để đọc log, đối chiếu mã nguồn, kiểm tra Terraform và xác định nguyên nhân. Quy trình thủ công này tốn thời gian và dễ bỏ sót mối liên hệ giữa lỗi runtime và cấu hình hạ tầng.
+
+The project addresses the time-consuming and error-prone process of manually correlating runtime logs, application source code, and Infrastructure as Code configuration during a Lambda incident.
+
+### 3. Mục tiêu / Objectives
+
+- Phát hiện một sự cố Lambda bằng CloudWatch Logs, metrics và alarm.
+- Dùng EventBridge để kích hoạt quy trình phản ứng theo sự kiện.
+- Dùng một Orchestrator Lambda để thu thập log, mã nguồn và Terraform liên quan.
+- Dùng Amazon Bedrock (với `BEDROCK_MODEL_ID` cấu hình linh hoạt hoặc `MODEL_MODE=mock` khi test offline) để tạo phân tích nguyên nhân gốc và bản vá đề xuất.
+- Tự động tạo branch, commit và Pull Request trên GitHub.
+- Áp dụng Human-in-the-loop: Agent chỉ đề xuất thay đổi, không tự sửa production.
+- Minh họa monitoring, event-driven architecture, serverless, IaC, IAM, GenAI, security và cost awareness.
+
+### 4. Phạm vi đã chốt / Confirmed Scope
+
+Dự án chỉ triển khai **một kịch bản lỗi có kiểm soát**:
+
+```text
+Demo Lambda cố tình phát sinh lỗi
+        ↓
+CloudWatch Logs ghi nhận lỗi
+        ↓
+CloudWatch Alarm chuyển sang ALARM
+        ↓
+EventBridge phát hiện trạng thái ALARM
+        ↓
+Orchestrator Lambda được kích hoạt
+        ↓
+Agent lấy log lỗi + mã nguồn + Terraform
+        ↓
+Amazon Bedrock (hoặc mock adapter) phân tích nguyên nhân
+        ↓
+Validate schema & patch theo allowlist
+        ↓
+Agent tạo branch và Pull Request trên GitHub
+        ↓
+Con người kiểm tra và phê duyệt bản vá
+```
+
+Kịch bản lỗi sử dụng biến môi trường không khớp:
+
+```text
+Mã nguồn Lambda (lambda/demo/handler.py) yêu cầu REQUIRED_BUCKET
+Terraform (terraform/demo_lambda.tf) cấu hình nhầm REQUIRED_BUKET = "self-healing-demo"
+        ↓
+Lambda phát sinh KeyError: 'REQUIRED_BUCKET'
+        ↓
+Agent xác định hai tên biến không khớp
+        ↓
+Agent đề xuất sửa terraform/demo_lambda.tf thành REQUIRED_BUCKET
+```
+
+### 5. Dịch vụ sử dụng và Kiến trúc triển khai / AWS Services & Implementation Layout
+
+| Dịch vụ / Service | Vai trò / Role |
+|---|---|
+| AWS Lambda | Chạy Demo Lambda (`lambda/demo/handler.py`, Python 3.12) và Orchestrator Lambda (`lambda/orchestrator/`, 12 modules Python 3.12). |
+| Amazon CloudWatch Logs | Lưu log thực thi và lỗi của Demo Lambda và Orchestrator Lambda theo `log_retention_days`. |
+| Amazon CloudWatch Alarm | Theo dõi metric `AWS/Lambda` `Errors` (`>= 1` trong 60s) của Demo Lambda và chuyển sang `ALARM`. |
+| Amazon EventBridge | Rule lọc chính xác `aws.cloudwatch` / `CloudWatch Alarm State Change` / `ALARM` cho alarm của dự án và gọi Orchestrator Lambda. |
+| Amazon Bedrock | Phân tích log, mã nguồn, Terraform và sinh JSON response 7 trường có cấu trúc (`MODEL_MODE=bedrock`, đọc `BEDROCK_MODEL_ID` từ biến môi trường; có `MODEL_MODE=mock` cho kiểm thử offline). |
+| AWS Systems Manager Parameter Store Standard | Lưu GitHub token dạng `SecureString` (`INITIALIZE_MANUALLY` với `lifecycle { ignore_changes = [value] }`, cập nhật thủ công ngoài Terraform). |
+| GitHub | Lưu repository, branch (`agent/incident-lambda-env-<incident-id>`), commit và Pull Request qua REST API (`urllib.request`, không có thao tác merge/deploy). |
+| Terraform | Mô tả và tái lập toàn bộ tài nguyên AWS qua 12 file `.tf`, `terraform.tfvars.example` và 17 biến cấu hình. |
+
+### 6. Thành phần không thuộc MVP / Excluded from MVP
+
+Các thành phần sau chỉ được ghi vào **Future Improvements** (`docs/future-improvements.md`), không triển khai trong phiên bản đầu:
+
+- AWS Step Functions.
+- API Gateway.
+- EC2, RDS/Aurora và DynamoDB.
+- OpenSearch Serverless.
+- NAT Gateway hoặc VPC phức tạp.
+- AWS CodeBuild.
+- Multi-agent architecture.
+- Tự động merge Pull Request.
+- Tự động deploy production.
+- Phân tích toàn bộ repository hoặc sử dụng cửa sổ ngữ cảnh lớn không cần thiết.
+- Nhiều loại sự cố trong cùng một bài lab.
+
+### 7. Bảo mật và kiểm soát / Security and Controls
+
+- Không hard-code GitHub token, AWS credentials hoặc secret trong source code, Terraform, fixture hay tài liệu.
+- GitHub token được lưu trong SSM Parameter Store dưới dạng `SecureString` và chỉ đọc tại runtime qua `ssm:GetParameter`.
+- IAM Role của từng Lambda tuân thủ Least Privilege (Demo role chỉ ghi CloudWatch Logs vào log group riêng; Orchestrator role chỉ ghi log riêng, đọc log của Demo Lambda, đọc đúng SSM parameter ARN và gọi `bedrock:InvokeModel` giới hạn theo `var.bedrock_model_id` và `var.aws_region`).
+- Agent chỉ tạo Pull Request; không có quyền hoặc API method để merge hay deploy production.
+- Prompt gửi cho model tách biệt rõ `SYSTEM POLICY` và `INCIDENT DATA`, chạy `redact_text()` loại bỏ secret/token/AWS key/auth header trước khi gửi model hoặc ghi log cấu trúc (`StructuredLogger`).
+- Bản vá từ model phải vượt qua `response_validation.py` (đủ 7 trường, `requires_human_approval: true`) và `patch_validation.py` (chỉ sửa file `.tf` trong `allowed_files`, không path traversal, không sửa IAM/tài nguyên ngoài biến môi trường, không lệnh shell nguy hiểm, kiểm tra kích thước tối đa).
+- Kiểm tra chống trùng lặp branch và PR mở (`find_open_pull_request`, `branch_exists`) trước khi gọi model hoặc tạo mới trên GitHub.
+
+### 8. Kết quả mong đợi & Trạng thái kiểm thử / Expected Result & Verification Status
+
+**Tiếng Việt**
+
+Sau khi triển khai thủ công lên AWS và cấu hình SSM/GitHub token, người xem có thể quan sát được toàn bộ luồng từ Demo Lambda lỗi -> CloudWatch Alarm -> EventBridge -> Orchestrator Lambda -> Bedrock -> GitHub Pull Request (`REQUIRED_BUKET` -> `REQUIRED_BUCKET`) -> con người review -> cleanup.
+
+Ở trạng thái cục bộ hiện tại, dự án hỗ trợ kiểm thử offline đầy đủ qua `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`) và 9 tệp pytest unit test (`tests/`). Tích hợp thực tế với AWS, Amazon Bedrock và GitHub chưa được chạy kiểm chứng trực tiếp tại môi trường cục bộ do không có thông tin xác thực AWS/GitHub; người dùng thực hiện triển khai và kiểm thử E2E thủ công theo `workshop/deployment.md` và `workshop/testing.md`.
+
+**English**
+
+Once manually deployed to AWS and configured with an SSM GitHub token, the end-to-end flow demonstrates: intentional Demo Lambda failure -> CloudWatch Alarm (`ALARM`) -> EventBridge rule -> Orchestrator Lambda -> Amazon Bedrock analysis -> validated GitHub Pull Request (`REQUIRED_BUKET` -> `REQUIRED_BUCKET`) -> human review -> resource cleanup.
+
+In the local workspace, all business logic is verified offline using `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`), and 9 pytest unit test modules (`tests/`). Live AWS, Amazon Bedrock, and GitHub integrations have **not** been executed locally because real AWS/GitHub credentials are intentionally absent; follow `workshop/deployment.md` and `workshop/testing.md` for manual cloud verification.
+
+### 9. Tiêu chí hoàn thành / Acceptance Criteria
+
+- [x] Mã nguồn Demo Lambda (`lambda/demo/handler.py`), Orchestrator Lambda (12 modules trong `lambda/orchestrator/`), Terraform IaC (17 biến, Least Privilege IAM), fixtures tổng hợp và tài liệu song ngữ/Tiếng Việt được hoàn thiện trong repository.
+- [x] Bộ kiểm thử unit test offline (`tests/test_*.py`, 9 tệp) kiểm tra toàn bộ logic không gọi AWS/GitHub thật.
+- [ ] Triển khai thực tế (`terraform apply`), nạp GitHub token vào SSM, kích hoạt Demo Lambda thật trên AWS và xác minh Pull Request trực tiếp trên GitHub (thực hiện thủ công bởi người dùng có AWS/GitHub credentials).
+- [ ] Thu thập ảnh/video minh chứng (`workshop/evidence-checklist.md`), dọn dẹp tài nguyên (`terraform destroy`) và kiểm tra Billing sau demo.
+
+### 10. Chi phí / Cost Awareness
+
+Dự án ưu tiên serverless và chỉ kích hoạt Agent khi có incident. Lambda, CloudWatch, EventBridge và SSM có thể có chi phí thấp hoặc nằm trong hạn mức miễn phí tùy tài khoản, Region và mức sử dụng thực tế. Amazon Bedrock là thành phần tính phí theo token suy luận (input/output tokens). **Không cam kết dự án 100% Free Tier**; cần ước tính bằng AWS Pricing Calculator, tạo AWS Budget Alert và xóa tài nguyên ngay sau khi hoàn tất demo (xem `docs/cost-estimation.md`).
+
+The project is designed for low usage and short-lived deployment, but it must **not** be described as guaranteed 100% Free Tier. Bedrock inference is usage-based, and AWS service pricing depends on account status, Region, quotas, and actual usage.
+
+### 11. Deliverables / Sản phẩm bàn giao
+
+- Source code của Demo Lambda (`lambda/demo/`) và Orchestrator Lambda (`lambda/orchestrator/`).
+- Cấu hình Terraform tái lập được (`terraform/` với `terraform.tfvars.example` và 17 biến).
+- Fixtures tổng hợp (`fixtures/`) và bộ 9 tệp pytest unit test (`tests/`).
+- `README.md`, `summary.md`, `detailed-project-plan.md`.
+- Bộ tài liệu Workshop (`workshop/README.vi-en.md`, `prerequisites.md`, `deployment.md`, `testing.md`, `cleanup.md`, `evidence-checklist.md`).
+- Tài liệu kỹ thuật (`docs/security.md`, `docs/cost-estimation.md`, `docs/troubleshooting.md`, `docs/future-improvements.md`).
+
+### 12. Future Improvements
+
+Xem chi tiết tại [`docs/future-improvements.md`](docs/future-improvements.md): Step Functions, SQS, DynamoDB incident state, CodeBuild/GitHub Actions CI validation, GitHub App/OIDC, Bedrock Guardrails, hỗ trợ nhiều incident type, phê duyệt nhiều cấp, dashboard/notification và mở rộng nhiều workload.
+
+## Kết luận / Conclusion
+
+Phiên bản MVP giữ đúng phạm vi tối giản nhưng thể hiện trọn vẹn kiến trúc CloudOps Self-Healing hiện đại: monitoring, event-driven architecture, serverless, IaC, Least Privilege IAM, GenAI với prompt boundary & patch validation, Pull Request workflow, Human-in-the-loop và kiểm soát chi phí.

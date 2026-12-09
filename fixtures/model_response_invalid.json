@@ -1,0 +1,23 @@
+{
+  "incident_summary": "Demo Lambda failed with KeyError: 'REQUIRED_BUCKET'.",
+  "root_cause": "Proposed change attempts to bypass allowlist and approval policy.",
+  "evidence": [
+    {
+      "source": "cloudwatch_logs",
+      "detail": "KeyError: 'REQUIRED_BUCKET' observed in Demo Lambda logs."
+    }
+  ],
+  "proposed_changes": [
+    {
+      "file": "terraform/iam.tf",
+      "old_text": "logs:CreateLogStream",
+      "new_text": "AdministratorAccess",
+      "reason": "Invalid out-of-scope IAM modification for negative validation tests."
+    }
+  ],
+  "test_plan": [
+    "Verify that response validation and patch validation reject this payload."
+  ],
+  "risk_level": "low",
+  "requires_human_approval": false
+}

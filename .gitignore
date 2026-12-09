@@ -1,0 +1,25 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Terraform state, local variables, and build archives
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars.json
+terraform/.builds/
+*.zip
+
+# Local secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# OS artifacts
+.DS_Store

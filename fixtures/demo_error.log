@@ -1,0 +1,12 @@
+2026-12-06T11:59:05.102Z	START RequestId: 11111111-2222-3333-4444-555555555555 Version: $LATEST
+2026-12-06T11:59:05.105Z	[INFO]	Demo Lambda invoked request_id=11111111-2222-3333-4444-555555555555 required_bucket_present=False
+2026-12-06T11:59:05.106Z	[ERROR]	Missing required environment variable: REQUIRED_BUCKET (request_id=11111111-2222-3333-4444-555555555555)
+2026-12-06T11:59:05.107Z	[ERROR] KeyError: 'REQUIRED_BUCKET'
+Traceback (most recent call last):
+  File "/var/task/handler.py", line 24, in handler
+    bucket_name = os.environ["REQUIRED_BUCKET"]
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 714, in __getitem__
+KeyError: 'REQUIRED_BUCKET'
+2026-12-06T11:59:05.110Z	END RequestId: 11111111-2222-3333-4444-555555555555
+2026-12-06T11:59:05.110Z	REPORT RequestId: 11111111-2222-3333-4444-555555555555	Duration: 8.42 ms	Billed Duration: 9 ms	Memory Size: 128 MB	Max Memory Used: 36 MB	Init Duration: 112.15 ms

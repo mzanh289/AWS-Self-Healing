@@ -1,0 +1,33 @@
+{
+  "incident_summary": "Demo Lambda aws-self-healing-agent-demo failed with KeyError: 'REQUIRED_BUCKET' and triggered CloudWatch Alarm aws-self-healing-agent-demo-errors.",
+  "root_cause": "The Demo Lambda handler reads os.environ[\"REQUIRED_BUCKET\"], whereas terraform/demo_lambda.tf configures the misspelled environment variable REQUIRED_BUKET.",
+  "evidence": [
+    {
+      "source": "cloudwatch_logs",
+      "detail": "KeyError: 'REQUIRED_BUCKET' raised at bucket_name = os.environ[\"REQUIRED_BUCKET\"] in handler.py."
+    },
+    {
+      "source": "lambda/demo/handler.py",
+      "detail": "Handler accesses os.environ[\"REQUIRED_BUCKET\"] directly."
+    },
+    {
+      "source": "terraform/demo_lambda.tf",
+      "detail": "Terraform environment.variables sets REQUIRED_BUKET = \"self-healing-demo\" instead of REQUIRED_BUCKET."
+    }
+  ],
+  "proposed_changes": [
+    {
+      "file": "terraform/demo_lambda.tf",
+      "old_text": "REQUIRED_BUKET = \"self-healing-demo\"",
+      "new_text": "REQUIRED_BUCKET = \"self-healing-demo\"",
+      "reason": "Rename the misspelled environment variable REQUIRED_BUKET to REQUIRED_BUCKET to match lambda/demo/handler.py."
+    }
+  ],
+  "test_plan": [
+    "Run python -m pytest -q locally to verify unit tests pass.",
+    "Run terraform -chdir=terraform fmt -check -recursive and terraform -chdir=terraform validate.",
+    "After human review and merge, apply Terraform and invoke Demo Lambda to verify statusCode 200 and CloudWatch Alarm returning to OK."
+  ],
+  "risk_level": "low",
+  "requires_human_approval": true
+}
