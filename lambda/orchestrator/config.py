@@ -80,14 +80,14 @@ class OrchestratorConfig:
             raise ConfigurationError(
                 "BEDROCK_MODEL_ID must be non-empty when MODEL_MODE is 'bedrock'"
             )
-        if self.bedrock_max_output_tokens < 1:
-            raise ConfigurationError("bedrock_max_output_tokens must be >= 1")
+        if self.bedrock_max_output_tokens < 128:
+            raise ConfigurationError("bedrock_max_output_tokens must be >= 128")
         if self.log_lookback_minutes < 1:
             raise ConfigurationError("log_lookback_minutes must be >= 1")
         if self.max_log_lines < 1:
             raise ConfigurationError("max_log_lines must be >= 1")
-        if self.max_input_chars < 1:
-            raise ConfigurationError("max_input_chars must be >= 1")
+        if self.max_input_chars < 1000:
+            raise ConfigurationError("max_input_chars must be >= 1000")
         if self.max_patch_chars < 1:
             raise ConfigurationError("max_patch_chars must be >= 1")
         if not self.allowed_files:
@@ -117,13 +117,15 @@ class OrchestratorConfig:
         bedrock_model_id = (env_map.get("BEDROCK_MODEL_ID") or "").strip()
 
         bedrock_max_output_tokens = _parse_positive_int(
-            env_map, "BEDROCK_MAX_OUTPUT_TOKENS", 1500
+            env_map, "BEDROCK_MAX_OUTPUT_TOKENS", 1500, minimum=128
         )
         log_lookback_minutes = _parse_positive_int(
             env_map, "LOG_LOOKBACK_MINUTES", 15
         )
         max_log_lines = _parse_positive_int(env_map, "MAX_LOG_LINES", 50)
-        max_input_chars = _parse_positive_int(env_map, "MAX_INPUT_CHARS", 12000)
+        max_input_chars = _parse_positive_int(
+            env_map, "MAX_INPUT_CHARS", 12000, minimum=1000
+        )
         max_patch_chars = _parse_positive_int(env_map, "MAX_PATCH_CHARS", 2000)
         allowed_files = _parse_allowed_files(env_map.get("ALLOWED_FILES"))
 

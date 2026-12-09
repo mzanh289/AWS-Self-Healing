@@ -94,6 +94,27 @@ def test_invalid_runtime_limits_fail_closed(environment: dict[str, str]) -> None
         OrchestratorConfig.from_env(environment)
 
 
+@pytest.mark.parametrize(
+    "environment",
+    [
+        {"BEDROCK_MAX_OUTPUT_TOKENS": "127"},
+        {"MAX_INPUT_CHARS": "999"},
+    ],
+)
+def test_python_rejects_limits_below_terraform_minimums(environment: dict[str, str]) -> None:
+    """Python validation must match Terraform's 128-token and 1000-character minima."""
+    with pytest.raises(ConfigurationError):
+        OrchestratorConfig.from_env(environment)
+
+
+def test_python_accepts_terraform_minimum_limits() -> None:
+    config = OrchestratorConfig.from_env(
+        {"BEDROCK_MAX_OUTPUT_TOKENS": "128", "MAX_INPUT_CHARS": "1000"}
+    )
+    assert config.bedrock_max_output_tokens == 128
+    assert config.max_input_chars == 1000
+
+
 def test_bedrock_mode_requires_an_explicit_model_id_but_does_not_call_bedrock() -> None:
     """The config gate is offline-only and does not infer or verify a model identity."""
     with pytest.raises(ConfigurationError):

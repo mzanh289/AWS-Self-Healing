@@ -137,7 +137,7 @@ class BedrockModelClient:
         region: str = "us-east-1",
         max_output_tokens: int = 1500,
         bedrock_client: Any = None,
-        max_retries: int = 2,
+        max_retries: int = 1,
     ) -> None:
         if not isinstance(model_id, str) or not model_id.strip():
             raise ModelInvocationError("BEDROCK_MODEL_ID must be non-empty")
@@ -161,8 +161,8 @@ class BedrockModelClient:
             "bedrock-runtime",
             region_name=self.region,
             config=BotoConfig(
-                connect_timeout=5,
-                read_timeout=25,
+                connect_timeout=3,
+                read_timeout=20,
                 retries={"max_attempts": 1},
             ),
         )

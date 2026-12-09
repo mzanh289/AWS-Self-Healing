@@ -63,13 +63,20 @@ variable "github_token_parameter_name" {
 }
 
 variable "bedrock_model_id" {
-  description = "Amazon Bedrock foundation model ID or inference profile ID to invoke for root-cause analysis."
+  description = "Direct Amazon Bedrock foundation model ID. Use Nova Lite by default; select Nova Pro only when its optional IAM fallback permission is enabled."
   type        = string
+  default     = "amazon.nova-lite-v1:0"
 
   validation {
-    condition     = length(trimspace(var.bedrock_model_id)) > 0
-    error_message = "bedrock_model_id must not be empty."
+    condition     = contains(["amazon.nova-lite-v1:0", "amazon.nova-pro-v1:0"], trimspace(var.bedrock_model_id))
+    error_message = "bedrock_model_id must be amazon.nova-lite-v1:0 or amazon.nova-pro-v1:0."
   }
+}
+
+variable "enable_nova_pro_fallback" {
+  description = "Grant the Orchestrator the exact Nova Pro model ARN for a deliberate manual model switch. This does not enable automatic fallback."
+  type        = bool
+  default     = false
 }
 
 variable "log_retention_days" {
@@ -119,7 +126,7 @@ variable "orchestrator_lambda_memory_size" {
 variable "orchestrator_lambda_timeout" {
   description = "Execution timeout in seconds for the Orchestrator Lambda function."
   type        = number
-  default     = 60
+  default     = 120
 
   validation {
     condition     = var.orchestrator_lambda_timeout >= 10
@@ -172,7 +179,7 @@ variable "max_output_tokens" {
 }
 
 variable "allowed_files" {
-  description = "Allowlist of repository file paths that the Orchestrator may read and propose patches for."
+  description = "Allowlist of repository file paths the Orchestrator may read as evidence; patch validation independently restricts writes."
   type        = list(string)
   default = [
     "lambda/demo/handler.py",

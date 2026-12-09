@@ -4,6 +4,7 @@ resource "aws_lambda_function" "orchestrator" {
   role             = aws_iam_role.orchestrator_lambda.arn
   runtime          = "python3.12"
   handler          = "handler.handler"
+  architectures    = ["x86_64"]
   filename         = data.archive_file.orchestrator_lambda.output_path
   source_code_hash = data.archive_file.orchestrator_lambda.output_base64sha256
   memory_size      = var.orchestrator_lambda_memory_size
@@ -22,6 +23,7 @@ resource "aws_lambda_function" "orchestrator" {
       GITHUB_TOKEN_PARAMETER_NAME = var.github_token_parameter_name
       MODEL_MODE                  = "bedrock"
       BEDROCK_MODEL_ID            = var.bedrock_model_id
+      MAX_PATCH_CHARS             = "2000"
       BEDROCK_MAX_OUTPUT_TOKENS   = tostring(var.max_output_tokens)
       LOG_LOOKBACK_MINUTES        = tostring(var.log_lookback_minutes)
       MAX_LOG_LINES               = tostring(var.max_log_lines)

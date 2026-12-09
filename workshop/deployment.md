@@ -14,7 +14,7 @@ Sao chép tệp mẫu không chứa secret:
 Copy-Item terraform/terraform.tfvars.example terraform/terraform.tfvars
 ```
 
-Mở `terraform/terraform.tfvars` (tệp này đã được liệt kê trong `.gitignore` để tránh commit nhầm) và cấu hình đầy đủ **17 biến Terraform** theo bảng sau:
+Mở `terraform/terraform.tfvars` (tệp này đã được liệt kê trong `.gitignore` để tránh commit nhầm) và cấu hình đầy đủ **18 biến Terraform** theo bảng sau:
 
 | # | Biến Terraform | Kiểu | Mặc định | Ghi chú cấu hình |
 |---|---|---|---|---|
@@ -24,17 +24,18 @@ Mở `terraform/terraform.tfvars` (tệp này đã được liệt kê trong `.g
 | 4 | `github_repository` | `string` | *(Bắt buộc)* | Tên repository GitHub chứa mã nguồn dự án |
 | 5 | `github_base_branch` | `string` | `"main"` | Branch gốc nhận Pull Request |
 | 6 | `github_token_parameter_name` | `string` | `"/aws-self-healing-agent/github-token"` | Phải bắt đầu bằng `/` |
-| 7 | `bedrock_model_id` | `string` | *(Bắt buộc)* | Model ID trên Amazon Bedrock (xem lưu ý tại `workshop/prerequisites.md`) |
-| 8 | `log_retention_days` | `number` | `7` | Một trong các giá trị `1, 3, 5, 7, 14, 30` |
-| 9 | `demo_lambda_memory_size` | `number` | `128` | `>= 128` MB |
-| 10 | `demo_lambda_timeout` | `number` | `10` | `>= 1` giây |
-| 11 | `orchestrator_lambda_memory_size` | `number` | `256` | `>= 128` MB |
-| 12 | `orchestrator_lambda_timeout` | `number` | `60` | `>= 10` giây |
-| 13 | `log_lookback_minutes` | `number` | `15` | `>= 1` phút |
-| 14 | `max_log_lines` | `number` | `50` | `>= 1` dòng |
-| 15 | `max_input_chars` | `number` | `12000` | `>= 1000` ký tự |
-| 16 | `max_output_tokens` | `number` | `1500` | `>= 128` token |
-| 17 | `allowed_files` | `list(string)` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Danh sách file allowlist không rỗng |
+| 7 | `bedrock_model_id` | `string` | `amazon.nova-lite-v1:0` | Mặc định là Nova Lite direct; xác nhận account/Region trước khi triển khai. Chỉ chọn Nova Pro khi bật quyền fallback. |
+| 8 | `enable_nova_pro_fallback` | `bool` | `false` | Chỉ bật nếu cho phép operator chuyển thủ công sang Nova Pro; không bật automatic fallback. |
+| 9 | `log_retention_days` | `number` | `7` | Một trong các giá trị `1, 3, 5, 7, 14, 30` |
+| 10 | `demo_lambda_memory_size` | `number` | `128` | `>= 128` MB |
+| 11 | `demo_lambda_timeout` | `number` | `10` | `>= 1` giây |
+| 12 | `orchestrator_lambda_memory_size` | `number` | `256` | `>= 128` MB |
+| 13 | `orchestrator_lambda_timeout` | `number` | `120` | `>= 10` giây; Bedrock SDK timeout 3 s connect / 20 s read, tối đa một application retry |
+| 14 | `log_lookback_minutes` | `number` | `15` | `>= 1` phút |
+| 15 | `max_log_lines` | `number` | `50` | `>= 1` dòng |
+| 16 | `max_input_chars` | `number` | `12000` | `>= 1000` ký tự |
+| 17 | `max_output_tokens` | `number` | `1500` | `>= 128` token |
+| 18 | `allowed_files` | `list(string)` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Danh sách file allowlist không rỗng |
 
 ---
 
@@ -71,7 +72,7 @@ Kiểm tra kỹ các tài nguyên sẽ được tạo:
 - 2 CloudWatch Log Groups với `retention_in_days = var.log_retention_days`.
 - 1 CloudWatch Metric Alarm (`<project_name>-demo-errors`) trên metric `AWS/Lambda` `Errors >= 1`.
 - 1 EventBridge Rule (`<project_name>-demo-alarm-rule`) + Target + `aws_lambda_permission`.
-- 1 SSM Parameter `SecureString` với giá trị khởi tạo giữ chỗ `INITIALIZE_MANUALLY`.
+- Không tạo hoặc quản lý SSM parameter bằng Terraform; parameter `SecureString` phải được tạo/cập nhật ngoài Terraform theo quy trình quản lý secret được phê duyệt.
 
 Đối chiếu plan với các tài nguyên dự kiến; kiểm tra hai log group, Lambda environment variables, alarm dimension `FunctionName`, EventBridge alarm name/state filter, target và `aws_lambda_permission.source_arn`. Plan không xác nhận alarm transition hay event delivery thực tế. Không sửa lỗi demo có chủ đích `REQUIRED_BUKET`.
 
@@ -89,22 +90,13 @@ Nhập `yes` khi được hỏi. Sau khi hoàn tất, ghi nhận các giá trị
 
 ---
 
-## Bước 5: Nạp GitHub Token thật vào SSM Parameter Store (Thủ công)
+## Tiền điều kiện cho Bước 4: Provision GitHub token trong SSM ngoài Terraform
 
-Terraform cố tình dùng giá trị giữ chỗ `"INITIALIZE_MANUALLY"` kết hợp `lifecycle { ignore_changes = [value] }` để token thật không bao giờ nằm trong Terraform state hoặc file `.tfvars`.
+Thực hiện trước khi apply để parameter tồn tại trước khi có thể phát sinh invocation. Terraform không tạo hoặc quản lý parameter chứa token. Parameter `SecureString` phải được provision/rotate out-of-band bằng quy trình secret-safe đã được tổ chức phê duyệt; truyền cùng parameter path và Region đã cấu hình. Không đặt token thật trong `.tf`, `.tfvars`, command-line arguments, shell history, logs hoặc Terraform state; không dùng lệnh CLI có giá trị token literal. Không in giá trị parameter để xác minh.
 
-Thay `<YOUR_GITHUB_PAT_PLACEHOLDER>` bằng Fine-grained PAT thật của bạn và `<AWS_REGION>` bằng giá trị `var.aws_region` (ví dụ `us-east-1`), sau đó chạy:
+**Chuyển đổi từ cấu hình cũ:** nếu Terraform state hiện tại còn theo dõi `aws_ssm_parameter.github_token`, không chạy `terraform apply` sau khi bỏ resource cho đến khi operator có thẩm quyền rà soát state history và thực hiện migration state-only được phê duyệt để bỏ resource khỏi state mà không xóa parameter từ AWS. Không đọc/in secret value khi rà soát; nếu state có thể đã chứa token thật, xử lý theo quy trình incident/secret rotation. Việc migration này không được thực hiện trong task R0.
 
-```powershell
-aws ssm put-parameter `
-  --name "/aws-self-healing-agent/github-token" `
-  --type "SecureString" `
-  --value "<YOUR_GITHUB_PAT_PLACEHOLDER>" `
-  --overwrite `
-  --region us-east-1
-```
-
-> **Cảnh báo bảo mật:** Không lưu lệnh chứa token thật vào file trong repository hoặc lịch sử shell công khai. Kiểm tra lại metadata (không in value):
+Đảm bảo parameter tồn tại trước khi bật Lambda trigger. Xác minh metadata (tên, loại, Region; tuyệt đối không in value) bằng quy trình được phê duyệt:
 
 ```powershell
 aws ssm describe-parameters `

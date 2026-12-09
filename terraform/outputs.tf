@@ -49,6 +49,6 @@ output "eventbridge_rule_arn" {
 }
 
 output "github_token_parameter_name" {
-  description = "SSM Parameter Store path for the GitHub token placeholder (secret value omitted)."
-  value       = aws_ssm_parameter.github_token.name
+  description = "Configured out-of-band SSM Parameter Store path for the GitHub token (secret value omitted)."
+  value       = var.github_token_parameter_name
 }
