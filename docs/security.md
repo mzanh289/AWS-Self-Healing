@@ -14,7 +14,13 @@ Tài liệu này mô tả các cơ chế bảo mật được áp dụng xuyên 
 | **Orchestrator Role (Read Token)** | `ssm:GetParameter` | Chỉ `local.ssm_parameter_arn` | Không `ssm:GetParametersByPath` hoặc `*` |
 | **Orchestrator Role (Bedrock)** | `bedrock:InvokeModel` | Chỉ `foundation-model/<var.bedrock_model_id>` và `inference-profile/<var.bedrock_model_id>` trong `var.aws_region` | Không `bedrock:*` trên toàn tài khoản |
 
-Tuyệt đối không dùng `AdministratorAccess`, `iam:*`, hoặc `lambda:*` trên toàn tài khoản.
+Các quyền trong bảng là **execution roles của Lambda**, không phải quyền deployer. Tuyệt đối không gắn `AdministratorAccess`, `iam:*`, hoặc `lambda:*` toàn tài khoản cho các Lambda.
+
+### 1.1. Deployer identity và ranh giới triển khai
+
+Identity chạy Terraform là riêng biệt với hai execution role ở trên. Deployer chỉ nên có các thao tác vòng đời/đọc trạng thái cần thiết cho đúng stack: Lambda, IAM role/inline policy, log group/metric alarm, EventBridge rule/target, SSM parameter và các thao tác đọc Terraform refresh (ví dụ `sts:GetCallerIdentity` cùng API `Describe`/`Get` liên quan). Hãy giới hạn ARN theo account, region, tên/prefix dự án khi API hỗ trợ; một số API tạo resource hoặc `Describe` không hỗ trợ resource-level scope, nên chỉ các action bắt buộc đó mới có thể cần `Resource: "*"` và phải được giải thích/review riêng. Không thay thế giới hạn action bằng wildcard service actions.
+
+`iam:PassRole` chỉ được cho phép trên đúng hai role `${project_name}-demo-role` và `${project_name}-orchestrator-role`, với điều kiện service đích là `lambda.amazonaws.com` (`iam:PassedToService`) nếu phù hợp. Policy deployer cuối cùng phụ thuộc API/provider version, account SCP và permission boundary; cần administrator của account review trước apply. Không đưa policy deployer vào execution role của Lambda.
 
 ---
 

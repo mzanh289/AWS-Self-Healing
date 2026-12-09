@@ -8,17 +8,19 @@ github_repository           = "aws-self-healing-agent"
 github_base_branch          = "main"
 github_token_parameter_name = "/aws-self-healing-agent/github-token"
 
-# Set this to the Bedrock model ID or inference profile ID enabled in your target region
-# (for example, the Amazon Ergo model ID or another supported Converse API model ID in your account).
+# Required at deployment time. No Bedrock model is selected or verified by this sample.
+# Choose an enabled model/profile that supports the Converse API only after the project owner
+# confirms the exact ID, region and IAM resource scope. Local/offline mode remains MODEL_MODE=mock;
+# Terraform currently deploys MODEL_MODE=bedrock.
 #
 # IAM behavior note (regional foundation model ID vs cross-region inference profile ID):
 # - iam.tf strictly scopes bedrock:InvokeModel to var.aws_region for both:
 #     arn:<partition>:bedrock:<aws_region>::foundation-model/<bedrock_model_id>
 #     arn:<partition>:bedrock:<aws_region>:<account_id>:inference-profile/<bedrock_model_id>
 # - Using a direct regional foundation model ID works directly with this single-region IAM policy.
-# - If you specify a cross-region inference profile ID (e.g., us.*), AWS Bedrock routes requests
-#   to destination regions and may also require foundation-model invoke permissions in those
-#   destination regions depending on your AWS account SCP/IAM setup.
+# - If you specify a cross-region inference profile ID, AWS Bedrock may require foundation-model
+#   invoke permissions in destination regions. Do not expand IAM automatically; get approval and
+#   list only the exact approved model ARNs/regions before changing the policy.
 bedrock_model_id = "<replace-with-enabled-bedrock-model-id>"
 
 log_retention_days              = 7
