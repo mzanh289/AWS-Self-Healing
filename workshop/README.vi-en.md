@@ -41,7 +41,7 @@
        ├── Reads CloudWatch Logs (bounded lookback & lines)
        ├── Reads allowlisted files from GitHub & GitHub PAT from SSM SecureString
        ├── Redacts secrets & builds isolated prompt (SYSTEM POLICY vs INCIDENT DATA)
-       ├── Invokes Amazon Bedrock (MODEL_MODE=bedrock) or Mock (MODEL_MODE=mock)
+       ├── Invokes generic Bedrock Converse (MODEL_MODE=bedrock) or Mock (MODEL_MODE=mock)
        ├── Validates 7-key JSON response & .tf env-var patch scope
        └── Creates branch agent/incident-lambda-env-<id>, commit, and GitHub PR
                                 │
@@ -58,7 +58,7 @@
 |---|---|---|
 | 1 | [`workshop/prerequisites.md`](prerequisites.md) | Công cụ cần cài, quyền AWS/GitHub, lưu ý `var.bedrock_model_id` (direct foundation model vs cross-region inference profile). |
 | 2 | [`workshop/deployment.md`](deployment.md) | Cấu hình 17 biến trong `terraform.tfvars`, chạy `terraform init/validate/plan/apply`, nạp GitHub token vào SSM bằng AWS CLI. |
-| 3 | [`workshop/testing.md`](testing.md) | Chạy unit test offline (`pytest`), mô phỏng `MODEL_MODE=mock`, kích hoạt sự cố thật trên AWS và xác minh Pull Request. |
+| 3 | [`workshop/testing.md`](testing.md) | Chạy 12 test modules offline với fake clients, mô phỏng `MODEL_MODE=mock`, và hướng dẫn live verification chưa được xác minh. |
 | 4 | [`workshop/evidence-checklist.md`](evidence-checklist.md) | Danh mục ảnh chụp màn hình và nhật ký cần thu thập để báo cáo. |
 | 5 | [`workshop/cleanup.md`](cleanup.md) | Xóa tài nguyên bằng `terraform destroy`, xóa SSM parameter, thu hồi GitHub token và kiểm tra Billing. |
 

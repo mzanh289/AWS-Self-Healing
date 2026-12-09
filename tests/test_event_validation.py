@@ -123,6 +123,27 @@ def test_rejects_mismatched_function_name_dimension() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "mutator",
+    [
+        lambda event: event["detail"]["configuration"]["metrics"][0]["metricStat"]["metric"].pop("dimensions"),
+        lambda event: event["detail"]["configuration"].update({"metrics": [{"metricStat": {}}]}),
+        lambda event: event["detail"]["configuration"].update({"metrics": []}),
+    ],
+)
+def test_rejects_missing_or_malformed_function_name_dimension(mutator: Any) -> None:
+    """Expected-function validation must fail closed when no usable dimension is present."""
+    event = _load_alarm_fixture()
+    mutator(event)
+
+    with pytest.raises(EventValidationError):
+        validate_alarm_event(
+            event,
+            expected_alarm_name="aws-self-healing-agent-demo-errors",
+            expected_function_name="aws-self-healing-agent-demo",
+        )
+
+
 def test_config_from_env_validation_rejects_invalid_settings() -> None:
     """OrchestratorConfig validates model_mode, bedrock_model_id, and integer bounds."""
     with pytest.raises(ConfigurationError):

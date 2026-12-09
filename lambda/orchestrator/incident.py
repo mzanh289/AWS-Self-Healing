@@ -133,7 +133,11 @@ def validate_alarm_event(
 
     if expected_function_name:
         function_names = _extract_function_names(detail)
-        if function_names and any(fn != expected_function_name for fn in function_names):
+        if not function_names:
+            raise EventValidationError(
+                "Event must include a usable FunctionName metric dimension"
+            )
+        if any(fn != expected_function_name for fn in function_names):
             raise EventValidationError(
                 f"Mismatched FunctionName dimension: expected {expected_function_name!r}, "
                 f"got {function_names!r}"
