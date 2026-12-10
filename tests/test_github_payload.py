@@ -24,6 +24,7 @@ from errors import (  # noqa: E402
     EventValidationError,
     GitHubClientError,
 )
+import github_client as github_module  # noqa: E402
 from github_client import (  # noqa: E402
     GitHubClient,
     build_commit_payload,
@@ -137,6 +138,9 @@ class InMemoryGitHubClient:
     def branch_exists(self, branch_name: str) -> bool:
         return branch_name in self.existing_branches
 
+    def verify_branch_provenance(self, branch_name: str, expected_paths: list[str]) -> bool:
+        return branch_name in self.existing_branches
+
     def find_open_pull_request(self, branch_name: str) -> dict[str, Any] | None:
         for pr in self.open_prs:
             if pr.get("head_branch") == branch_name:
@@ -235,6 +239,36 @@ def test_format_pr_body_contains_all_required_sections_and_redacts_secrets() -> 
     assert "ghp_1234567890abcdef1234567890abcdef1234" not in body
 
 
+def test_pr_body_enforces_utf8_byte_limit(monkeypatch):
+    event = json.loads((FIXTURES_DIR / "alarm_event.json").read_text(encoding="utf-8"))
+    incident = build_incident_context(event, OrchestratorConfig.from_env({"MODEL_MODE": "mock"}))
+    payload = json.loads((FIXTURES_DIR / "model_response_valid.json").read_text(encoding="utf-8"))
+    response = parse_and_validate_response(payload)
+    monkeypatch.setattr(github_module, "MAX_PR_BODY_BYTES", 100)
+
+    with pytest.raises(GitHubClientError, match="byte limit"):
+        format_pr_body(incident, response, [])
+
+
+def test_pr_body_renders_model_text_inertly() -> None:
+    event = json.loads((FIXTURES_DIR / "alarm_event.json").read_text(encoding="utf-8"))
+    incident = build_incident_context(
+        event, OrchestratorConfig.from_env({"MODEL_MODE": "mock"}), correlation_id="corr-safe"
+    )
+    payload = json.loads((FIXTURES_DIR / "model_response_valid.json").read_text(encoding="utf-8"))
+    payload["incident_summary"] = "Click [here](https://evil.example) @everyone\n## Fake section <img src=x>"
+    payload["root_cause"] = "`code` **bold**"
+    payload["evidence"][0]["detail"] = "[phish](https://evil.example)"
+    response = parse_and_validate_response(payload)
+    body = format_pr_body(incident, response, [])
+    assert "[here](https://evil.example)" not in body
+    assert r"\@everyone" in body
+    assert "<img" not in body
+    assert "## Fake section" not in body
+    assert "Click \\[here\\]\\(https://evil\\.example\\)" in body
+    assert "## Human Approval Required" in body
+
+
 def test_build_commit_and_pull_request_payloads() -> None:
     """Commit payload encodes UTF-8 content as base64 ASCII and PR payload sets branches."""
     content = 'REQUIRED_BUCKET = "self-healing-demo" # utf8: tiếng Việt\n'
@@ -279,6 +313,150 @@ def test_load_github_token_reads_ssm_and_rejects_placeholder_without_leak() -> N
     with pytest.raises((GitHubClientError, ConfigurationError)) as exc_info:
         load_github_token("/aws-self-healing-agent/github-token", ssm_client=err_ssm)
     assert "ghp_secret_in_err_12345678" not in str(exc_info.value)
+
+
+def test_create_branch_reconciles_concurrent_branch_creation_conflict() -> None:
+    branch = "agent/incident-lambda-env-test"
+
+    def responder(req: urllib.request.Request) -> Any:
+        if req.get_method() == "POST":
+            return _http_error(req.full_url, 422, {"message": "Reference already exists"})
+        if req.get_method() == "GET" and "/git/ref/heads/main" in req.full_url:
+            return FakeHTTPResponse(200, {"object": {"sha": "main-sha"}})
+        if req.get_method() == "GET" and "/git/ref/heads/" in req.full_url:
+            return FakeHTTPResponse(200, {"ref": f"refs/heads/{branch}"})
+        return _http_error(req.full_url, 404, {"message": "unexpected"})
+
+    opener = FakeHTTPOpener(responder)
+    client = GitHubClient("owner", "repo", "token", http_opener=opener)
+
+    result = client.create_branch(branch)
+
+    assert result["ref"] == f"refs/heads/{branch}"
+    assert len(opener.requests) == 3  # base SHA, failed create, then existence check
+
+
+@pytest.mark.parametrize(("status", "expected"), [("ahead", True), ("identical", True), ("diverged", False), ("behind", False)])
+def test_branch_provenance_requires_branch_comparable_to_configured_base(status: str, expected: bool) -> None:
+    branch = "agent/incident-lambda-env-test"
+    opener = FakeHTTPOpener(lambda req: FakeHTTPResponse(200, {
+        "status": status,
+        "total_commits": 1,
+        "files": [{"filename": "terraform/demo_lambda.tf"}],
+    }))
+    client = GitHubClient("owner", "repo", "token", base_branch="main", http_opener=opener)
+    assert client.verify_branch_provenance(branch, ["terraform/demo_lambda.tf"]) is expected
+    assert "/compare/main...agent%2Fincident-lambda-env-test" in opener.requests[0].full_url
+
+
+def test_branch_provenance_rejects_unexpected_changed_paths() -> None:
+    opener = FakeHTTPOpener(lambda req: FakeHTTPResponse(200, {
+        "status": "ahead", "total_commits": 1,
+        "files": [{"filename": "terraform/iam.tf"}],
+    }))
+    client = GitHubClient("owner", "repo", "token", http_opener=opener)
+    assert not client.verify_branch_provenance(
+        "agent/incident-lambda-env-test", ["terraform/demo_lambda.tf"]
+    )
+
+
+@pytest.mark.parametrize(
+    "mutate,expected",
+    [
+        ({}, True),
+        ({"head_ref": "other"}, False),
+        ({"head_sha": ""}, False),
+        ({"head_repo": "other/repo"}, False),
+        ({"base_ref": "release"}, False),
+        ({"base_repo": "other/repo"}, False),
+        ({"state": "missing"}, False),
+    ],
+)
+def test_pull_request_identity_requires_repository_branch_base_and_sha(mutate, expected):
+    client = GitHubClient("owner", "repo", "token", base_branch="main")
+    values = {
+        "head_ref": "agent/incident-123",
+        "head_sha": "abc123",
+        "head_repo": "owner/repo",
+        "base_ref": "main",
+        "base_repo": "owner/repo",
+    }
+    values.update(mutate)
+    pull = {
+        "state": values.get("state", "open"),
+        "head": {"ref": values["head_ref"], "sha": values["head_sha"], "repo": {"full_name": values["head_repo"]}},
+        "base": {"ref": values["base_ref"], "repo": {"full_name": values["base_repo"]}},
+    }
+
+    assert client.verify_pull_request_identity(pull, "agent/incident-123", "main") is expected
+
+
+@pytest.mark.parametrize(
+    "remote_sha,expected",
+    [("same-sha", True), ("newer-sha", False), (None, False)],
+)
+def test_pull_request_head_must_match_current_branch_ref(remote_sha, expected):
+    branch = "agent/incident-lambda-env-test"
+
+    def responder(req):
+        if req.get_method() == "GET" and "/git/ref/heads/" in req.full_url:
+            if remote_sha is None:
+                return _http_error(req.full_url, 404, {"message": "Not Found"})
+            return FakeHTTPResponse(200, {"object": {"sha": remote_sha}})
+        return _http_error(req.full_url, 404, {"message": "unexpected"})
+
+    client = GitHubClient("owner", "repo", "token", http_opener=FakeHTTPOpener(responder))
+    pull = {"head": {"sha": "same-sha"}}
+
+    assert client.verify_pull_request_head_current(pull, branch) is expected
+
+
+def test_github_write_operations_call_ownership_guard_after_preflight_reads():
+    order = []
+
+    def responder(req):
+        order.append(req.get_method())
+        if req.get_method() == "GET":
+            return FakeHTTPResponse(200, {"object": {"sha": "base-sha"}})
+        return FakeHTTPResponse(201, {"number": 1})
+
+    client = GitHubClient("owner", "repo", "token", http_opener=FakeHTTPOpener(responder))
+    guard = lambda: order.append("GUARD")
+
+    client.create_branch("agent/incident-test", before_write=guard)
+    assert order == ["GET", "GUARD", "POST"]
+    order.clear()
+    client.create_pull_request("title", "agent/incident-test", "body", before_write=guard)
+    assert order == ["GUARD", "POST"]
+
+
+def test_create_pull_request_reconciles_duplicate_creation_conflict() -> None:
+    branch = "agent/incident-lambda-env-test"
+
+    def responder(req: urllib.request.Request) -> Any:
+        if req.get_method() == "POST":
+            return _http_error(req.full_url, 422, {"message": "Validation Failed"})
+        if req.get_method() == "GET" and "/pulls?" in req.full_url:
+            return FakeHTTPResponse(200, [{"number": 17, "head": {"ref": branch}}])
+        return _http_error(req.full_url, 404, {"message": "unexpected"})
+
+    opener = FakeHTTPOpener(responder)
+    client = GitHubClient("owner", "repo", "token", http_opener=opener)
+
+    result = client.create_pull_request("title", branch, "body")
+
+    assert result["number"] == 17
+    assert len(opener.requests) == 2
+
+
+def test_non_idempotent_post_is_not_retried_after_server_error() -> None:
+    opener = FakeHTTPOpener(lambda req: _http_error(req.full_url, 503, {"message": "unavailable"}))
+    client = GitHubClient("owner", "repo", "token", http_opener=opener, max_retries=2)
+
+    with pytest.raises(GitHubClientError):
+        client.create_pull_request("title", "branch", "body")
+
+    assert len(opener.requests) == 1
 
 
 def test_github_client_operations_retries_no_token_leak_and_no_merge_methods() -> None:

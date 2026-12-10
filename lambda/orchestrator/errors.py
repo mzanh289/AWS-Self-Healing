@@ -106,5 +106,7 @@ class GitHubClientError(OrchestratorError):
         *,
         stage: str = "PULL_REQUEST_CREATED",
         code: str = "GITHUB_CLIENT_ERROR",
+        status_code: int | None = None,
     ) -> None:
         super().__init__(message, stage=stage, code=code)
+        self.status_code = status_code

@@ -70,6 +70,8 @@ class OrchestratorConfig:
     github_base_branch: str = "main"
     github_token_parameter_name: str = "/aws-self-healing-agent/github-token"
     github_api_base_url: str = "https://api.github.com"
+    coordination_table_name: str = ""
+    coordination_lease_seconds: int = 180
 
     def __post_init__(self) -> None:
         if self.model_mode not in VALID_MODEL_MODES:
@@ -92,6 +94,8 @@ class OrchestratorConfig:
             raise ConfigurationError("max_patch_chars must be >= 1")
         if not self.allowed_files:
             raise ConfigurationError("allowed_files must not be empty")
+        if self.coordination_lease_seconds < 1:
+            raise ConfigurationError("coordination_lease_seconds must be positive")
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> OrchestratorConfig:
@@ -141,6 +145,10 @@ class OrchestratorConfig:
             .strip()
             .rstrip("/")
         )
+        coordination_table_name = (env_map.get("COORDINATION_TABLE_NAME") or "").strip()
+        coordination_lease_seconds = _parse_positive_int(
+            env_map, "COORDINATION_LEASE_SECONDS", 180
+        )
 
         return cls(
             project_name=project_name,
@@ -161,4 +169,6 @@ class OrchestratorConfig:
             github_base_branch=github_base_branch,
             github_token_parameter_name=github_token_parameter_name,
             github_api_base_url=github_api_base_url,
+            coordination_table_name=coordination_table_name,
+            coordination_lease_seconds=coordination_lease_seconds,
         )

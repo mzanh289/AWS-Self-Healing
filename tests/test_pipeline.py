@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +17,7 @@ if str(ORCHESTRATOR_DIR) not in sys.path:
     sys.path.insert(0, str(ORCHESTRATOR_DIR))
 
 from config import OrchestratorConfig  # noqa: E402
+from coordination import Lease, LeaseBusyError  # noqa: E402
 from errors import (  # noqa: E402
     EvidenceCollectionError,
     EventValidationError,
@@ -64,6 +67,7 @@ class FakeGitHubClient:
         *,
         branches: dict[str, dict[str, str]] | None = None,
         open_prs: list[dict[str, Any]] | None = None,
+        closed_prs: list[dict[str, Any]] | None = None,
         fail_on: str | None = None,
     ) -> None:
         self.base_files = dict(base_files)
@@ -71,6 +75,7 @@ class FakeGitHubClient:
             branch: dict(files) for branch, files in (branches or {}).items()
         }
         self.open_prs = list(open_prs or [])
+        self.closed_prs = list(closed_prs or [])
         self.fail_on = fail_on
         self.calls: list[tuple[str, str]] = []
         self.created_branches: list[str] = []
@@ -80,6 +85,13 @@ class FakeGitHubClient:
     def _fail(self, operation: str) -> None:
         if self.fail_on == operation:
             raise GitHubClientError(f"fake GitHub failure at {operation}")
+
+    def find_closed_pull_request(self, branch_name: str) -> dict[str, Any] | None:
+        self.calls.append(("closed_pr_check", branch_name))
+        return next(
+            (pr for pr in self.closed_prs if pr.get("head_branch") == branch_name),
+            None,
+        )
 
     def get_file_content(self, path: str, ref: str | None = None) -> dict[str, str]:
         operation = "evidence" if ref == "main" else "branch_content"
@@ -97,11 +109,19 @@ class FakeGitHubClient:
         self.calls.append(("branch_exists", branch_name))
         return branch_name in self.branches
 
+    def verify_branch_provenance(self, branch_name: str, expected_paths: list[str]) -> bool:
+        return branch_name in self.branches
+
     def find_open_pull_request(self, branch_name: str) -> dict[str, Any] | None:
         self._fail("duplicate_check")
         self.calls.append(("duplicate_check", branch_name))
         for pr in self.open_prs:
-            if pr.get("head_branch") == branch_name or pr.get("head") == branch_name:
+            head = pr.get("head")
+            if (
+                pr.get("head_branch") == branch_name
+                or pr.get("head") == branch_name
+                or (isinstance(head, dict) and head.get("ref") == branch_name)
+            ):
                 return pr
         return None
 
@@ -282,6 +302,152 @@ def test_duplicate_pr_stops_before_evidence_and_model() -> None:
     assert github.created_prs == []
 
 
+def test_closed_pull_request_with_retained_branch_fails_closed_for_manual_recovery() -> None:
+    event = _load_event()
+    config = _mock_config()
+    incident = build_incident_context(event, config, correlation_id="corr-closed")
+    branch_name = build_branch_name(incident.incident_id)
+    github = FakeGitHubClient(
+        _load_files(),
+        closed_prs=[{"number": 12, "html_url": "https://example.invalid/pull/12", "head_branch": branch_name}],
+    )
+    logs = FakeLogsClient(_load_log_events())
+    bedrock = FakeBedrockClient(_fake_converse_response())
+
+    result = run_pipeline(
+        event,
+        **_run_kwargs(config=config, logs=logs, github=github, bedrock=bedrock),
+    )
+
+    assert result["status"] == "closed_pr"
+    assert result["pull_request_number"] == 12
+    assert logs.calls == []
+    assert bedrock.calls == []
+    assert github.created_branches == []
+    assert github.commits == []
+    assert github.created_prs == []
+
+
+def test_two_overlapping_invocations_are_serialized_by_incident_lease() -> None:
+    class MemoryLeaseStore:
+        def __init__(self):
+            self.active = set()
+            self.lock = threading.Lock()
+
+        def acquire(self, incident_id, owner):
+            with self.lock:
+                if incident_id in self.active:
+                    raise LeaseBusyError("busy")
+                self.active.add(incident_id)
+            return Lease(incident_id, owner, 9999999999)
+
+        def assert_owned(self, lease):
+            assert lease.incident_id in self.active
+
+        def begin_pr_create(self, lease):
+            self.assert_owned(lease)
+
+        def resolve_pr_create(self, lease):
+            self.assert_owned(lease)
+
+        def release(self, lease):
+            with self.lock:
+                self.active.remove(lease.incident_id)
+
+    github = FakeGitHubClient(_load_files())
+    logs = FakeLogsClient(_load_log_events())
+    store = MemoryLeaseStore()
+    kwargs = _run_kwargs(config=_mock_config(), logs=logs, github=github)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(
+            lambda _: run_pipeline(
+                _load_event(), coordination_store=store, **kwargs
+            ),
+            range(12),
+        ))
+    assert len(github.created_prs) == 1
+    assert any(result["status"] == "created" for result in results)
+    assert all(result["status"] in {"created", "duplicate", "in_progress"} for result in results)
+
+
+def test_existing_branch_with_unverifiable_provenance_fails_closed() -> None:
+    event = _load_event()
+    config = _mock_config()
+    incident = build_incident_context(event, config, correlation_id="corr-stale-branch")
+    branch_name = build_branch_name(incident.incident_id)
+    github = FakeGitHubClient(_load_files(), branches={branch_name: _load_files()})
+    github.verify_branch_provenance = lambda branch, paths: False
+    with pytest.raises(GitHubClientError, match="provenance"):
+        run_pipeline(
+            event,
+            **_run_kwargs(config=config, logs=FakeLogsClient(_load_log_events()), github=github),
+        )
+    assert github.commits == []
+    assert github.created_prs == []
+
+
+def test_open_pr_with_missing_head_sha_is_not_reported_as_duplicate() -> None:
+    event = _load_event()
+    config = _mock_config()
+    incident = build_incident_context(event, config, correlation_id="corr-missing-head")
+    branch_name = build_branch_name(incident.incident_id)
+    github = FakeGitHubClient(
+        _load_files(), open_prs=[{"number": 52, "head": {"ref": branch_name, "sha": None}}]
+    )
+    result = run_pipeline(
+        event,
+        **_run_kwargs(config=config, logs=FakeLogsClient(_load_log_events()), github=github),
+    )
+    assert result["status"] == "unactionable_pr"
+    assert github.created_branches == []
+    assert github.commits == []
+
+
+def test_closed_pr_transition_between_preflight_and_creation_stops_new_pr() -> None:
+    class ClosesDuringRun(FakeGitHubClient):
+        def __init__(self, branch):
+            super().__init__(_load_files())
+            self.branch = branch
+            self.closed_checks = 0
+
+        def find_closed_pull_request(self, branch_name):
+            self.closed_checks += 1
+            if self.closed_checks >= 2:
+                return {"number": 54, "html_url": "https://example.invalid/pull/54", "head_branch": branch_name}
+            return None
+
+    event = _load_event()
+    config = _mock_config()
+    incident = build_incident_context(event, config, correlation_id="corr-transition")
+    github = ClosesDuringRun(build_branch_name(incident.incident_id))
+    result = run_pipeline(
+        event,
+        **_run_kwargs(config=config, logs=FakeLogsClient(_load_log_events()), github=github),
+    )
+    assert result["status"] == "closed_pr"
+    assert github.created_prs == []
+
+
+def test_merged_pull_request_is_distinguished_from_unmerged_closed_pr() -> None:
+    event = _load_event()
+    config = _mock_config()
+    incident = build_incident_context(event, config, correlation_id="corr-merged")
+    branch_name = build_branch_name(incident.incident_id)
+    github = FakeGitHubClient(
+        _load_files(),
+        closed_prs=[{
+            "number": 53, "html_url": "https://example.invalid/pull/53",
+            "head_branch": branch_name, "merged_at": "2026-12-10T12:00:00Z",
+        }],
+    )
+    result = run_pipeline(
+        event,
+        **_run_kwargs(config=config, logs=FakeLogsClient(_load_log_events()), github=github),
+    )
+    assert result["status"] == "merged_pr"
+    assert github.created_branches == []
+
+
 def test_success_creates_expected_branch_commit_and_human_review_pr() -> None:
     """The offline happy path creates one branch, one safe commit, and one open PR."""
     config = _mock_config()
@@ -391,6 +557,165 @@ def test_injected_pipeline_failures_stop_without_later_side_effects(
     elif failure_stage == "pull_request":
         assert len(github.created_branches) == 1
         assert len(github.commits) == 1
+
+
+def test_collector_to_bedrock_payload_contains_no_supported_synthetic_secrets() -> None:
+    files = _load_files()
+    files["lambda/demo/handler.py"] += (
+        "\n# DB_PASSWORD=PipeSecret123!\n"
+        "# DATABASE_URL=postgresql://alice:PipePass123!@db.internal:5432/app\n"
+        "# client_secret: ClientSecret123!\n"
+    )
+    logs = FakeLogsClient(_load_log_events() + [
+        {"message": "ERROR Bearer LogBearerSecret12345"},
+        {"message": "AWS_SESSION_TOKEN: SessionSecret12345"},
+    ])
+    github = FakeGitHubClient(files)
+    bedrock = FakeBedrockClient(_fake_converse_response())
+    run_pipeline(
+        _load_event(),
+        **_run_kwargs(config=_bedrock_config(), logs=logs, github=github, bedrock=bedrock),
+    )
+    payload_text = json.dumps(bedrock.calls[0], ensure_ascii=False)
+    for secret in (
+        "PipeSecret123!", "PipePass123!", "ClientSecret123!",
+        "LogBearerSecret12345", "SessionSecret12345",
+    ):
+        assert secret not in payload_text
+    assert "REDACTED_DATABASE_URL" in payload_text
+    assert "REDACTED_AUTH_HEADER" in payload_text
+
+
+def test_partial_multi_file_commit_then_timeout_recovers_remaining_file_only() -> None:
+    config = OrchestratorConfig.from_env({
+        "MODEL_MODE": "mock",
+        "GITHUB_OWNER": "example-owner",
+        "GITHUB_REPOSITORY": "example-repository",
+        "GITHUB_BASE_BRANCH": "main",
+        "ALLOWED_FILES": "terraform/demo_lambda.tf,terraform/variables.tf",
+    })
+    files = _load_files()
+    files["terraform/variables.tf"] = (
+        'resource "aws_lambda_function" "demo" {\n'
+        '  environment {\n    variables = {\n      SECOND = "one"\n    }\n  }\n}\n'
+    )
+    response = json.loads((FIXTURES_DIR / "model_response_valid.json").read_text(encoding="utf-8"))
+    response["proposed_changes"].append({
+        "file": "terraform/variables.tf",
+        "old_text": 'SECOND = "one"',
+        "new_text": 'SECOND = "two"',
+        "reason": "Change the second allowlisted value",
+    })
+
+    class PartialCommitGitHub(FakeGitHubClient):
+        def __init__(self):
+            super().__init__(files)
+            self.partial_applied = False
+
+        def commit_file_changes(self, branch_name, patches, commit_message):
+            if not self.partial_applied and len(patches) == 2:
+                self.partial_applied = True
+                first = patches[0]
+                self.commits.append((branch_name, [first], commit_message))
+                self.branches[branch_name][first.file] = first.updated_content
+                raise GitHubClientError("synthetic timeout after first file commit")
+            return super().commit_file_changes(branch_name, patches, commit_message)
+
+    github = PartialCommitGitHub()
+    logs = FakeLogsClient(_load_log_events())
+    with pytest.raises(GitHubClientError, match="first file"):
+        run_pipeline(
+            _load_event(),
+            **_run_kwargs(config=config, logs=logs, github=github, mock_response=response),
+        )
+    result = run_pipeline(
+        _load_event(),
+        **_run_kwargs(config=config, logs=logs, github=github, mock_response=response),
+    )
+    assert result["status"] == "created"
+    assert len(github.commits) == 2
+    assert len(github.commits[0][1]) == len(github.commits[1][1]) == 1
+    assert github.commits[0][1][0].file == "terraform/demo_lambda.tf"
+    assert github.commits[1][1][0].file == "terraform/variables.tf"
+    assert github.branches[result["branch_name"]]["terraform/variables.tf"].find('SECOND = "two"') >= 0
+
+
+@pytest.mark.parametrize("operation", ["branch", "commit", "pull_request"])
+def test_applied_side_effect_then_timeout_recovers_without_duplicate_write(operation: str) -> None:
+    class PendingCoordinationStore:
+        def __init__(self):
+            self.pending = False
+
+        def acquire(self, incident_id, owner):
+            return Lease(incident_id, owner, 9999999999, self.pending)
+
+        def assert_owned(self, lease):
+            assert lease.lease_until == 9999999999
+
+        def begin_pr_create(self, lease):
+            self.pending = True
+
+        def resolve_pr_create(self, lease):
+            self.pending = False
+
+        def release(self, lease):
+            return None
+
+    class ApplyThenTimeoutGitHub(FakeGitHubClient):
+        def __init__(self) -> None:
+            super().__init__(_load_files())
+            self.failed_after_effect = False
+            self.open_checks = 0
+
+        def find_open_pull_request(self, branch_name):
+            result = super().find_open_pull_request(branch_name)
+            self.open_checks += 1
+            if operation == "pull_request" and self.failed_after_effect and self.open_checks == 3:
+                # Simulate GitHub's list endpoint lagging after the create applied.
+                return None
+            return result
+
+        def create_branch(self, branch_name):
+            result = super().create_branch(branch_name)
+            if operation == "branch" and not self.failed_after_effect:
+                self.failed_after_effect = True
+                raise GitHubClientError("synthetic timeout after branch applied")
+            return result
+
+        def commit_file_changes(self, branch_name, patches, commit_message):
+            result = super().commit_file_changes(branch_name, patches, commit_message)
+            if operation == "commit" and not self.failed_after_effect:
+                self.failed_after_effect = True
+                raise GitHubClientError("synthetic timeout after commit applied")
+            return result
+
+        def create_pull_request(self, title, head_branch, body, base_branch=None):
+            result = super().create_pull_request(title, head_branch, body, base_branch)
+            if operation == "pull_request" and not self.failed_after_effect:
+                self.failed_after_effect = True
+                raise GitHubClientError("synthetic timeout after PR applied")
+            return result
+
+    github = ApplyThenTimeoutGitHub()
+    logs = FakeLogsClient(_load_log_events())
+    store = PendingCoordinationStore()
+    kwargs = _run_kwargs(config=_mock_config(), logs=logs, github=github)
+    if operation in {"branch", "commit"}:
+        with pytest.raises(GitHubClientError, match="after"):
+            run_pipeline(_load_event(), coordination_store=store, **kwargs)
+        result = run_pipeline(_load_event(), coordination_store=store, **kwargs)
+        assert result["status"] == "created"
+        assert len(github.commits) == 1
+        assert len(github.created_branches) == 1
+    else:
+        first = run_pipeline(_load_event(), coordination_store=store, **kwargs)
+        assert first["status"] == "manual_recovery_required"
+        assert store.pending is True
+        result = run_pipeline(_load_event(), coordination_store=store, **kwargs)
+        assert result["status"] == "duplicate"
+        assert store.pending is False
+        assert len(github.commits) == 1
+    assert len(github.created_prs) == 1
 
 
 def test_invalid_model_response_fails_before_branch_creation() -> None:
