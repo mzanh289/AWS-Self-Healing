@@ -8,7 +8,7 @@ Tài liệu này gồm hai phần: (1) Kiểm thử cục bộ offline không c�
 
 ## Phần A: Kiểm thử Offline tại máy cục bộ (Zero AWS/GitHub APIs)
 
-### 1. Chạy toàn bộ bộ unit test (12 files)
+### 1. Chạy toàn bộ bộ unit test (13 files)
 
 Dùng môi trường cô lập của repository (ví dụ `.venv\\Scripts\\python.exe` trên Windows) và không cài pytest global:
 
@@ -29,6 +29,7 @@ Bộ test bao gồm:
 - `tests/test_github_payload.py` — kiểm tra format PR body 8 mục, payload commit, `load_github_token` từ chối `INITIALIZE_MANUALLY`, chống trùng lặp PR và client retry bằng fake HTTP.
 - `tests/test_config_contract.py` — kiểm tra defaults, environment keys, limits, region fallback và mock-vs-Bedrock mode gate mà không parse Terraform.
 - `tests/test_pipeline.py` — kiểm tra fake full pipeline: invalid event, duplicate PR before evidence/model, successful branch/commit/PR, branch retry without duplicate commit, strict response failure và injected fail-closed errors.
+- `tests/test_infrastructure_contract.py` — kiểm tra kiến trúc Lambda, environment contract, IAM Bedrock direct-model scope, SSM boundary và packaging-related Terraform settings.
 
 ### 2. Kiểm tra biên dịch bytecode & JSON fixtures
 
@@ -76,6 +77,18 @@ print('Patched file:', patches[0].file)
 print('Contains REQUIRED_BUCKET:', 'REQUIRED_BUCKET' in patches[0].updated_content)
 "
 ```
+
+---
+
+## Ranh giới vận hành và rủi ro còn lại / Operational Boundaries and Residual Risks
+
+- EventBridge delivery is at-least-once/best-effort. The Orchestrator supports sequential duplicate and retry checks through the deterministic branch, open-PR lookup and content comparison; it does not provide a durable concurrent lock.
+- If a Pull Request is closed while its branch remains, an operator must review or remove the retained branch before retrying. The MVP does not auto-delete branches or auto-recover closed PRs.
+- Redaction is heuristic and bounded. It covers known token/key/header patterns but is not a guarantee for novel encodings; keep evidence allowlists narrow and never intentionally provide secrets.
+- `ALLOWED_FILES` controls evidence reads. Patch validation is narrower: only allowlisted Terraform environment assignments are patchable. The demo Python handler is evidence-only.
+- Every generated change remains a human-reviewed Pull Request. The Orchestrator has no auto-merge, `terraform apply`, or deployment path.
+
+These limitations require named owner/security acceptance before live deployment; this guide does not grant deployment authorization.
 
 ---
 

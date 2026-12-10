@@ -99,6 +99,6 @@ Model trả về JSON thiếu một trong 7 khóa bắt buộc, đặt `requires
 
 - Nếu gặp `ModuleNotFoundError: No module named 'pytest'`: tạo môi trường cô lập `.venv` trong repository và cài `requirements-dev.txt`; không cài dependency global. Trên Windows chạy `.venv\\Scripts\\python.exe -m pytest -q` từ **thư mục gốc repository**.
 - Nếu gặp `ModuleNotFoundError: No module named 'config'`: chạy từ thư mục gốc để `pyproject.toml` áp dụng `pythonpath = ["lambda/orchestrator"]`.
-- Bộ hiện tại có 12 test modules và dùng fake/dependency injection cho CloudWatch, SSM, Bedrock Converse và GitHub; các kiểm tra offline không gọi dịch vụ thật. `boto3` chỉ cần cho code path tạo client mặc định, không cần credentials để chạy test fake.
+- Bộ hiện tại có 13 test modules và dùng fake/dependency injection cho CloudWatch, SSM, Bedrock Converse và GitHub; các kiểm tra offline không gọi dịch vụ thật. `boto3` chỉ cần cho code path tạo client mặc định, không cần credentials để chạy test fake.
 - Nếu model adapter lỗi: kiểm tra fake Converse/schema trong test trước; adapter production là generic Bedrock Converse, model ID cụ thể và quyền truy cập chưa được live verify.
 - Nếu thiếu log lỗi, response schema sai hoặc patch vượt allowlist: pipeline fail closed, không tạo branch/commit/PR tiếp theo. Kiểm tra stage/code trong structured log, không in prompt, raw response hay secret.

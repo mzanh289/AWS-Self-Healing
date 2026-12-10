@@ -26,8 +26,8 @@ Identity chạy Terraform là riêng biệt với hai execution role ở trên. 
 
 ## 2. Quản lý Secret và Chống rò rỉ vào Terraform State
 
-1. **Không dùng `data "aws_ssm_parameter"` trong Terraform:** Nếu dùng data source đọc parameter SecureString, giá trị token sẽ bị ghi dạng plain text vào tệp `terraform.tfstate`. Thay vào đó, `terraform/ssm.tf` tạo parameter với giá trị khởi tạo giữ chỗ `"INITIALIZE_MANUALLY"` và cấu hình `lifecycle { ignore_changes = [value] }`.
-2. **Nạp token thủ công ngoài Terraform:** Người dùng dùng `aws ssm put-parameter --type SecureString` để cập nhật PAT thật sau khi `terraform apply`.
+1. **Không dùng `data "aws_ssm_parameter"` trong Terraform:** Nếu dùng data source đọc parameter SecureString, giá trị token sẽ bị ghi dạng plain text vào tệp `terraform.tfstate`. MVP hiện không để Terraform tạo hoặc quản lý resource chứa token; parameter phải được provision/rotate ngoài Terraform theo quy trình được phê duyệt.
+2. **Nạp token thủ công ngoài Terraform:** Operator dùng quy trình secret-safe được phê duyệt (ví dụ `aws ssm put-parameter --type SecureString`) để provision hoặc rotate PAT trước khi bật invocation; không đưa giá trị token vào Terraform.
 3. **Từ chối giá trị placeholder khi chạy:** `load_github_token()` trong `lambda/orchestrator/github_client.py` từ chối ngay nếu giá trị đọc được là rỗng hoặc `"INITIALIZE_MANUALLY"`, và không đưa giá trị token vào thông báo lỗi.
 4. **Không truyền token qua biến môi trường Lambda:** Orchestrator chỉ nhận tên tham số (`GITHUB_TOKEN_PARAMETER_NAME`) và giải mã token trong bộ nhớ khi cần gọi GitHub API.
 5. **Không lộ token trong đối tượng hoặc log:** `GitHubClient.__repr__` che kín token; `StructuredLogger` tự động loại bỏ/che các khóa nhạy cảm (`authorization`, `token`, `secret`, `password`, `api_key`, `private_key`, `prompt`, `raw_response`, `system_prompt`, `user_prompt`).

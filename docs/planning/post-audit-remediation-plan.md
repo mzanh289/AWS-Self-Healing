@@ -121,6 +121,20 @@ Priority definitions: **P0 — blocker** before proceeding to deployment readine
 - **Definition of Done:** Risks, mitigations, incident/recovery procedure and acceptance are recorded; no assumption of durable lock or perfect secret detection; deployment checklist has explicit credentials, permissions, cost and authorization gates.
 - **Access:** No live access for documentation/tests; deployment approvals are separate and do not authorize execution here.
 
+## 8. R1 Execution Status — 2026-12-10
+
+The R1 execution was performed on `feature/self-healing-agent` under the assignment restrictions: no AWS, Bedrock or GitHub API calls; no Terraform plan, apply or destroy; no state, credentials or secret-bearing tfvars inspection; no commit or push.
+
+| Task | Status | Evidence / remaining gate |
+|---|---|---|
+| R1-1 — Lock file | **PASS locally; maintainer review pending** | `terraform/.terraform.lock.hcl` is tracked and pins AWS 5.100.0 and archive 2.8.1 under the declared constraints. It was not hand-edited. |
+| R1-2 — Reproducible Terraform validation | **PASS** | Terraform v1.17.3 passed `fmt -check -recursive`, `init -lockfile=readonly` and `validate` using a local provider mirror. No plan/apply/destroy was run. |
+| R1-3 — Terraform-produced Lambda ZIP | **BLOCKED** | A temporary archive-only harness initialized, but `terraform console` returned `archive_file` outputs as `known after apply`; the assignment prohibits the graph evaluation needed to materialize the provider ZIP. No false Terraform-artifact claim is made. |
+| R1-4 — Documentation drift | **PASS for maintained docs** | Current maintained docs now use 13 test modules, 18 Terraform variables, 11 `.tf` files, generic Bedrock Converse wording and out-of-band SSM lifecycle. Historical audit/plan snapshots retain historical findings. |
+| R1-5 — Operational risk acceptance | **DOCUMENTED / NOT ACCEPTED** | Concurrency, closed-PR recovery, heuristic redaction and read-vs-write allowlist risks are documented. Named owner/security acceptance is still required; deployment gates remain open. |
+
+See the complete execution evidence and operator handoff in [`r1-post-merge-remediation-execution-report.md`](../reports/r1-post-merge-remediation-execution-report.md).
+
 ### P2 — Post-MVP unless risk owner requires earlier work
 
 #### R2-1 — Improve duplicate-delivery and closed-PR recovery

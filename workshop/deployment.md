@@ -80,6 +80,10 @@ Xác nhận trong `terraform/demo_lambda.tf` vẫn giữ biến cấu hình lỗ
 
 ---
 
+## Deployment gate trước Bước 4
+
+Không chạy `terraform apply` cho đến khi có đủ: shared contract sign-off; owner-approved Bedrock model/Region/routing and exact IAM scope; authorized review of any legacy SSM state ownership; approved GitHub repository and least-privilege credential; budget/cost boundary; and named acceptance of the documented concurrency, closed-PR recovery, heuristic-redaction and patch-boundary risks. This R1 work performed no deployment and does not grant authorization.
+
 ## Bước 4: Triển khai hạ tầng (`terraform apply`)
 
 ```powershell

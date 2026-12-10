@@ -76,9 +76,9 @@ Agent đề xuất sửa terraform/demo_lambda.tf thành REQUIRED_BUCKET
 | Amazon CloudWatch Alarm | Theo dõi metric `AWS/Lambda` `Errors` (`>= 1` trong 60s) của Demo Lambda và chuyển sang `ALARM`. |
 | Amazon EventBridge | Rule lọc chính xác `aws.cloudwatch` / `CloudWatch Alarm State Change` / `ALARM` cho alarm của dự án và gọi Orchestrator Lambda. |
 | Amazon Bedrock | Phân tích log, mã nguồn, Terraform và sinh JSON response 7 trường có cấu trúc (`MODEL_MODE=bedrock`, đọc `BEDROCK_MODEL_ID` từ biến môi trường; có `MODEL_MODE=mock` cho kiểm thử offline). |
-| AWS Systems Manager Parameter Store Standard | Lưu GitHub token dạng `SecureString` (`INITIALIZE_MANUALLY` với `lifecycle { ignore_changes = [value] }`, cập nhật thủ công ngoài Terraform). |
+| AWS Systems Manager Parameter Store Standard | GitHub token dạng `SecureString` được provision/rotate ngoài Terraform; Terraform chỉ dùng parameter path cho runtime/IAM. |
 | GitHub | Lưu repository, branch (`agent/incident-lambda-env-<incident-id>`), commit và Pull Request qua REST API (`urllib.request`, không có thao tác merge/deploy). |
-| Terraform | Mô tả và tái lập toàn bộ tài nguyên AWS qua 12 file `.tf`, `terraform.tfvars.example` và 17 biến cấu hình. |
+| Terraform | Mô tả và tái lập toàn bộ tài nguyên AWS qua 11 file `.tf`, `terraform.tfvars.example` và 18 biến cấu hình. |
 
 ### 6. Thành phần không thuộc MVP / Excluded from MVP
 
@@ -112,18 +112,18 @@ Các thành phần sau chỉ được ghi vào **Future Improvements** (`docs/fu
 
 Sau khi triển khai thủ công lên AWS và cấu hình SSM/GitHub token, người xem có thể quan sát được toàn bộ luồng từ Demo Lambda lỗi -> CloudWatch Alarm -> EventBridge -> Orchestrator Lambda -> Bedrock -> GitHub Pull Request (`REQUIRED_BUKET` -> `REQUIRED_BUCKET`) -> con người review -> cleanup.
 
-Ở trạng thái cục bộ hiện tại, dự án hỗ trợ kiểm thử offline đầy đủ qua `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`) và 9 tệp pytest unit test (`tests/`). Tích hợp thực tế với AWS, Amazon Bedrock và GitHub chưa được chạy kiểm chứng trực tiếp tại môi trường cục bộ do không có thông tin xác thực AWS/GitHub; người dùng thực hiện triển khai và kiểm thử E2E thủ công theo `workshop/deployment.md` và `workshop/testing.md`.
+Ở trạng thái cục bộ hiện tại, dự án hỗ trợ kiểm thử offline qua `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`) và 13 test module pytest (`tests/`). Bộ kiểm thử đã chạy bằng Python 3.12.5/pytest 9.2.0 với 110 test pass trong phiên R1; tích hợp thực tế với AWS, Amazon Bedrock và GitHub chưa được chạy.
 
 **English**
 
 Once manually deployed to AWS and configured with an SSM GitHub token, the end-to-end flow demonstrates: intentional Demo Lambda failure -> CloudWatch Alarm (`ALARM`) -> EventBridge rule -> Orchestrator Lambda -> Amazon Bedrock analysis -> validated GitHub Pull Request (`REQUIRED_BUKET` -> `REQUIRED_BUCKET`) -> human review -> resource cleanup.
 
-In the local workspace, all business logic is verified offline using `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`), and 9 pytest unit test modules (`tests/`). Live AWS, Amazon Bedrock, and GitHub integrations have **not** been executed locally because real AWS/GitHub credentials are intentionally absent; follow `workshop/deployment.md` and `workshop/testing.md` for manual cloud verification.
+In the local workspace, all business logic is verified offline using `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`), and 13 pytest test modules (`tests/`). Live AWS, Amazon Bedrock, and GitHub integrations have **not** been executed locally because real AWS/GitHub credentials are intentionally absent; follow `workshop/deployment.md` and `workshop/testing.md` for manual cloud verification.
 
 ### 9. Tiêu chí hoàn thành / Acceptance Criteria
 
-- [x] Mã nguồn Demo Lambda (`lambda/demo/handler.py`), Orchestrator Lambda (12 modules trong `lambda/orchestrator/`), Terraform IaC (17 biến, Least Privilege IAM), fixtures tổng hợp và tài liệu song ngữ/Tiếng Việt được hoàn thiện trong repository.
-- [x] Bộ kiểm thử unit test offline (`tests/test_*.py`, 9 tệp) kiểm tra toàn bộ logic không gọi AWS/GitHub thật.
+- [x] Mã nguồn Demo Lambda (`lambda/demo/handler.py`), Orchestrator Lambda (12 modules trong `lambda/orchestrator/`), Terraform IaC (18 biến, Least Privilege IAM), fixtures tổng hợp và tài liệu song ngữ/Tiếng Việt được hoàn thiện trong repository.
+- [x] Bộ kiểm thử unit test offline (`tests/test_*.py`, 13 test module) kiểm tra toàn bộ logic không gọi AWS/GitHub thật.
 - [ ] Triển khai thực tế (`terraform apply`), nạp GitHub token vào SSM, kích hoạt Demo Lambda thật trên AWS và xác minh Pull Request trực tiếp trên GitHub (thực hiện thủ công bởi người dùng có AWS/GitHub credentials).
 - [ ] Thu thập ảnh/video minh chứng (`workshop/evidence-checklist.md`), dọn dẹp tài nguyên (`terraform destroy`) và kiểm tra Billing sau demo.
 
@@ -136,8 +136,8 @@ The project is designed for low usage and short-lived deployment, but it must **
 ### 11. Deliverables / Sản phẩm bàn giao
 
 - Source code của Demo Lambda (`lambda/demo/`) và Orchestrator Lambda (`lambda/orchestrator/`).
-- Cấu hình Terraform tái lập được (`terraform/` với `terraform.tfvars.example` và 17 biến).
-- Fixtures tổng hợp (`fixtures/`) và bộ 9 tệp pytest unit test (`tests/`).
+- Cấu hình Terraform tái lập được (`terraform/` với `terraform.tfvars.example` và 18 biến).
+- Fixtures tổng hợp (`fixtures/`) và bộ 13 test module pytest (`tests/`).
 - `README.md`, `summary.md`, `detailed-project-plan.md`.
 - Bộ tài liệu Workshop (`workshop/README.vi-en.md`, `prerequisites.md`, `deployment.md`, `testing.md`, `cleanup.md`, `evidence-checklist.md`).
 - Tài liệu kỹ thuật (`docs/security.md`, `docs/cost-estimation.md`, `docs/troubleshooting.md`, `docs/future-improvements.md`).

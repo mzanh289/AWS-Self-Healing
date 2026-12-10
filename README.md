@@ -54,7 +54,7 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 ├── terraform/                       # IaC Terraform theo nguyên tắc Least Privilege
 │   ├── versions.tf
 │   ├── providers.tf
-│   ├── variables.tf                 # Khai báo đủ 17 biến cấu hình
+│   ├── variables.tf                 # Khai báo 18 biến cấu hình
 │   ├── locals.tf
 │   ├── data.tf
 │   ├── outputs.tf
@@ -63,7 +63,6 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 │   ├── orchestrator_lambda.tf
 │   ├── cloudwatch.tf
 │   ├── eventbridge.tf
-│   ├── ssm.tf
 │   └── terraform.tfvars.example
 ├── fixtures/                        # Dữ liệu mẫu tổng hợp 100%, không chứa secret
 │   ├── alarm_event.json
@@ -72,7 +71,7 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 │   ├── broken_lambda.tf
 │   ├── model_response_valid.json
 │   └── model_response_invalid.json
-├── tests/                           # 9 file unit test pytest chạy offline hoàn toàn
+├── tests/                           # 13 test module pytest chạy offline hoàn toàn
 │   ├── test_demo_handler.py
 │   ├── test_event_validation.py
 │   ├── test_incident_context.py
@@ -81,7 +80,11 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 │   ├── test_prompt_builder.py
 │   ├── test_model_response_validation.py
 │   ├── test_patch_validation.py
-│   └── test_github_payload.py
+│   ├── test_github_payload.py
+│   ├── test_gate2_regressions.py
+│   ├── test_config_contract.py
+│   ├── test_pipeline.py
+│   └── test_infrastructure_contract.py
 ├── workshop/                        # Hướng dẫn thực hành từng bước
 │   ├── README.vi-en.md              # Mục lục Workshop song ngữ Việt - Anh
 │   ├── prerequisites.md
@@ -122,7 +125,7 @@ python -m json.tool fixtures/model_response_invalid.json > $null
 
 ---
 
-## 4. Cấu hình Terraform & SSM (17 biến)
+## 4. Cấu hình Terraform & SSM (18 biến)
 
 Trước khi triển khai thủ công lên AWS, sao chép tệp mẫu và điền giá trị phù hợp:
 
@@ -130,7 +133,7 @@ Trước khi triển khai thủ công lên AWS, sao chép tệp mẫu và điề
 Copy-Item terraform/terraform.tfvars.example terraform/terraform.tfvars
 ```
 
-Danh sách 17 biến trong `terraform/variables.tf`:
+Danh sách 18 biến trong `terraform/variables.tf`:
 
 | # | Tên biến | Mặc định | Mô tả ngắn |
 |---|---|---|---|
@@ -140,19 +143,20 @@ Danh sách 17 biến trong `terraform/variables.tf`:
 | 4 | `github_repository` | *(Bắt buộc)* | Tên repository GitHub mục tiêu |
 | 5 | `github_base_branch` | `"main"` | Nhánh gốc để mở Pull Request |
 | 6 | `github_token_parameter_name` | `"/aws-self-healing-agent/github-token"` | Đường dẫn SSM Parameter lưu GitHub token |
-| 7 | `bedrock_model_id` | *(Bắt buộc)* | Model ID hoặc Inference Profile ID trên Amazon Bedrock |
-| 8 | `log_retention_days` | `7` | Số ngày giữ log CloudWatch (`1, 3, 5, 7, 14, 30`) |
-| 9 | `demo_lambda_memory_size` | `128` | RAM cho Demo Lambda (MB) |
-| 10 | `demo_lambda_timeout` | `10` | Timeout cho Demo Lambda (giây) |
-| 11 | `orchestrator_lambda_memory_size` | `256` | RAM cho Orchestrator Lambda (MB) |
-| 12 | `orchestrator_lambda_timeout` | `60` | Timeout cho Orchestrator Lambda (giây) |
-| 13 | `log_lookback_minutes` | `15` | Khoảng thời gian quét log trước khi xảy ra sự cố (phút) |
-| 14 | `max_log_lines` | `50` | Số dòng log tối đa đưa vào evidence |
-| 15 | `max_input_chars` | `12000` | Giới hạn ký tự prompt gửi model |
-| 16 | `max_output_tokens` | `1500` | Giới hạn token đầu ra của model |
-| 17 | `allowed_files` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Danh sách file được phép đọc/phân tích |
+| 7 | `bedrock_model_id` | `"amazon.nova-lite-v1:0"` | Direct foundation model ID; cần owner xác nhận account/Region trước khi triển khai |
+| 8 | `enable_nova_pro_fallback` | `false` | Chỉ bật khi đã duyệt quyền fallback Nova Pro thủ công |
+| 9 | `log_retention_days` | `7` | Số ngày giữ log CloudWatch (`1, 3, 5, 7, 14, 30`) |
+| 10 | `demo_lambda_memory_size` | `128` | RAM cho Demo Lambda (MB) |
+| 11 | `demo_lambda_timeout` | `10` | Timeout cho Demo Lambda (giây) |
+| 12 | `orchestrator_lambda_memory_size` | `256` | RAM cho Orchestrator Lambda (MB) |
+| 13 | `orchestrator_lambda_timeout` | `120` | Timeout cho Orchestrator Lambda (giây) |
+| 14 | `log_lookback_minutes` | `15` | Khoảng thời gian quét log trước khi xảy ra sự cố (phút) |
+| 15 | `max_log_lines` | `50` | Số dòng log tối đa đưa vào evidence |
+| 16 | `max_input_chars` | `12000` | Giới hạn ký tự prompt gửi model |
+| 17 | `max_output_tokens` | `1500` | Giới hạn token đầu ra của model |
+| 18 | `allowed_files` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Danh sách file được phép đọc/phân tích |
 
-Terraform tạo sẵn tham số SSM với giá trị giữ chỗ `INITIALIZE_MANUALLY`. Sau khi `terraform apply`, cập nhật GitHub token bằng AWS CLI với giá trị placeholder:
+Terraform không tạo hoặc quản lý giá trị SSM chứa token. Trước khi bật invocation, operator phải provision/rotate parameter `SecureString` ngoài Terraform theo quy trình được phê duyệt; không đưa token thật vào `.tf`, `.tfvars`, command line, log hoặc Terraform state. Nếu state cũ còn theo dõi resource SSM đã bị loại bỏ, phải thực hiện state migration được phê duyệt trước mọi `apply`.
 
 ```powershell
 aws ssm put-parameter `

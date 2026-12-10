@@ -10,7 +10,7 @@
 
 ## 1. Tóm tắt điều hành / Executive Summary
 
-Dự án xây dựng một hệ thống Self-Healing Agent cho AWS Lambda. Hệ thống mô phỏng một sự cố runtime có kiểm soát, phát hiện sự cố bằng Amazon CloudWatch, phát sự kiện qua Amazon EventBridge, kích hoạt một Orchestrator Lambda, thu thập log cùng các tệp mã nguồn và Terraform có liên quan, rồi gửi dữ liệu tối thiểu cần thiết đến Amazon Bedrock để Amazon Ergo phân tích nguyên nhân gốc và sinh bản vá đề xuất.
+Dự án xây dựng một hệ thống Self-Healing Agent cho AWS Lambda. Hệ thống mô phỏng một sự cố runtime có kiểm soát, phát hiện sự cố bằng Amazon CloudWatch, phát sự kiện qua Amazon EventBridge, kích hoạt một Orchestrator Lambda, thu thập log cùng các tệp mã nguồn và Terraform có liên quan, rồi gửi dữ liệu tối thiểu cần thiết đến Amazon Bedrock Converse để phân tích nguyên nhân gốc và sinh bản vá đề xuất.
 
 Bản vá không được áp dụng trực tiếp vào production. Orchestrator chỉ tạo một branch, commit và Pull Request trên GitHub. Con người xem xét Pull Request, kiểm tra thay đổi và quyết định có merge hoặc triển khai hay không. Đây là mô hình Human-in-the-loop, giúp minh họa khả năng tự động hóa CloudOps nhưng vẫn giới hạn rủi ro do AI tạo ra.
 
@@ -122,7 +122,7 @@ Từ đó Agent phải kết luận rằng nguyên nhân là tên biến môi tr
         ↓
 [11] Orchestrator làm sạch dữ liệu và tạo prompt có cấu trúc
         ↓
-[12] Orchestrator gọi Amazon Bedrock với Amazon Ergo
+[12] Orchestrator gọi Amazon Bedrock Converse
         ↓
 [13] Ergo trả về root cause và proposed patch
         ↓
@@ -194,7 +194,7 @@ Một lần chạy thành công phải tạo ra:
 
 #### Lớp suy luận / Inference Layer
 
-**Amazon Bedrock + Amazon Ergo** nhận prompt dạng text. Prompt phải chứa đủ context để phân tích nhưng không gửi dữ liệu thừa. Vì Ergo là thành phần có chi phí theo token, hệ thống phải giới hạn số dòng log, số file và output token.
+**Amazon Bedrock Converse** nhận prompt dạng text. Prompt phải chứa đủ context để phân tích nhưng không gửi dữ liệu thừa. Chi phí Bedrock phụ thuộc số token, vì vậy hệ thống phải giới hạn số dòng log, số file và output token.
 
 #### Lớp quản lý secret / Secret Configuration Layer
 
@@ -234,7 +234,7 @@ Một lần chạy thành công phải tạo ra:
                                                     v            v
                                       +-------------+--+   +-----+----------------+
                                       | SSM Parameter   |   | Amazon Bedrock      |
-                                      | Store SecureString| | Amazon Ergo        |
+                                      | Store SecureString| | Amazon Bedrock Converse |
                                       +----------------+   +----------+-----------+
                                                                        |
                                                                        | analysis + patch
@@ -291,7 +291,6 @@ aws-self-healing-agent/
 │   ├── orchestrator_lambda.tf
 │   ├── cloudwatch.tf
 │   ├── eventbridge.tf
-│   ├── ssm.tf
 │   └── terraform.tfvars.example
 ├── lambda/
 │   ├── demo/
@@ -307,9 +306,17 @@ aws-self-healing-agent/
 ├── tests/
 │   ├── test_demo_handler.py
 │   ├── test_event_validation.py
-│   ├── test_prompt.py
-│   ├── test_response_validation.py
-│   └── test_github_payload.py
+│   ├── test_incident_context.py
+│   ├── test_log_parsing.py
+│   ├── test_redaction.py
+│   ├── test_prompt_builder.py
+│   ├── test_model_response_validation.py
+│   ├── test_patch_validation.py
+│   ├── test_github_payload.py
+│   ├── test_gate2_regressions.py
+│   ├── test_config_contract.py
+│   ├── test_pipeline.py
+│   └── test_infrastructure_contract.py
 ├── fixtures/
 │   ├── alarm_event.json
 │   ├── demo_error.log

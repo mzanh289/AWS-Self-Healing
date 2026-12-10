@@ -57,8 +57,8 @@
 | Bước / Step | Tài liệu / Document | Nội dung chính / Summary |
 |---|---|---|
 | 1 | [`workshop/prerequisites.md`](prerequisites.md) | Công cụ cần cài, quyền AWS/GitHub, lưu ý `var.bedrock_model_id` (direct foundation model vs cross-region inference profile). |
-| 2 | [`workshop/deployment.md`](deployment.md) | Cấu hình 17 biến trong `terraform.tfvars`, chạy `terraform init/validate/plan/apply`, nạp GitHub token vào SSM bằng AWS CLI. |
-| 3 | [`workshop/testing.md`](testing.md) | Chạy 12 test modules offline với fake clients, mô phỏng `MODEL_MODE=mock`, và hướng dẫn live verification chưa được xác minh. |
+| 2 | [`workshop/deployment.md`](deployment.md) | Cấu hình 18 biến trong `terraform.tfvars`, chạy `terraform init/validate/plan/apply`, nạp GitHub token vào SSM bằng AWS CLI. |
+| 3 | [`workshop/testing.md`](testing.md) | Chạy 13 test modules offline với fake clients, mô phỏng `MODEL_MODE=mock`, và hướng dẫn live verification chưa được xác minh. |
 | 4 | [`workshop/evidence-checklist.md`](evidence-checklist.md) | Danh mục ảnh chụp màn hình và nhật ký cần thu thập để báo cáo. |
 | 5 | [`workshop/cleanup.md`](cleanup.md) | Xóa tài nguyên bằng `terraform destroy`, xóa SSM parameter, thu hồi GitHub token và kiểm tra Billing. |
 
