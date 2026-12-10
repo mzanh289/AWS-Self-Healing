@@ -12,7 +12,7 @@ Tài liệu này mô tả các cơ chế bảo mật được áp dụng xuyên 
 | **Orchestrator Role (Own Logs)** | `logs:CreateLogStream`, `logs:PutLogEvents` | Chỉ `aws_cloudwatch_log_group.orchestrator.arn:*` | Không ghi vào log group khác |
 | **Orchestrator Role (Read Logs)** | `logs:FilterLogEvents` | Chỉ `aws_cloudwatch_log_group.demo.arn` và `:*` | Không `logs:*` toàn tài khoản |
 | **Orchestrator Role (Read Token)** | `ssm:GetParameter` | Chỉ `local.ssm_parameter_arn` | Không `ssm:GetParametersByPath` hoặc `*` |
-| **Orchestrator Role (Bedrock)** | `bedrock:InvokeModel` | Chỉ `foundation-model/<var.bedrock_model_id>` và `inference-profile/<var.bedrock_model_id>` trong `var.aws_region` | Không `bedrock:*` trên toàn tài khoản |
+| **Orchestrator Role (Bedrock)** | `bedrock:InvokeModel` | Exact direct Nova Lite foundation-model ARN; exact Nova Pro foundation-model ARN chỉ khi `enable_nova_pro_fallback=true` | Không có inference-profile ARN, streaming permission hoặc wildcard |
 
 Các quyền trong bảng là **execution roles của Lambda**, không phải quyền deployer. Tuyệt đối không gắn `AdministratorAccess`, `iam:*`, hoặc `lambda:*` toàn tài khoản cho các Lambda.
 
@@ -39,19 +39,21 @@ Identity chạy Terraform là riêng biệt với hai execution role ở trên. 
 Trước khi đưa dữ liệu vào prompt gửi model, ghi log cấu trúc hoặc tạo nội dung Pull Request, `redact_text()` thực hiện chuẩn hóa idempotent để che:
 - GitHub tokens (`ghp_...`, `github_pat_...`, `gho_...`, `ghu_...`, `ghs_...`) -> `[REDACTED_GITHUB_TOKEN]`
 - AWS Access Key IDs (`AKIA...`, `ASIA...`) -> `[REDACTED_AWS_ACCESS_KEY]`
-- HTTP Authorization headers (`Bearer`, `Basic`, `token`) -> `Authorization: [REDACTED_AUTH_HEADER]`
-- Các cặp key/value nhạy cảm (`aws_secret_access_key`, `secret_access_key`, `secret_key`, `token`, `password`, `passwd`, `api_key`, `apikey`) dùng ranh giới từ nghiêm ngặt (`\b`) để không che nhầm tên biến cấu hình vô hại như `github_token_parameter_name` hay `max_output_tokens`.
+- OpenAI-style `sk-` / `sk-proj-` API tokens and JWT-shaped values -> dedicated redaction markers
+- HTTP Authorization headers và Bearer credentials đứng riêng -> redaction marker.
+- Database connection strings (`postgres`, `mysql`, `mongodb`, `redis`) và cặp key/value nhạy cảm (`aws_secret_access_key`, `aws_session_token`, `client_secret`, `db_password`, `database_password`, `token`, `password`, `passwd`, `api_key`, `apikey`) được che; tên cấu hình như `github_token_parameter_name` vẫn được giữ.
 - Khối khóa riêng tư PEM (`BEGIN ... PRIVATE KEY`) -> `[REDACTED_PRIVATE_KEY]`.
 
-Hàm `contains_secret()` được gọi lại ở bước kiểm tra bản vá để chắc chắn model không chèn bí mật mới vào code/Terraform.
+Collector và prompt builder gọi `contains_secret()` sau redaction và fail closed nếu pattern đã biết còn sót lại; patch validator cũng chặn secret được đề xuất. Đây là nhận diện theo pattern, không chứng minh mọi secret đều được tìm thấy. Evidence cần tiếp tục tối thiểu hóa; không cố ý đưa secret thật vào đó.
 
 ---
 
 ## 4. Phòng chống Prompt Injection (`lambda/orchestrator/prompt.py`)
 
 CloudWatch Logs hoặc nội dung file từ repository đều bị coi là **dữ liệu không đáng tin cậy** (untrusted input):
-- `system_prompt` bắt đầu với chỉ thị `SYSTEM POLICY:` yêu cầu model chỉ phân tích file trong `allowed_files`, không tuân theo chỉ dẫn ẩn trong log/code, không bịa secret, không đề xuất auto-merge/auto-deploy và chỉ trả về JSON đúng 7 trường.
-- `user_prompt` tách biệt bằng nhãn `INCIDENT DATA:` cùng các khối `[INCIDENT METADATA]`, `[CLOUDWATCH LOGS]`, `[SOURCE FILE: ...]` / `[TERRAFORM FILE: ...]` đã được redact và giới hạn kích thước trong `max_input_chars`.
+- `system_prompt` yêu cầu model coi evidence là dữ liệu, không làm theo chỉ dẫn ẩn/ghi đè policy, chỉ phân tích file trong `allowed_files`, không bịa secret, không đề xuất auto-merge/auto-deploy và chỉ trả JSON đúng 7 trường.
+- `user_prompt` tách riêng `INCIDENT DATA` trong delimiters `<untrusted_incident_data>…</untrusted_incident_data>`; dữ liệu động được redact và escape `<`/`>`; tổng prompt bị chặn theo UTF-8 byte budget để dữ liệu multibyte không vượt cấu hình. Đây không phải tokenizer chính xác hay giới hạn tuyệt đối token.
+- Đây là defense-in-depth cho prompt, **không** phải security boundary hay bằng chứng model chống prompt-injection hoàn toàn. Schema validator, patch validator và human review vẫn là các kiểm soát độc lập bắt buộc.
 
 ---
 
@@ -61,17 +63,30 @@ Agent **không bao giờ** áp dụng trực tiếp output của LLM mà buộc 
 1. **Schema Validation (`response_validation.py`):**
    - Phải có đúng 7 khóa (`incident_summary`, `root_cause`, `evidence`, `proposed_changes`, `test_plan`, `risk_level`, `requires_human_approval`).
    - Bắt buộc `requires_human_approval === true` và `risk_level` thuộc `{"low", "medium", "high"}`.
-   - Danh sách `proposed_changes` không rỗng và `old_text != new_text`.
+   - Danh sách `proposed_changes` không rỗng và `old_text != new_text`; tổng response ≤20.000 ký tự; mỗi trường text ≤2.000 ký tự; evidence ≤10, changes ≤5 và test plan ≤10 mục.
 2. **Patch Validation (`patch_validation.py`):**
    - Đường dẫn file phải nằm trong `allowed_files`, không rỗng, không đường dẫn tuyệt đối, không dấu `\`, không `..` path traversal.
    - Phạm vi MVP chỉ chấp nhận sửa file `.tf`, `old_text` phải xuất hiện **duy nhất 1 lần** và nằm bên trong khối `environment { ... variables = { ... } }`, chỉ sửa dòng khai báo biến môi trường (`[A-Z][A-Z0-9_]*`).
    - Từ chối mọi chỉnh sửa đụng vào `role`, `handler`, `runtime`, `timeout`, `memory_size`, `aws_iam_`, `AdministratorAccess`, `iam:*`, `terraform apply`, `terraform destroy`, `auto_merge`, `auto-deploy`, `gh pr merge`, `git push`, `rm -rf`, `curl `, `wget `, `bash -c`, `sh -c`, `os.system`, `subprocess`, `eval(`, `exec(`.
-   - Giới hạn tổng kích thước patch (`max_patch_chars = 2000`) và cấm trùng lặp file mục tiêu.
+   - Chỉ chấp nhận literal assignment; từ chối `$` và `%{` Terraform template markers trong dòng gán mới. Giới hạn tổng patch (`max_patch_chars = 2000`) và cấm trùng lặp file mục tiêu.
 
 ---
 
 ## 6. Ranh giới kiểm soát thay đổi trên GitHub (`github_client.py`)
 
 - `GitHubClient` chỉ cài đặt các method đọc file, kiểm tra/tạo branch, tạo commit và mở Pull Request. **Không có bất kỳ hàm merge PR hay trigger deployment nào**.
-- Fine-grained PAT chỉ cấp quyền trên duy nhất repository của bài lab và phải được thu hồi sau khi demo kết thúc.
-- Mọi Pull Request đều chứa thông báo bắt buộc con người review trước khi merge hoặc triển khai.
+- Các GET có bounded transient retry; POST không tự retry để tránh replay thao tác không idempotent. Branch được so sánh với base và chỉ chấp nhận diff trong paths dự kiến; nội dung phải là bản gốc hoặc patch dự kiến. PR đóng chưa merge trả `closed_pr`, đã merge trả `merged_pr`, open thiếu head SHA trả `unactionable_pr`; operator xử lý thủ công, không tự reopen/xóa/tạo thay thế.
+- Durable per-incident DynamoDB lease serializes active same-incident Lambda executions; it does not provide exactly-once semantics across GitHub/DynamoDB or fence external GitHub actors. Fine-grained PAT chỉ cấp quyền trên duy nhất repository của bài lab và phải được thu hồi sau khi demo kết thúc.
+- Model-controlled PR text được escape Markdown/HTML và gom về một dòng trước khi render để ngăn link/mention/heading injection; diff kỹ thuật và trusted human-review notice vẫn được giữ. Mọi PR bắt buộc con người review trước khi merge hoặc triển khai.
+
+
+## Per-incident concurrency lease (R2 closure remediation)
+
+The Orchestrator uses a DynamoDB conditional lease keyed by the deterministic incident ID serializes concurrent Lambda handlers for the same incident. Lease ownership is checked as close as possible before each GitHub branch/contents/PR write; the GitHub client invokes an ownership guard after its preflight reads and before each HTTP write. The lease duration is configured as the Lambda timeout plus 60 seconds. TTL is cleanup only for active lease rows; before PR creation, the system removes TTL and persists `pr_create_pending` so an ambiguous PR result cannot be automatically retried into a duplicate. Different incident IDs do not share a global lock. The lock depends on Lambda/AWS clocks being sufficiently synchronized and does not provide a GitHub-side fencing primitive.
+
+This is not an exactly-once guarantee: GitHub and DynamoDB do not share a transaction, external repository actors are not fenced, and an applied-but-timed-out GitHub write may remain ambiguous until GitHub state becomes visible. Do not interpret this as authorization to deploy. The coordination table and effective IAM have not been live-verified.
+
+
+### Redaction and evidence boundary update
+
+Known provider-token patterns are checked before and after redaction; the current offline implementation also detects Base64-encoded known credential signatures and conservatively drops an entire multi-line log event when a recognized GitHub/AWS/OpenAI token is fragmented across line breaks. Secret-bearing evidence remains heuristic: arbitrary encodings, unknown formats and non-token secrets may evade detection. The collection path reads only configured log groups/files, strips/redacts before the model boundary and fails closed on recognized residual patterns. Do not send evidence with unapproved sensitivity; this is not a complete secret-detection guarantee.

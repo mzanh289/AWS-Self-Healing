@@ -10,20 +10,14 @@ Tài liệu này tổng hợp các lỗi phổ biến khi thiết lập, triển
 Orchestrator Lambda thất bại ở bước `MODEL_INVOKED` với lỗi từ Amazon Bedrock Runtime:
 `AccessDeniedException: User: arn:aws:sts::...:assumed-role/...-orchestrator-role/... is not authorized to perform: bedrock:InvokeModel on resource: arn:aws:bedrock:...`
 
-### Nguyên nhân: Direct Regional Foundation Model ID vs Cross-Region Inference Profile ID
+### Nguyên nhân: model ID không khớp cấu hình/IAM hiện tại
 
-Trong `terraform/iam.tf` và `terraform/locals.tf`, chính sách IAM của Orchestrator Lambda giới hạn quyền `bedrock:InvokeModel` chặt chẽ trong `var.aws_region` trên hai ARN:
-- `arn:<partition>:bedrock:<var.aws_region>::foundation-model/<var.bedrock_model_id>`
-- `arn:<partition>:bedrock:<var.aws_region>:<account_id>:inference-profile/<var.bedrock_model_id>`
-
-Hành vi kiểm tra quyền của Bedrock khác nhau giữa hai loại ID:
-1. **Direct Regional Foundation Model ID** (gọi model on-demand trực tiếp trong `var.aws_region`): Bedrock chỉ kiểm tra ARN `foundation-model` tại `var.aws_region`, khớp trực tiếp với IAM policy mặc định.
-2. **Cross-Region Inference Profile ID** (ví dụ ID có tiền tố `us.` hoặc `global.`): Bedrock cần quyền `bedrock:InvokeModel` không chỉ trên ARN `inference-profile` ở `var.aws_region`, mà **còn có thể yêu cầu quyền trên ARN `foundation-model` tại các Region đích** mà inference profile định tuyến tới (ví dụ `us-east-2`, `us-west-2`). Khi đó IAM policy chỉ giới hạn `var.aws_region` sẽ bị từ chối.
+MVP hiện dùng Bedrock Converse trực tiếp với `amazon.nova-lite-v1:0` mặc định. `terraform/iam.tf` chỉ cấp `bedrock:InvokeModel` trên ARN foundation-model Nova Lite chính xác; ARN Nova Pro chỉ được thêm khi `enable_nova_pro_fallback=true`. Không có quyền inference-profile, streaming hay wildcard. Việc chọn Nova Lite trong cấu hình không chứng minh model access, quota hoặc hiệu lực IAM trong AWS account/Region.
 
 ### Cách khắc phục
-- **Cách 1 (Khuyến nghị cho MVP):** Sử dụng **Direct Regional Foundation Model ID** có sẵn và đã bật Model Access trong đúng `var.aws_region` (ví dụ `us-east-1`).
-- **Cách 2 (chỉ sau khi được phê duyệt):** Không tự mở rộng quyền. Owner phải xác nhận inference profile ID, danh sách Region đích/model ARN chính xác và Person 2 phải rà soát thay đổi contract; khi được duyệt, chỉ thêm ARN cụ thể cần thiết vào statement `bedrock:InvokeModel` (không wildcard), rồi chạy lại `fmt`, `validate` và `plan`.
-- Việc chọn model, xác nhận Converse support, Model Access và IAM Region là điều kiện của owner trước khi dùng real `terraform.tfvars`/triển khai. Hiện chưa có model cụ thể được chọn hay xác thực.
+- Kiểm tra `BEDROCK_MODEL_ID` là một trong các ID được hỗ trợ (`amazon.nova-lite-v1:0` hoặc `amazon.nova-pro-v1:0`), đồng thời bật `enable_nova_pro_fallback=true` nếu chọn Nova Pro. Nếu không, giữ Nova Lite mặc định.
+- Xác nhận account/Region, Converse support, model access và quota bằng quy trình AWS được ủy quyền trước khi triển khai.
+- Không thay bằng inference profile/cross-region route hoặc mở rộng IAM tại chỗ; đó là thay đổi kiến trúc cần quyết định owner, xác định ARN đích cụ thể và review bảo mật. Các bước plan/deploy cần được ủy quyền riêng.
 
 ---
 
@@ -81,7 +75,9 @@ aws ssm put-parameter `
 | `401 Unauthorized` | GitHub PAT hết hạn, bị thu hồi hoặc sai định dạng | Tạo Fine-grained PAT mới và cập nhật lại SSM parameter |
 | `403 Forbidden` | Token thiếu quyền `Contents: Read and write` hoặc `Pull requests: Read and write`, hoặc chưa chọn đúng repository | Kiểm tra lại quyền token trong GitHub Developer Settings |
 | `404 Not Found` | Sai `github_owner`, `github_repository`, `github_base_branch`, hoặc các file trong `allowed_files` chưa được push lên nhánh gốc | Đảm bảo đã push `lambda/demo/handler.py`, `terraform/demo_lambda.tf`, `terraform/variables.tf` lên nhánh `github_base_branch` |
-| `422 Reference already exists` | Nhánh `agent/incident-lambda-env-<incident-id>` đã tồn tại | Orchestrator kiểm tra `find_open_pull_request` và `branch_exists` để tái sử dụng nhánh cũ. Nếu nhánh cũ từng bị đóng PR nhưng chưa xóa nhánh, hãy xóa nhánh cũ trên GitHub trước khi chạy lại |
+| `422 Reference already exists` / duplicate PR | A deterministic branch or matching PR was created by a racing invocation | The client does not replay POST calls; after a 422 it checks for the existing branch/open PR. A DynamoDB lease serializes active handlers for the same incident, but does not make GitHub and DynamoDB operations atomic. Existing branch reuse also requires comparison with the configured base, changes confined to proposed paths, and file content equal to the original or intended patch. If verification fails, stop and inspect before retrying. |
+| Matching PR is closed or merged | A prior PR for this deterministic incident is no longer open | The orchestrator returns `closed_pr` (unmerged) or `merged_pr` before collecting evidence or writing; it does not reopen, delete the branch, or create a replacement PR. Repository owner/operator must inspect and decide recovery manually. |
+| Matching open PR has no head SHA | The PR exists but its head branch is unavailable or malformed | The orchestrator returns `unactionable_pr`; it does not claim a healthy duplicate or create another PR. Inspect the PR/branch manually. |
 
 ---
 
@@ -102,3 +98,14 @@ Model trả về JSON thiếu một trong 7 khóa bắt buộc, đặt `requires
 - Bộ hiện tại có 13 test modules và dùng fake/dependency injection cho CloudWatch, SSM, Bedrock Converse và GitHub; các kiểm tra offline không gọi dịch vụ thật. `boto3` chỉ cần cho code path tạo client mặc định, không cần credentials để chạy test fake.
 - Nếu model adapter lỗi: kiểm tra fake Converse/schema trong test trước; adapter production là generic Bedrock Converse, model ID cụ thể và quyền truy cập chưa được live verify.
 - Nếu thiếu log lỗi, response schema sai hoặc patch vượt allowlist: pipeline fail closed, không tạo branch/commit/PR tiếp theo. Kiểm tra stage/code trong structured log, không in prompt, raw response hay secret.
+
+
+## Incident reports `manual_recovery_required`
+
+The DynamoDB record has `phase=pr_create_pending`: a previous PR-create HTTP request may have applied even if the caller received a timeout, 5xx or 422. The marker deliberately has no TTL. The handler checks for matching open/closed PRs before evidence or writes. If it cannot verify a PR, it returns `manual_recovery_required` and preserves the marker; retries do not create another PR. Inspect the exact owner/repository, head branch, base branch, PR state and current head SHA in GitHub, wait for server visibility, and coordinate with the repository maintainer. Do not delete the marker or branch to force a retry. Clear only after a separately authorized disposition establishes the original request has settled and no matching PR can appear.
+
+## Incident reports `in_progress`
+
+`in_progress` means another Orchestrator invocation currently owns the DynamoDB lease for that deterministic incident. EventBridge may redeliver after the lease is released or expires; do not manually delete coordination records to force a retry. If the status persists beyond the configured lease interval, inspect the structured failure logs and use the normal operational recovery process. The TTL field is asynchronous cleanup, not the lease correctness mechanism.
+
+A coordination-store timeout or ownership-check failure is fail-closed: the handler must stop before continuing to external write stages. For an ambiguous GitHub create timeout, inspect the repository PR/branch state before any manual retry; exactly-once behavior is not guaranteed.

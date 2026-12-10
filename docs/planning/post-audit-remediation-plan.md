@@ -1,34 +1,34 @@
 # Post-Audit Remediation Plan — AWS Self-Healing
 
-**Purpose:** Close or explicitly accept the findings from the [Post-Merge Integration Audit](../reports/post-merge-integration-audit.md) before AWS deployment. This is a planning document only; it does not authorize implementation, AWS access, or deployment.
+**Purpose:** Close or explicitly accept the findings from the [Post-Merge Integration Audit](../reports/post-merge-integration-audit.md) before AWS deployment. The project owner has separately authorized **Restricted Offline R2 implementation** (R2-1 and R2-2 only) while R1-5 remains open. This limited authorization permits local source, test, and documentation changes plus offline verification only; it does not authorize AWS, Bedrock, or GitHub API access, deployment, project Terraform plan/apply/destroy, or any general R1 closure.
 
 ## 1. Executive Summary
 
-The repository is suitable for continued offline integration work, but **not yet ready for AWS deployment**. The available audit evidence reports 110 Python tests passing, Python compilation and JSON fixture checks passing, and a manually produced ZIP inspection passing. Terraform `init`, `fmt -check -recursive`, and `validate` were reported as successful by the user; the earlier audit did not independently rerun them. Those user-reported results are not a Terraform CLI blocker, but their provenance should remain explicit.
+The repository supports continued offline integration work, but **is not ready for AWS deployment**. The latest local verification and actual Terraform-produced ZIP evidence are recorded in `docs/reports/r1-closure-remediation-report.md`; historical execution results remain in `r1-post-merge-remediation-execution-report.md` and must not be confused with current results. Separate clean-host reproducibility, live AWS/Bedrock/GitHub checks, R0 account/model authorization, maintainer review, and owner risk disposition remain open.
 
-The main deployment gates are owner sign-off on the shared contract, an explicit Bedrock model/routing decision and matching least-privilege IAM ARN scope, review of the generated Terraform provider lock file, and verification of the actual Terraform `archive_file` package. Documentation drift and operational limitations also need to be corrected or consciously accepted. No model is selected in this plan; “Amazon Ergo” is not treated as a valid model identifier.
+The current code is configured for direct Bedrock Converse with Nova Lite (`amazon.nova-lite-v1:0`); Nova Pro is an explicit optional fallback with conditional IAM. This is an implementation default, not proof that account/Region access, quota, routing or final deployment authorization has been approved. Do not use the historical placeholder wording as an operational setting.
 
 ## 2. Current Readiness Assessment
 
 | Area | Current assessment | Evidence / caveat |
 |---|---|---|
-| Python implementation and offline tests | Reported green; re-run before deployment | Prior audit: 110/110 tests and `compileall` pass. Confirm against current checkout in the implementation phase. |
-| Contract implementation | Static alignment in key fields; owner sign-off outstanding | Names, handler/runtime, environment keys, event shape, SSM path, IAM intent, evidence and GitHub flow are represented in source/config. See audit for per-field citations. |
-| Terraform validation | User-reported PASS, not independently reverified by the audit shell | User reports `terraform init`, `terraform fmt -check -recursive`, and `terraform validate` succeeded; provider versions AWS 5.100.0 and archive 2.8.1. Preserve this provenance. |
-| Lambda artifact | Partial verification | Python-generated ZIP was inspected; this does not prove Terraform `archive_file` output. |
-| Bedrock | Not deployment-ready | Model/profile, region/routing and exact routed resource ARNs remain unselected/unverified. |
-| Security/operations | Requires explicit acceptance | Concurrent duplicate delivery, retained branch after closed PR, heuristic redaction, and restricted patch capability remain limitations. |
-| Documentation | Inconsistent | README and `summary.md` retain a 9-module count while current inventory is 12 modules; stale Bedrock wording also exists. |
+| Python implementation and offline tests | Current local rerun recorded in closure report | Keep the current run distinct from historical 110-test execution evidence. |
+| Contract implementation | Core values implemented; sign-off/verification gates remain | Static alignment is not owner approval or live integration evidence. |
+| Terraform validation | PASS in current workspace and fresh local cache; separate clean host not tested | Fresh disposable Terraform tree plus isolated empty `TF_PLUGIN_CACHE_DIR` passed fmt/init readonly/validate and installed both providers as HashiCorp-signed. |
+| Lambda artifact | **COMPLETE — offline verification** | Both ZIPs generated and inspected using Archive Provider `2.8.1` in an isolated archive-only local-state workspace; hashes, contents, handler paths, imports, CRCs and exclusion canaries are recorded in the closure report. |
+| Bedrock | Configured, not deployment-verified | Nova Lite direct is code/Terraform default; region/account access, quota and effective IAM remain unverified. |
+| Security/operations | Documented / owner disposition pending | See `docs/reports/r1-risk-disposition.md`; no owner acceptance is inferred. |
+| Documentation | R1-4 re-reviewed against current implementation | Maintained docs are reconciled for current counts, runtime, timeout, model/IAM, SSM lifecycle and package paths; historical reports remain historical. See closure report. |
 
-**Next gate:** Complete all P0 tasks and the P1 deployment prerequisites, then re-run offline checks and hold a formal pre-deployment review. Any required AWS/GitHub/Bedrock action needs separately approved credentials, scope, cost limits, and execution authorization.
+**Next gate:** Restricted Offline R2 is authorized and may proceed despite R1-5 remaining open. This does not accept any R1-5 owner risk or change any R1 task status. Live AWS/GitHub/Bedrock activity, deployment, and any broader remediation remain blocked pending separate explicit authorization and the R0/deployment gates listed in the closure report.
 
 ## 3. Revalidated Findings
 
 1. **Shared contract:** Static source/config evidence aligns on the major integration fields, but this does not establish owner agreement on behavior, operational boundaries, or deployment values. Record a joint sign-off against the checklist below.
-2. **Bedrock:** Terraform sets `MODEL_MODE="bedrock"`, requires a `bedrock_model_id`, and the example value is a placeholder. IAM locals construct current-region foundation-model and inference-profile ARN patterns. The Converse adapter exists, but actual model access, model/profile validity, cross-region routing, and exact IAM scope are unverified. Do not substitute “Amazon Ergo” or infer a model choice.
-3. **Lock file:** `terraform/.terraform.lock.hcl` exists and is untracked. It records AWS provider `5.100.0` (constraint `~> 5.0`) and archive provider `2.8.1` (constraint `~> 2.4`). Review and track it through normal Git review. Keep `.terraform/`, state, build ZIPs, local tfvars and secrets ignored.
-4. **Terraform evidence and artifact:** User-reported `init`, formatting check and validation succeeded. The audit previously could not resolve Terraform in its own shell; therefore report the commands as user-provided evidence unless they are rerun in a controlled local environment. The inspected ZIPs were created by Python, not proven outputs of Terraform’s `archive_file` data source.
-5. **Documentation:** README says 9 test files/modules; `summary.md` has four stale 9-module references. Current inventory is 12 modules. `detailed-project-plan.md` contains stale “Amazon Ergo” references and old invoke naming; align descriptions to generic Amazon Bedrock Converse and state that model selection is pending.
+2. **Bedrock:** The current Terraform default and Python adapter use direct Bedrock Converse with `amazon.nova-lite-v1:0`; IAM grants `bedrock:InvokeModel` on its exact foundation-model ARN. Nova Pro is included only when `enable_nova_pro_fallback=true`. No inference-profile ARN, streaming permission or wildcard is granted. Account/Region availability, quotas, effective authorization and any future cross-region route remain unverified.
+3. **Lock file:** `terraform/.terraform.lock.hcl` is tracked on the current `main` checkout and records AWS provider `5.100.0` (constraint `~> 5.0`) and archive provider `2.8.1` (constraint `~> 2.4`). Maintainer review remains a governance task. Keep `.terraform/`, state, build ZIPs, local tfvars and secrets ignored.
+4. **Terraform evidence and artifact:** Terraform v1.17.3 validation passed in the repository and a fresh disposable copy/cache. The lock-pinned providers downloaded and reported HashiCorp signatures. Both actual Lambda ZIPs were generated by Archive Provider `2.8.1` in a separate minimal local-only config and checked against Terraform output hashes/sizes, package contents, handler/import requirements and exclusion canaries. This proves local offline packaging and validation on this host, not a separate clean-machine run or live Lambda behavior.
+5. **Documentation:** The maintained docs were re-reviewed against current source. Current inventory is 13 pytest modules and 12 Orchestrator Python modules; detailed plan describes Bedrock Converse (Nova Lite default, Nova Pro opt-in), current direct-model IAM and no live-access claim. Historical audits/plans retain their original dated findings.
 6. **Known limitations:** Patch validation permits only Lambda environment assignments in `.tf` files; Python handler/evidence allowlisting is not permission to patch those files. Idempotency is sequential branch/open-PR/content checking rather than a durable concurrent lock. A closed PR with a retained branch is an edge case. Redaction is heuristic and cannot guarantee detection of every secret format.
 
 ## 4. Shared Integration Contract Sign-Off
@@ -64,53 +64,53 @@ Priority definitions: **P0 — blocker** before proceeding to deployment readine
 
 #### R0-2 — Decide Bedrock model and routing
 - **Owner:** Shared (Person 1 + Person 2; model/account owner supplies availability decision)
-- **Issue/evidence:** `MODEL_MODE="bedrock"`; required `bedrock_model_id` is not a deployment decision, and the example is a placeholder. Converse adapter existence does not prove access or route compatibility.
-- **Dependencies:** R0-1 (region/operational context).
-- **Steps:** Owner supplies candidate model ID or inference profile ID; confirm Converse support and account/region availability through approved channels; decide deployment region and direct versus cross-region route; identify all exact resource ARNs used by routing; record decision and fallback/error behavior. Do not assume or select a value in this plan.
-- **Definition of Done:** A dated owner-approved decision records the exact identifier, region, routing mode, access evidence, and any constraints. No placeholder or “Amazon Ergo” remains as an operational setting.
+- **Issue/evidence:** Source and Terraform now select direct Bedrock Converse with Nova Lite `amazon.nova-lite-v1:0` by default; Nova Pro `amazon.nova-pro-v1:0` is a manual fallback requiring `enable_nova_pro_fallback=true`. This is a design/configuration choice, not proof of account/Region availability, quota or access.
+- **Dependencies:** Shared contract decision recorded; account/model verification remains external.
+- **Steps:** Preserve the direct regional route and exact-model IAM boundary. An authorized owner must verify Converse support, account/Region availability and quota before live use; any routing change needs a separate decision and exact ARN review.
+- **Definition of Done:** Configuration and IAM remain aligned to the selected direct ID, owner records account/Region access evidence and any constraints, and no live access claim is made before verification.
 - **Access:** Static decision can begin without access; verification may require authorized Bedrock console/API access by the owner. No such calls are made as part of this plan.
 
 #### R0-3 — Approve least-privilege Bedrock IAM resource matrix
 - **Owner:** Person 1, reviewed by Person 2 and security/owner as applicable
-- **Issue/evidence:** Existing IAM constructs current-region foundation-model and inference-profile ARN patterns; final resource scope cannot be confirmed until R0-2 resolves routing.
-- **Dependencies:** R0-2.
-- **Steps:** Map each chosen identifier and every routed destination to exact ARN patterns; compare to provider/API requirements; scope `bedrock:InvokeModel` and streaming action only if used; document why each resource is necessary; have security review exceptions.
-- **Definition of Done:** Approved action-to-resource matrix matches Terraform and contains no unintended wildcard or unapproved cross-region scope; a static policy test/review passes.
+- **Issue/evidence:** Terraform currently grants `bedrock:InvokeModel` on the exact direct Nova Lite foundation-model ARN and conditionally the exact Nova Pro ARN when fallback is enabled. There is no inference-profile ARN, streaming action or wildcard. This static configuration has not been verified in an AWS account.
+- **Dependencies:** The direct-route design is recorded; final owner/security review and account-effective authorization verification remain pending.
+- **Steps:** Review the current action-to-resource matrix against the selected IDs; retain exact scope; authorize no route expansion without exact destination ARN evidence and security review.
+- **Definition of Done:** Maintainer/security review confirms the static policy matches the selected direct route; an authorized owner verifies effective account/Region permission before live invocation.
 - **Access:** No live API required to draft; owner may need authorized account metadata to confirm ARN forms. Do not call AWS in this planning task.
 
 ### P1 — Pre-deployment
 
 #### R1-1 — Review and track Terraform provider lock file
 - **Owner:** Person 1
-- **Issue/evidence:** `terraform/.terraform.lock.hcl` exists, currently untracked; provider selections are AWS 5.100.0 and archive 2.8.1.
+- **Issue/evidence:** `terraform/.terraform.lock.hcl` is tracked; AWS 5.100.0 (`~> 5.0`) and archive 2.8.1 (`~> 2.4`) are pinned. Official `terraform providers lock -platform=windows_amd64 -platform=linux_amd64` added the missing Linux `h1:` checksums without changing versions. Both provider packages/platforms were signature-verified by HashiCorp, and a fresh-cache read-only init installed the Windows packages. Maintainer review is still pending.
 - **Dependencies:** None.
 - **Steps:** Review provider versions/checksums and constraints; include the lock file in the normal reviewed change; keep generated local artifacts ignored. Do not hand-edit checksums.
-- **Definition of Done:** Lock file is committed by an authorized maintainer in the eventual implementation change; a clean initialization respects it and review confirms no unintended provider drift.
+- **Definition of Done:** Lock file is reviewed by a maintainer for version/checksum/platform changes, provider upgrades use the normal reviewed `init -upgrade` workflow, and readonly init succeeds. Do not mark the human review complete until an actual maintainer records approval.
 - **Access:** No AWS access; provider registry access may be required when initializing, but not for this plan.
-- **Git hygiene:** Track `.terraform.lock.hcl`. Keep `.terraform/`, `*.tfstate*`, `.builds/`, `terraform.tfvars`, and secret files ignored.
+- **Git hygiene:** `.terraform.lock.hcl` is tracked. Keep `.terraform/`, `*.tfstate*`, `.builds/`, `terraform.tfvars`, and secret files ignored.
 
 #### R1-2 — Establish reproducible Terraform validation evidence
 - **Owner:** Person 1
-- **Issue/evidence:** User reports `terraform init`, `terraform fmt -check -recursive`, and `terraform validate` passed. The prior audit did not independently rerun them because Terraform was not resolvable in its shell; no longer classify this as a missing-CLI blocker.
+- **Issue/evidence:** Independently rerun after the final Terraform edits using Terraform 1.17.3: existing workspace `fmt -check -recursive`, `init -backend=false -lockfile=readonly`, and `validate` passed. A disposable workspace with only Terraform files, lock file, Lambda Python sources, and a fresh empty plugin cache also passed all three; both locked providers downloaded with HashiCorp signatures. This is fresh local-cache evidence on the same Windows host, not a separate clean-host/CI run.
 - **Dependencies:** R1-1 recommended before repeatable init; can be done in parallel with documentation work.
-- **Steps:** In the project’s approved local environment, record Terraform version, working directory, commands and exit codes; rerun init, format check and validate after any Terraform/lock changes; retain sanitized output without credentials or state.
-- **Definition of Done:** Current checkout passes the commands and provenance is recorded; user-provided prior results remain explicitly labeled as such until independently reproduced.
+- **Steps:** Record Terraform version, working directory, commands and exit codes; validate a disposable project copy with an empty isolated `TF_PLUGIN_CACHE_DIR`; retain sanitized output without credentials or state. Distinguish existing-workspace, fresh local-cache, and separate clean-host results.
+- **Definition of Done:** `fmt -check -recursive`, `init -lockfile=readonly`, and `validate` pass from a fresh workspace/cache with the tracked lockfile; label separate-host/CI reproducibility only when actually run there.
 - **Access:** No AWS API; init may access provider registry only. Do not run plan/apply/destroy for this task.
 
 #### R1-3 — Verify Terraform-produced Lambda ZIP offline
 - **Owner:** Person 1, reviewed by Person 2
-- **Issue/evidence:** Existing ZIP inspection was a Python-generated simulation, not Terraform `archive_file` output.
+- **Issue/evidence:** Earlier ZIP inspection was a Python-generated simulation, not Terraform `archive_file` output. That gap is now closed by the isolated archive-only verification documented in the R1 closure report.
 - **Dependencies:** None; use current source and archive provider.
-- **Steps:** Build an isolated local-only archive verification harness using only `hashicorp/archive` and local source paths; do not include AWS provider/data sources. Inspect Terraform-generated ZIP listing/checksum; verify handler at package root, expected Python modules/dependencies, importability, and no tests, caches, secrets, tfvars or unrelated files. Compare against Terraform Lambda `source_code_hash` inputs/path.
-- **Definition of Done:** Reproducible offline proof that the artifact Terraform would package contains the expected handler/dependencies at the correct root, excludes prohibited files, and matches the configured source/package path. Preserve listing/checksum, not secrets.
-- **Access:** No AWS/GitHub/Bedrock access. Do not run `terraform plan`.
+- **Steps:** Use a new disposable workspace outside the deployment tree with only the archive provider, two local `archive_file` data sources, exact source copies and exclusions, outputs and local state. Review the plan graph and complete plan; apply only when no AWS provider/resources, remote backend/state or external operation is configured. Inspect both provider-generated ZIPs for handler/importability, contents, runtime/architecture alignment, exclusions and hashes; remove only the temporary workspace after evidence capture. Do not substitute a hand-built ZIP or touch unknown-provenance project archives.
+- **Definition of Done:** Evidence is from the actual Terraform `archive_file` provider/data source corresponding to the configured source/output paths; both archives pass content checks without secrets or unrelated files. Preserve listing/checksum, not secrets.
+- **Access:** No AWS/GitHub/Bedrock APIs. Plan/apply is authorized only in the isolated archive-only local workspace; no project deployment plan/apply/destroy.
 
 #### R1-4 — Correct documentation drift
 - **Owner:** Person 2; Person 1 reviews infrastructure-specific statements
-- **Issue/evidence:** README line 75 and `summary.md` lines 115, 121, 126, 140 say 9 test modules/files while current inventory is 12; detailed plan has stale “Amazon Ergo” and old invoke naming.
-- **Dependencies:** R0-2 for final model wording; test count can be corrected independently.
-- **Steps:** Reconcile test count against actual test inventory; update the stale count to 12 where accurate; replace model-specific unsupported wording with generic Bedrock Converse and explicit “model decision pending”; align naming and architecture descriptions to current source. Avoid claiming live model access.
-- **Definition of Done:** README, summary, detailed plan and testing guide agree with source and test inventory; no unsupported model name/claim or obsolete invocation name remains.
+- **Issue/evidence:** This plan’s initial remediation baseline has been superseded by later source/doc review; current inventory is 13 pytest modules and 12 Orchestrator Python modules. Confirm the maintained docs against the current Terraform/Python source rather than using historical audit findings as present state.
+- **Dependencies:** None for factual documentation; live model access claims remain owner-gated.
+- **Steps:** Reconcile test/module counts; Nova Lite direct default and conditional Nova Pro fallback; exact direct foundation-model IAM; out-of-band `SecureString` lifecycle; Python 3.12, Lambda handlers/architecture/timeouts/env; archive source/output paths and exclusions; and deployment readiness wording. Preserve old test results as historical and avoid live access claims.
+- **Definition of Done:** Maintained docs agree with current source, test inventory and packaging configuration; no stale unsupported model/ARN, SSM lifecycle, runtime/timeout/env, or deployment-readiness claim remains. Historical audit snapshots remain explicitly historical.
 - **Access:** No live service access.
 
 #### R1-5 — Record MVP operational risk acceptance and deployment gates
@@ -123,35 +123,35 @@ Priority definitions: **P0 — blocker** before proceeding to deployment readine
 
 ## 8. R1 Execution Status — 2026-12-10
 
-The R1 execution was performed on `feature/self-healing-agent` under the assignment restrictions: no AWS, Bedrock or GitHub API calls; no Terraform plan, apply or destroy; no state, credentials or secret-bearing tfvars inspection; no commit or push.
+R1 evidence is tracked across the original execution report and current technical closure report. No AWS, Bedrock or GitHub APIs were called. Terraform plan/apply ran only in a new archive-only disposable workspace with local state; no project deployment state/backend or external resources were present. No destroy, credential/secret-bearing tfvars access, commit or push occurred.
 
 | Task | Status | Evidence / remaining gate |
 |---|---|---|
-| R1-1 — Lock file | **PASS locally; maintainer review pending** | `terraform/.terraform.lock.hcl` is tracked and pins AWS 5.100.0 and archive 2.8.1 under the declared constraints. It was not hand-edited. |
-| R1-2 — Reproducible Terraform validation | **PASS** | Terraform v1.17.3 passed `fmt -check -recursive`, `init -lockfile=readonly` and `validate` using a local provider mirror. No plan/apply/destroy was run. |
-| R1-3 — Terraform-produced Lambda ZIP | **BLOCKED** | A temporary archive-only harness initialized, but `terraform console` returned `archive_file` outputs as `known after apply`; the assignment prohibits the graph evaluation needed to materialize the provider ZIP. No false Terraform-artifact claim is made. |
-| R1-4 — Documentation drift | **PASS for maintained docs** | Current maintained docs now use 13 test modules, 18 Terraform variables, 11 `.tf` files, generic Bedrock Converse wording and out-of-band SSM lifecycle. Historical audit/plan snapshots retain historical findings. |
-| R1-5 — Operational risk acceptance | **DOCUMENTED / NOT ACCEPTED** | Concurrency, closed-PR recovery, heuristic redaction and read-vs-write allowlist risks are documented. Named owner/security acceptance is still required; deployment gates remain open. |
+| R1-1 — Lock file | **TECHNICALLY VERIFIED; PENDING MAINTAINER REVIEW** | Tracked lock file; AWS 5.100.0 / archive 2.8.1 match constraints. Official `terraform providers lock` added the missing Linux `h1:` hashes while retaining Windows checksums; both providers are signed. Read-only fresh-cache init verified on Windows. No version changes. |
+| R1-2 — Reproducible Terraform validation | **COMPLETE — FRESH LOCAL CACHE** | Terraform v1.17.3 passed fmt, `init -backend=false -lockfile=readonly`, and validate in a disposable project copy with an empty isolated plugin cache; both providers installed as signed. A separate clean host/CI was not tested. The separately authorized archive-only workspace used plan/apply; no project deployment plan/apply/destroy was run. |
+| R1-3 — Terraform-produced Lambda ZIP | **COMPLETE — OFFLINE VERIFICATION** | Both provider-generated ZIPs were produced through Archive Provider `2.8.1` in the isolated archive-only workspace. SHA-256, contents, Terraform output hash/size parity, handler roots, local-module imports, CRCs and 29 harmless credential/token/secret/state/config exclusion canaries per package passed. Live Lambda runtime was not tested. |
+| R1-4 — Documentation drift | **REVIEWED; targeted consistency pass** | Maintained docs checked for current model/IAM, SSM lifecycle, versions/counts, Lambda runtime/timeout/env and package paths. Historical audit statements remain in historical documents. Evidence/search results are in the closure report. |
+| R1-5 — Operational risk acceptance | **TECHNICAL MITIGATIONS RECORDED / PENDING OWNER APPROVAL** | See [R1 risk disposition](../reports/r1-risk-disposition.md). Safe static mitigations are implemented; residual Bedrock/account, operation, redaction, review, cost, concurrency and recovery risks remain for owner disposition. |
 
 See the complete execution evidence and operator handoff in [`r1-post-merge-remediation-execution-report.md`](../reports/r1-post-merge-remediation-execution-report.md).
 
-### P2 — Post-MVP unless risk owner requires earlier work
+### R2 — Restricted Offline implementation (owner-authorized exception)
 
 #### R2-1 — Improve duplicate-delivery and closed-PR recovery
-- **Owner:** Person 2, with Person 1 review of AWS delivery semantics
+- **Owner:** Project owner; no Person 1/Person 2 role split.
 - **Issue/evidence:** No durable concurrent lock; sequential idempotency cannot guarantee race-free duplicate handling; closed PR plus retained branch needs explicit recovery behavior.
-- **Dependencies:** R1-5 risk acceptance; implement earlier only if owner does not accept current behavior.
-- **Steps:** Add focused tests for concurrent duplicate events and closed-PR/retained-branch states; choose the smallest MVP-compatible recovery strategy; update behavior/docs and rerun offline suite.
-- **Definition of Done:** Duplicate/recovery semantics are deterministic under tested cases, or residual risk is explicitly accepted for MVP. Avoid adding a new coordination architecture without evidence it is required.
-- **Access:** No live access for design/tests; eventual GitHub verification requires explicit authorization.
+- **Dependencies:** Owner explicitly authorized Restricted Offline R2 notwithstanding open R1-5. This exception is limited to offline engineering and does not resolve, accept, or waive any R1-5 decision.
+- **Steps:** Add regression tests for duplicate/concurrent conflict/retry and closed-PR states; implement smallest safe recovery behavior; document non-atomic limits and rerun offline suite.
+- **Definition of Done:** Tested deterministic best-effort recovery for GitHub branch/PR conflict responses, fail-closed handling of closed PRs, and explicit residual concurrency limitation. No coordination service added.
+- **Access:** Offline only. No AWS/GitHub/Bedrock API access and no deployment or project Terraform lifecycle command.
 
 #### R2-2 — Expand redaction and adversarial input coverage
-- **Owner:** Person 2
-- **Issue/evidence:** Heuristic redaction cannot guarantee detection of all secret formats; current behavior is bounded and should not be represented as complete protection.
-- **Dependencies:** R1-5.
-- **Steps:** Add representative secret-format and malformed-input tests; measure false negatives/positives; document residual risk and evidence minimization. Consider broader handling only if test evidence justifies it.
-- **Definition of Done:** Test coverage and limitations are explicit; no claim of comprehensive secret redaction. Keep evidence minimized and avoid logging raw content.
-- **Access:** No live access.
+- **Owner:** Project owner; no separate reviewer ownership assigned.
+- **Issue/evidence:** Heuristic redaction cannot guarantee detection of all secret formats; current behavior is bounded and must not be represented as complete protection.
+- **Dependencies:** Owner explicitly authorized Restricted Offline R2 notwithstanding open R1-5. This does not constitute owner risk acceptance.
+- **Steps:** Add representative common API-token/JWT secret-format tests and adversarial prompt delimiter tests; preserve redaction before prompt/model use, strict output-schema validation and independent patch validation; document coverage and residual limits.
+- **Definition of Done:** Regression coverage and limitations are explicit; no comprehensive-redaction or model-resistance claim. Keep evidence minimized and avoid logging raw content.
+- **Access:** Offline only; no Bedrock invocation or live service access.
 
 ## 6. Pre-Deployment Exit Criteria
 
@@ -169,8 +169,8 @@ Do not proceed to AWS deployment until all criteria are met or an explicitly aut
 ## 7. Deferred Items and Open Decisions
 
 ### Deferred by default
-- Durable distributed/concurrent idempotency lock and broader closed-PR recovery: R2-1, unless MVP owner rejects the present risk acceptance.
-- Comprehensive secret-redaction guarantees: not achievable by heuristic alone; R2-2 improves testing but should not be claimed as a guarantee.
+- The per-incident DynamoDB lease is implemented and offline-tested for active Lambda concurrency. Live service semantics remain unverified; broader closed-PR recovery and cross-service exactly-once remain out of scope, with F-07 residual race documented. No owner risk acceptance is recorded.
+- Comprehensive secret-redaction guarantees: not achievable by heuristic alone; R2-2 improves testing but should not be claimed as a guarantee. Owner disposition is pending.
 - Architecture expansion beyond the existing MVP: not recommended absent a demonstrated requirement.
 
 ### Decisions required
@@ -188,3 +188,22 @@ Do not proceed to AWS deployment until all criteria are met or an explicitly aut
 | P1 | 5 | R1-1 through R1-5 |
 | P2 | 2 | R2-1, R2-2 |
 | **Total** | **10** | **3 blockers, 5 pre-deployment, 2 deferred** |
+
+
+## 9. Restricted Offline R2 Execution Status — 2026-12-10
+
+The project owner explicitly authorized R2-1 and R2-2 offline implementation despite open R1-5. This is limited to source/tests/documentation and offline verification; it does not change any R1 status, accept any risk, close R1, or authorize live service calls, deployment, project Terraform plan/apply/destroy, state/credential access, or live verification.
+
+| Task | Status | Evidence / residual |
+|---|---|---|
+| R2-1 — Duplicate delivery, idempotency and recovery | **IMPLEMENTED — OFFLINE TESTED; LIVE DYNAMODB UNVERIFIED** | GitHub POST retries disabled; branch/PR 422 conflict reads; matching closed PR returns `closed_pr`; new per-incident DynamoDB conditional lease serializes active Lambda handlers. No exactly-once guarantee across DynamoDB/GitHub; deployment semantics and IAM remain unverified. |
+| R2-2 — Redaction and adversarial input | **IMPLEMENTED — OFFLINE VERIFIED** | Additional API-token/JWT heuristics, escaped untrusted prompt delimiters, policy reinforcement, and regression tests. Heuristics are incomplete; prompt framing cannot guarantee model resistance. |
+
+See [R2 implementation report](../reports/r2-implementation-report.md) and [R2 verification report](../reports/r2-verification-report.md) for the original execution snapshot. Their findings were subsequently challenged by the independent audit; current remediation status and current-source package evidence are recorded in [post-R2 remediation report](../reports/post-r2-remediation-report.md). R1-1 remains **PENDING MAINTAINER REVIEW**; R1-5 remains **PARTIAL — PENDING OWNER RISK DISPOSITION**; R1 is not closed. No owner risk decision is inferred or preselected.
+
+
+## Final R2 closure remediation — coordination implementation (2026-12-10)
+
+A DynamoDB conditional lease implementation has been added offline to address concurrent same-incident handlers. It is keyed by incident ID, uses conditional acquisition and owner-conditional release, performs stale-owner assertions before external writes, and configures the lease longer than the Lambda hard timeout. The table uses on-demand billing and TTL only for eventual cleanup. The Terraform IAM policy is scoped to the table ARN and the three required item actions.
+
+This updates the prior deferred architecture decision: a small durable lease table is now in scope for R2-1. It reduces duplicate concurrent workflows but does not create exactly-once semantics across DynamoDB and GitHub, and does not eliminate races with external actors or ambiguous GitHub API outcomes. Status remains **implementation added; final offline verification and independent audit pending** until documented checks complete. F-07 remains partial where GitHub does not expose an atomic lifecycle/query-and-create operation. R1-1 maintainer review and R1-5 owner disposition remain open; no AWS deployment is authorized.

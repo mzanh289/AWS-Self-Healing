@@ -75,7 +75,7 @@ Agent đề xuất sửa terraform/demo_lambda.tf thành REQUIRED_BUCKET
 | Amazon CloudWatch Logs | Lưu log thực thi và lỗi của Demo Lambda và Orchestrator Lambda theo `log_retention_days`. |
 | Amazon CloudWatch Alarm | Theo dõi metric `AWS/Lambda` `Errors` (`>= 1` trong 60s) của Demo Lambda và chuyển sang `ALARM`. |
 | Amazon EventBridge | Rule lọc chính xác `aws.cloudwatch` / `CloudWatch Alarm State Change` / `ALARM` cho alarm của dự án và gọi Orchestrator Lambda. |
-| Amazon Bedrock | Phân tích log, mã nguồn, Terraform và sinh JSON response 7 trường có cấu trúc (`MODEL_MODE=bedrock`, đọc `BEDROCK_MODEL_ID` từ biến môi trường; có `MODEL_MODE=mock` cho kiểm thử offline). |
+| Amazon Bedrock | Phân tích log, mã nguồn, Terraform và sinh JSON response 7 trường qua Converse (`MODEL_MODE=bedrock`; direct Nova Lite `amazon.nova-lite-v1:0` mặc định; Nova Pro chỉ là manual fallback khi bật IAM opt-in; `MODEL_MODE=mock` cho kiểm thử offline). |
 | AWS Systems Manager Parameter Store Standard | GitHub token dạng `SecureString` được provision/rotate ngoài Terraform; Terraform chỉ dùng parameter path cho runtime/IAM. |
 | GitHub | Lưu repository, branch (`agent/incident-lambda-env-<incident-id>`), commit và Pull Request qua REST API (`urllib.request`, không có thao tác merge/deploy). |
 | Terraform | Mô tả và tái lập toàn bộ tài nguyên AWS qua 11 file `.tf`, `terraform.tfvars.example` và 18 biến cấu hình. |
@@ -100,7 +100,7 @@ Các thành phần sau chỉ được ghi vào **Future Improvements** (`docs/fu
 
 - Không hard-code GitHub token, AWS credentials hoặc secret trong source code, Terraform, fixture hay tài liệu.
 - GitHub token được lưu trong SSM Parameter Store dưới dạng `SecureString` và chỉ đọc tại runtime qua `ssm:GetParameter`.
-- IAM Role của từng Lambda tuân thủ Least Privilege (Demo role chỉ ghi CloudWatch Logs vào log group riêng; Orchestrator role chỉ ghi log riêng, đọc log của Demo Lambda, đọc đúng SSM parameter ARN và gọi `bedrock:InvokeModel` giới hạn theo `var.bedrock_model_id` và `var.aws_region`).
+- IAM Role của từng Lambda tuân thủ Least Privilege (Demo role chỉ ghi CloudWatch Logs vào log group riêng; Orchestrator role chỉ ghi log riêng, đọc log của Demo Lambda, đọc đúng SSM parameter ARN và gọi `bedrock:InvokeModel` trên exact direct Nova Lite foundation-model ARN; exact Nova Pro ARN chỉ được thêm khi `enable_nova_pro_fallback=true`).
 - Agent chỉ tạo Pull Request; không có quyền hoặc API method để merge hay deploy production.
 - Prompt gửi cho model tách biệt rõ `SYSTEM POLICY` và `INCIDENT DATA`, chạy `redact_text()` loại bỏ secret/token/AWS key/auth header trước khi gửi model hoặc ghi log cấu trúc (`StructuredLogger`).
 - Bản vá từ model phải vượt qua `response_validation.py` (đủ 7 trường, `requires_human_approval: true`) và `patch_validation.py` (chỉ sửa file `.tf` trong `allowed_files`, không path traversal, không sửa IAM/tài nguyên ngoài biến môi trường, không lệnh shell nguy hiểm, kiểm tra kích thước tối đa).
@@ -112,13 +112,13 @@ Các thành phần sau chỉ được ghi vào **Future Improvements** (`docs/fu
 
 Sau khi triển khai thủ công lên AWS và cấu hình SSM/GitHub token, người xem có thể quan sát được toàn bộ luồng từ Demo Lambda lỗi -> CloudWatch Alarm -> EventBridge -> Orchestrator Lambda -> Bedrock -> GitHub Pull Request (`REQUIRED_BUKET` -> `REQUIRED_BUCKET`) -> con người review -> cleanup.
 
-Ở trạng thái cục bộ hiện tại, dự án hỗ trợ kiểm thử offline qua `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`) và 13 test module pytest (`tests/`). Bộ kiểm thử đã chạy bằng Python 3.12.5/pytest 9.2.0 với 110 test pass trong phiên R1; tích hợp thực tế với AWS, Amazon Bedrock và GitHub chưa được chạy.
+Ở trạng thái cục bộ hiện tại, dự án hỗ trợ kiểm thử offline qua `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`) và 13 test module pytest (`tests/`). Lần xác minh R1 cuối cùng chạy Python 3.12.10/pytest 9.2.0: 123 test pass; hai ZIP Lambda cũng được tạo và kiểm tra bằng Terraform Archive Provider trong workspace archive-only cô lập. Tích hợp thực tế với AWS, Amazon Bedrock, Lambda runtime và GitHub chưa được chạy; các kết quả 110 test của audit lịch sử không đại diện cho lần chạy hiện tại.
 
 **English**
 
 Once manually deployed to AWS and configured with an SSM GitHub token, the end-to-end flow demonstrates: intentional Demo Lambda failure -> CloudWatch Alarm (`ALARM`) -> EventBridge rule -> Orchestrator Lambda -> Amazon Bedrock analysis -> validated GitHub Pull Request (`REQUIRED_BUKET` -> `REQUIRED_BUCKET`) -> human review -> resource cleanup.
 
-In the local workspace, all business logic is verified offline using `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`), and 13 pytest test modules (`tests/`). Live AWS, Amazon Bedrock, and GitHub integrations have **not** been executed locally because real AWS/GitHub credentials are intentionally absent; follow `workshop/deployment.md` and `workshop/testing.md` for manual cloud verification.
+In the local workspace, business logic is verified offline using `MODEL_MODE=mock`, 6 synthetic fixtures (`fixtures/`), and 13 pytest modules (`tests/`); the latest R1 run on Python 3.12.10/pytest 9.2.0 passed 123 tests. Both Lambda ZIPs were generated and inspected offline using Terraform Archive Provider in an isolated archive-only workspace. Live AWS, Bedrock, Lambda-runtime, and GitHub integrations have **not** been executed; follow `workshop/deployment.md` and `workshop/testing.md` for separately authorized live verification.
 
 ### 9. Tiêu chí hoàn thành / Acceptance Criteria
 

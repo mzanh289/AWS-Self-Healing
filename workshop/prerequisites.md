@@ -56,20 +56,6 @@ Cấp quyền theo stack và vòng đời cần thiết (plan/apply/destroy), kh
 
 Trước khi chạy Orchestrator ở chế độ `MODEL_MODE=bedrock`, hãy kiểm tra quyền truy cập model mong muốn trong **Amazon Bedrock Console** tại đúng `var.aws_region` (mặc định `us-east-1`).
 
-### Giải thích hành vi IAM: Direct Regional Foundation Model ID vs Cross-Region Inference Profile ID
+### Bedrock model and IAM behavior
 
-Trong `terraform/iam.tf`, quyền `bedrock:InvokeModel` của Orchestrator Lambda được cấp theo nguyên tắc Least Privilege và **giới hạn chặt theo `var.aws_region`**. Cụ thể, `terraform/locals.tf` tạo sẵn hai ARN mục tiêu:
-- `arn:<partition>:bedrock:<var.aws_region>::foundation-model/<var.bedrock_model_id>`
-- `arn:<partition>:bedrock:<var.aws_region>:<account_id>:inference-profile/<var.bedrock_model_id>`
-
-Bạn cần hiểu rõ sự khác biệt sau khi chọn giá trị cho `var.bedrock_model_id`:
-
-1. **Direct Regional Foundation Model ID** (ví dụ gọi trực tiếp một foundation model hỗ trợ on-demand trong cùng `var.aws_region`):
-   - Bedrock kiểm tra quyền `bedrock:InvokeModel` trực tiếp trên ARN `arn:<partition>:bedrock:<var.aws_region>::foundation-model/<model-id>`.
-   - Chính sách IAM trong `terraform/iam.tf` khớp trực tiếp và hoạt động hoàn toàn trong phạm vi `var.aws_region`.
-
-2. **Cross-Region Inference Profile ID** (ví dụ các ID có tiền tố vùng như `us.` hoặc `global.`):
-   - Khi gọi một cross-region inference profile, Bedrock có thể yêu cầu quyền `bedrock:InvokeModel` trên **cả** ARN `inference-profile` tại `var.aws_region` **và** ARN `foundation-model` tại các Region đích mà profile đó định tuyến tới (ví dụ `us-west-2`, `us-east-2`), dẫn đến lỗi `AccessDeniedException` nếu IAM chỉ cho phép `var.aws_region`.
-   - Trong thiết kế MVP hiện tại, `terraform/iam.tf` **giữ phạm vi IAM giới hạn nghiêm ngặt trong `var.aws_region`** để đảm bảo Least Privilege. Do đó:
-     - Khuyến nghị ưu tiên dùng **Direct Regional Foundation Model ID** khả dụng ngay trong `var.aws_region`.
-     - Nếu model bạn chọn bắt buộc phải gọi thông qua **Cross-Region Inference Profile ID** và gặp `AccessDeniedException` trên Region đích, hãy xem hướng dẫn xử lý tại [`docs/troubleshooting.md`](../docs/troubleshooting.md) để mở rộng danh sách ARN `foundation-model` cụ thể cho đúng các Region đích của profile đó (không dùng wildcard `*`).
+Terraform defaults to direct Bedrock Converse with `amazon.nova-lite-v1:0`. The Orchestrator receives `bedrock:InvokeModel` only on the exact Nova Lite foundation-model ARN; the exact Nova Pro ARN is added only when `enable_nova_pro_fallback=true`. The current policy has no inference-profile ARN, streaming permission, or wildcard. This configuration does not prove account/Region model access, quota, or effective authorization; verify those through an approved owner-run process before deployment. Do not switch to inference-profile/cross-region routing without a documented decision and explicit IAM review.

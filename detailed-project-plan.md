@@ -124,7 +124,7 @@ Từ đó Agent phải kết luận rằng nguyên nhân là tên biến môi tr
         ↓
 [12] Orchestrator gọi Amazon Bedrock Converse
         ↓
-[13] Ergo trả về root cause và proposed patch
+[13] Amazon Bedrock Converse (Nova Lite default) trả về root cause và proposed patch
         ↓
 [14] Orchestrator validate output và giới hạn file được phép sửa
         ↓
@@ -198,7 +198,7 @@ Một lần chạy thành công phải tạo ra:
 
 #### Lớp quản lý secret / Secret Configuration Layer
 
-**SSM Parameter Store Standard** lưu GitHub token dạng `SecureString`. Orchestrator đọc parameter trong runtime bằng IAM permission cụ thể. Token không được ghi vào log, response, commit hoặc Pull Request.
+**SSM Parameter Store Standard** lưu GitHub token dạng `SecureString`. Operator provision/rotate parameter ngoài Terraform; Terraform chỉ nhận parameter path, không quản lý giá trị token. Orchestrator đọc parameter trong runtime bằng IAM permission cụ thể. Token không được ghi vào log, response, commit hoặc Pull Request. Nếu tồn tại state cũ có resource SSM này, cần authorized operator review/migrate state trước bất kỳ apply nào.
 
 #### Lớp kiểm soát thay đổi / Change Control Layer
 
@@ -259,7 +259,7 @@ Một lần chạy thành công phải tạo ra:
 | Lambda source | GitHub repository | Orchestrator/model | Đối chiếu với lỗi |
 | Terraform file | GitHub repository | Orchestrator/model | Xác định cấu hình sai |
 | GitHub token | SSM Parameter Store | Orchestrator runtime | Gọi GitHub API |
-| Analysis response | Bedrock/Ergo | Orchestrator | Tạo root cause và patch |
+| Analysis response | Amazon Bedrock Converse | Orchestrator | Tạo root cause và patch |
 | Patch proposal | Orchestrator | GitHub Pull Request | Human review |
 
 ---
@@ -443,7 +443,7 @@ redact_sensitive_values()
     ↓
 build_structured_prompt()
     ↓
-invoke_bedrock_ergo()
+BedrockModelClient.invoke()
     ↓
 parse_model_response()
     ↓
@@ -711,7 +711,7 @@ Trong lab cá nhân có thể dùng local state nếu phù hợp, nhưng phải 
 
 | Thành phần | Rủi ro chi phí | Kiểm soát |
 |---|---|---|
-| Bedrock/Ergo | Tính theo token inference | Giới hạn prompt, output và số lần gọi |
+| Amazon Bedrock Converse | Tính theo token inference | Giới hạn prompt, output và số lần gọi |
 | CloudWatch Logs | Ingestion, storage hoặc query vượt hạn mức | Giới hạn log, retention ngắn, không query rộng |
 | CloudWatch Alarm | Có thể tính phí theo cấu hình và thời gian tồn tại | Chỉ tạo alarm cần thiết, xóa sau demo |
 | Lambda | Tính theo request/thời gian vượt hạn mức | Chạy ít, timeout nhỏ, memory phù hợp |
@@ -1079,7 +1079,7 @@ Tài liệu chính phải có cả tiếng Việt và tiếng Anh, hoặc ít nh
 - [ ] Terraform tái lập được.
 - [ ] Demo Lambda tạo lỗi deterministic.
 - [ ] Orchestrator chạy theo event.
-- [ ] Bedrock/Ergo chỉ được gọi khi cần.
+- [ ] Amazon Bedrock Converse chỉ được gọi khi cần (Nova Lite direct là mặc định; Nova Pro chỉ khi fallback được bật).
 - [ ] GitHub PR tạo đúng branch và diff.
 
 ### Security
@@ -1148,7 +1148,7 @@ Một Lambda cố tình lỗi
         → CloudWatch Logs và Alarm phát hiện
         → EventBridge phát sự kiện
         → Orchestrator Lambda thu thập bằng chứng
-        → Bedrock/Ergo phân tích
+        → Amazon Bedrock Converse phân tích
         → Validator kiểm tra bản vá
         → GitHub tạo branch, commit và Pull Request
         → Con người review
@@ -1156,3 +1156,12 @@ Một Lambda cố tình lỗi
 ```
 
 Đây là phạm vi nhỏ nhất vẫn giữ được bản chất của Self-Healing Agent. Không được tự ý mở rộng sang Step Functions, multi-agent, production deployment hoặc nhiều incident type trước khi hoàn thiện toàn bộ acceptance checklist của MVP.
+
+### Trạng thái implementation được xác minh offline (R1)
+
+- Cả hai Lambda dùng Python `3.12`, handler `handler.handler` và architecture `x86_64`; timeout hiện tại là Demo 10 giây và Orchestrator 120 giây.
+- Terraform dùng Bedrock Converse trực tiếp với Nova Lite `amazon.nova-lite-v1:0` làm mặc định; Nova Pro `amazon.nova-pro-v1:0` là lựa chọn thủ công, chỉ hợp lệ khi `enable_nova_pro_fallback=true` để cấp ARN IAM tương ứng. Account/Region availability, quota, effective IAM và invocation thực tế vẫn cần owner xác minh.
+- Bedrock connect/read timeouts là 3/20 giây; Botocore retry bị tắt (`max_attempts=0`) để application retry là chính sách duy nhất (tối đa hai network attempts). Ước tính ~46.25 giây chỉ là socket-wait budget cho Bedrock, không phải deadline cứng cho toàn pipeline.
+- Terraform inject `MAX_PATCH_CHARS=2000`; SSM `SecureString` value được provision/rotate ngoài Terraform; token không nằm trong source/tfvars/state theo cấu hình hiện tại.
+- Hai ZIP Lambda đã được tạo bằng Archive Provider `2.8.1` trong workspace archive-only cô lập và kiểm tra hash, listing, CRC, handler/local imports cùng exclusion canaries. Orchestrator dựa vào `boto3`/`botocore` do managed Lambda runtime cung cấp; live runtime chưa được kiểm tra.
+- Lần chạy offline R1 gần nhất: Python `3.12.10`, pytest `9.2.0`, 123 tests passed. Đây không phải bằng chứng AWS/Bedrock/GitHub integration hoặc CI/clean-host verification. Xem [R1 closure report](docs/reports/r1-closure-remediation-report.md) để biết chi tiết provenance và package hashes.
