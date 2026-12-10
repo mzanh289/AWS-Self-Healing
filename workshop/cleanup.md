@@ -1,6 +1,6 @@
 # Hướng dẫn dọn dẹp tài nguyên (Cleanup Guide)
 
-Sau khi hoàn thành kiểm thử và thu thập đầy đủ ảnh/video minh chứng theo `workshop/evidence-checklist.md`, hãy xóa toàn bộ tài nguyên AWS và thu hồi GitHub token dùng cho bài lab để tránh phát sinh chi phí ngoài ý muốn.
+Chỉ cleanup sau khi owner phê duyệt, đã lưu minh chứng cần thiết (đã loại secret) và xác nhận không còn cần giữ log/PR/nhánh. Xóa hạ tầng AWS không tự thu hồi GitHub token; phải thu hồi token riêng để tránh quyền truy cập còn hiệu lực.
 
 > **Lưu ý:** Không có lệnh `terraform destroy` nào được chạy tự động trong repository này. Bạn tự chạy các bước dưới đây trên môi trường có cấu hình AWS CLI và Terraform.
 
@@ -8,19 +8,19 @@ Sau khi hoàn thành kiểm thử và thu thập đầy đủ ảnh/video minh c
 
 ## Bước 1: Hủy toàn bộ hạ tầng bằng Terraform
 
-Chạy từ thư mục gốc repository (`d:\Project\AWS Self-Healing`):
+Chạy từ thư mục gốc repository (ví dụ `D:\CODE\AWS\AWS Self-Healing`):
 
 ```powershell
 terraform -chdir=terraform destroy
 ```
 
-Xem kỹ danh sách tài nguyên bị xóa (2 Lambda functions, 2 IAM roles & policies, 2 CloudWatch Log Groups, 1 CloudWatch Alarm, 1 EventBridge Rule & Target, 1 SSM Parameter) rồi nhập `yes` để xác nhận.
+Trước khi xác nhận, xem kỹ plan destroy và danh sách tài nguyên bị xóa (2 Lambda functions, 2 IAM roles & policies, 2 CloudWatch Log Groups, 1 CloudWatch Alarm, 1 EventBridge Rule & Target, 1 SSM Parameter). Lưu log/evidence cần thiết trước khi xóa vì log group và SSM parameter là tài nguyên trong stack. Chỉ thực hiện sau owner approval.
 
 ---
 
 ## Bước 2: Kiểm tra thủ công các tài nguyên có thể còn sót trên AWS
 
-Ngay cả khi `terraform destroy` báo thành công, vẫn nên kiểm tra thủ công trong AWS Console hoặc AWS CLI:
+Ngay cả khi `terraform destroy` báo thành công, vẫn nên kiểm tra thủ công trong AWS Console hoặc AWS CLI. Dùng đúng project/region/parameter của bạn; các lệnh kiểm tra SSM bên dưới chỉ đọc metadata, không đọc secret:
 
 1. **CloudWatch Log Groups:**
    ```powershell
@@ -35,7 +35,7 @@ Ngay cả khi `terraform destroy` báo thành công, vẫn nên kiểm tra thủ
    ```
 
 2. **SSM Parameter Store:**
-   Kiểm tra xem tham số `/aws-self-healing-agent/github-token` đã bị xóa chưa:
+   Kiểm tra metadata xem tham số `<GITHUB_TOKEN_PARAMETER_NAME>` đã bị xóa chưa (không gọi `get-parameter` và không in giá trị):
    ```powershell
    aws ssm describe-parameters `
      --parameter-filters "Key=Name,Values=/aws-self-healing-agent/github-token" `
@@ -54,7 +54,7 @@ Ngay cả khi `terraform destroy` báo thành công, vẫn nên kiểm tra thủ
 ## Bước 3: Thu hồi / Xoay vòng GitHub Token và dọn dẹp GitHub
 
 1. Truy cập **GitHub Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens**.
-2. **Revoke** (thu hồi) hoặc xóa token đã tạo riêng cho bài lab.
+2. **Revoke** (thu hồi) hoặc xóa token đã tạo riêng cho bài lab; không giả định `terraform destroy` đã thu hồi token.
 3. Trên repository GitHub của bạn, đóng (Close) Pull Request demo và xóa nhánh `agent/incident-lambda-env-<incident-id>` nếu không cần lưu lại làm minh chứng lâu dài.
 
 ---

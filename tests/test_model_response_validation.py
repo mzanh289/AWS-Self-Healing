@@ -187,7 +187,7 @@ def test_mock_model_client_returns_valid_patch_proposal() -> None:
 
 
 def test_bedrock_model_client_requires_model_id_and_retries_transient_errors() -> None:
-    """BedrockModelClient requires model_id, invokes converse(), and retries safely."""
+    """BedrockModelClient requires model_id, invokes Converse, and retries safely."""
     with pytest.raises((ModelInvocationError, ConfigurationError, ValueError)):
         BedrockModelClient(model_id="", region="us-east-1", max_output_tokens=1500)
 
@@ -210,7 +210,7 @@ def test_bedrock_model_client_requires_model_id_and_retries_transient_errors() -
     config = OrchestratorConfig.from_env(
         {
             "MODEL_MODE": "bedrock",
-            "BEDROCK_MODEL_ID": "test.ergo-model-v1",
+            "BEDROCK_MODEL_ID": "amazon.nova-lite-v1:0",
             "AWS_REGION": "us-east-1",
         }
     )
@@ -220,9 +220,47 @@ def test_bedrock_model_client_requires_model_id_and_retries_transient_errors() -
     output = client.invoke(_make_sample_prompt())
     assert parse_and_validate_response(output).requires_human_approval is True
     assert len(fake_runtime.calls) == 2
-    assert fake_runtime.calls[0]["modelId"] == "test.ergo-model-v1"
+    assert fake_runtime.calls[0]["modelId"] == "amazon.nova-lite-v1:0"
     assert fake_runtime.calls[0]["inferenceConfig"]["temperature"] == 0.0
     assert fake_runtime.calls[0]["inferenceConfig"]["maxTokens"] == 1500
+
+
+def test_bedrock_client_has_bounded_timeouts_within_lambda_budget(monkeypatch) -> None:
+    """Two SDK calls must leave time for evidence collection and GitHub work."""
+    from types import ModuleType
+
+    captured: dict[str, Any] = {}
+
+    class FakeConfig:
+        def __init__(self, **kwargs: Any) -> None:
+            self.options = kwargs
+
+    def fake_client(service_name: str, *, region_name: str, config: Any) -> object:
+        captured.update(service=service_name, region=region_name, config=config)
+        return object()
+
+    boto3_module = ModuleType("boto3")
+    boto3_module.client = fake_client  # type: ignore[attr-defined]
+    botocore_module = ModuleType("botocore")
+    botocore_module.__path__ = []  # type: ignore[attr-defined]
+    config_module = ModuleType("botocore.config")
+    config_module.Config = FakeConfig  # type: ignore[attr-defined]
+
+    monkeypatch.setitem(sys.modules, "boto3", boto3_module)
+    monkeypatch.setitem(sys.modules, "botocore", botocore_module)
+    monkeypatch.setitem(sys.modules, "botocore.config", config_module)
+
+    client = BedrockModelClient("amazon.nova-lite-v1:0")
+    client._default_client()
+
+    assert client.max_retries == 1
+    assert captured["service"] == "bedrock-runtime"
+    assert captured["region"] == "us-east-1"
+    assert captured["config"].options == {
+        "connect_timeout": 3,
+        "read_timeout": 20,
+        "retries": {"max_attempts": 1},
+    }
 
 
 def test_bedrock_model_client_raises_after_exhausting_retries() -> None:
@@ -235,7 +273,7 @@ def test_bedrock_model_client_raises_after_exhausting_retries() -> None:
         ]
     )
     client = BedrockModelClient(
-        model_id="test.ergo-model-v1",
+        model_id="amazon.nova-lite-v1:0",
         region="us-east-1",
         max_output_tokens=1500,
         bedrock_client=failing_runtime,

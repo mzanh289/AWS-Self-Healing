@@ -75,10 +75,7 @@ resource "aws_iam_role_policy" "orchestrator_lambda" {
         Action = [
           "bedrock:InvokeModel",
         ]
-        Resource = [
-          local.bedrock_foundation_model_arn,
-          local.bedrock_inference_profile_arn,
-        ]
+        Resource = local.bedrock_model_arns
       },
     ]
   })

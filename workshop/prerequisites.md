@@ -16,18 +16,24 @@ Tài liệu này liệt kê các công cụ, tài khoản và quyền hạn cầ
 
 ---
 
-## 2. Tài khoản AWS và Quyền triển khai
+## 2. Tài khoản AWS và quyền của người triển khai
 
-Bạn cần một tài khoản AWS và cấu hình thông tin xác thực cho AWS CLI / Terraform (ví dụ qua `aws configure` hoặc AWS IAM Identity Center / SSO — **không lưu access key vào repository**).
+Bạn cần một tài khoản AWS và thông tin xác thực AWS CLI/Terraform qua cơ chế được tổ chức phê duyệt (ví dụ IAM Identity Center/SSO). **Không lưu access key trong repository, `.tfvars`, shell script hoặc log.** Quyền của người/role chạy Terraform là quyền triển khai hạ tầng; đây là identity riêng, không phải execution role mà Lambda sử dụng lúc chạy.
 
-Người/role chạy `terraform apply` cần quyền tạo và quản lý các tài nguyên thuộc phạm vi MVP:
-- AWS Lambda (`lambda:*` cần thiết cho tạo function và permission)
-- IAM Roles & Inline Role Policies (`iam:CreateRole`, `iam:PutRolePolicy`, `iam:PassRole`, ...)
-- Amazon CloudWatch Logs & Metric Alarms (`logs:*`, `cloudwatch:*`)
-- Amazon EventBridge Rules & Targets (`events:*`)
-- AWS Systems Manager Parameter Store (`ssm:PutParameter`, `ssm:GetParameter`, `ssm:DeleteParameter`, `ssm:AddTagsToResource`)
+Cấp quyền theo stack và vòng đời cần thiết (plan/apply/destroy), không dùng `AdministratorAccess`, `lambda:*`, `logs:*`, `cloudwatch:*`, `events:*`, `iam:*` hay quyền quản trị toàn tài khoản làm hướng dẫn mặc định. Nhóm API cần được đối chiếu với Terraform/provider version và chính sách của account trước khi cấp, thường gồm:
 
-> **Lưu ý kiểm soát chi phí:** Nên tạo **AWS Billing Alarm / Budget Alert** trước khi bắt đầu triển khai lab.
+- Lambda: tạo/cập nhật/xóa function và resource permission cho đúng hai Lambda của dự án.
+- IAM: tạo/xóa hai execution role và inline policy của chúng; đọc thông tin role/policy cần cho Terraform refresh.
+- CloudWatch Logs và Alarms: tạo/cập nhật/xóa đúng hai log group và alarm của dự án.
+- EventBridge: tạo/cập nhật/xóa rule/target của dự án.
+- SSM Parameter Store: tạo/cập nhật/xóa đúng parameter name; parameter value ban đầu chỉ là placeholder.
+- Các thao tác đọc trạng thái cần cho Terraform plan/refresh, gồm `sts:GetCallerIdentity` và các API `Describe`/`Get` tương ứng.
+
+Ưu tiên giới hạn resource ARN theo tên/prefix riêng của dự án, region và account khi API hỗ trợ. Một số API tạo resource chưa có ARN trước khi tạo hoặc API `Describe` có thể không hỗ trợ resource-level permission; nếu buộc phải dùng `Resource: "*"`, chỉ dùng cho đúng action không hỗ trợ scope, giới hạn bằng condition phù hợp khi có thể và ghi rõ lý do. Đây không phải giấy phép dùng wildcard action.
+
+`iam:PassRole` là quyền nhạy cảm: chỉ cho phép pass chính xác hai execution role do stack này tạo tới `lambda.amazonaws.com` (dùng condition `iam:PassedToService` nếu policy hỗ trợ). Không cấp PassRole cho role khác. AWS Organizations SCP, permission boundary và chính sách nội bộ có thể cần thêm điều kiện; chủ tài khoản/administrator cần review policy triển khai cuối cùng trước khi chạy Terraform. Các quyền này chỉ dành cho deployer, không được gắn vào Lambda.
+
+> **Lưu ý kiểm soát chi phí:** Tạo AWS Budget Alert trước khi triển khai; Terraform trong MVP không tự tạo budget.
 
 ---
 
