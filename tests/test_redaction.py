@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import sys
 from pathlib import Path
 
@@ -15,9 +16,42 @@ if str(ORCHESTRATOR_DIR) not in sys.path:
 from redaction import contains_secret, redact_log_lines, redact_text  # noqa: E402
 
 
+def test_base64_encoded_known_github_token_is_redacted():
+    token = "ghp_" + "AbCd1234" * 5
+    encoded = base64.b64encode(token.encode()).decode()
+
+    redacted = redact_text("encoded=" + encoded)
+
+    assert token not in redacted
+    assert encoded not in redacted
+    assert "[REDACTED_ENCODED_SECRET]" in redacted
+    assert contains_secret(redacted) is False
+
+
+def test_whitespace_fragmented_known_token_redacts_entire_fragment():
+    fragmented = "credential ghp_AbCd1234\nEfGh5678IjKl9012"
+
+    redacted = redact_text(fragmented)
+
+    assert "ghp_" not in redacted
+    assert "AbCd1234" not in redacted
+    assert redacted == "[REDACTED_FRAGMENTED_SECRET]"
+    assert contains_secret(redacted) is False
+
+
 @pytest.mark.parametrize(
     ("raw_text", "secret_fragment", "expected_marker"),
     [
+        (
+            "OpenAI token sk-proj-1234567890abcdefghijklmnopqrstuvwxyzABCDEFGH",
+            "sk-proj-1234567890abcdefghijklmnopqrstuvwxyzABCDEFGH",
+            "[REDACTED_API_TOKEN]",
+        ),
+        (
+            "JWT eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature_value_1234567890",
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature_value_1234567890",
+            "[REDACTED_JWT]",
+        ),
         (
             "token ghp_1234567890abcdef1234567890abcdef1234 leaked",
             "ghp_1234567890abcdef1234567890abcdef1234",
@@ -52,6 +86,15 @@ from redaction import contains_secret, redact_log_lines, redact_text  # noqa: E4
             "Authorization: Basic dXNlcjpwYXNzd29yZA==",
             "dXNlcjpwYXNzd29yZA==",
             "[REDACTED_AUTH_HEADER]",
+        ),
+        ("Bearer opaque-token-12345", "opaque-token-12345", "[REDACTED_AUTH_HEADER]"),
+        ("DB_PASSWORD=DemoSecret123!", "DemoSecret123!", "[REDACTED]"),
+        ("client_secret: plain-secret-value", "plain-secret-value", "[REDACTED]"),
+        ("AWS_SESSION_TOKEN: example-session-token", "example-session-token", "[REDACTED]"),
+        (
+            "DATABASE_URL=postgresql://alice:DemoPass!23@db.internal:5432/app",
+            "postgresql://alice:DemoPass!23@db.internal:5432/app",
+            "[REDACTED_DATABASE_URL]",
         ),
         (
             "aws_secret_access_key=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",

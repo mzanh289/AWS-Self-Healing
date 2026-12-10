@@ -130,6 +130,8 @@ def validate_alarm_event(
         raise EventValidationError(
             "Event must include a non-empty timestamp in 'detail.state.timestamp' or 'time'"
         )
+    if _parse_iso_timestamp(timestamp_candidate) is None:
+        raise EventValidationError("Event timestamp must be a valid ISO-8601 timestamp")
 
     if expected_function_name:
         function_names = _extract_function_names(detail)
@@ -188,11 +190,16 @@ def build_incident_context(
     state = detail["state"]
     alarm_name = str(detail["alarmName"]).strip()
     state_ts = state.get("timestamp")
-    state_changed_at = (
+    raw_timestamp = (
         state_ts.strip()
         if isinstance(state_ts, str) and state_ts.strip()
         else str(event.get("time")).strip()
     )
+    parsed_timestamp = _parse_iso_timestamp(raw_timestamp)
+    if parsed_timestamp is None:
+        # Defensive invariant: validation above should have rejected this already.
+        raise EventValidationError("Event timestamp must be a valid ISO-8601 timestamp")
+    state_changed_at = parsed_timestamp.isoformat(timespec="microseconds").replace("+00:00", "Z")
     state_reason = str(state.get("reason") or "").strip()
     aws_account_id = str(event.get("account") or "").strip()
     aws_region = str(event.get("region") or config.aws_region).strip()

@@ -15,6 +15,7 @@ from response_validation import ValidatedModelResponse
 _ENV_VAR_LINE_PATTERN = re.compile(
     r'^\s*[A-Z][A-Z0-9_]*\s*=\s*(?:"[^"\r\n]*"|[0-9]+|true|false)\s*$'
 )
+_TERRAFORM_TEMPLATE_MARKER = re.compile(r"\$|%\{")
 _FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"\b(role|handler|runtime|timeout|memory_size|function_name|filename|"
@@ -166,6 +167,10 @@ def _validate_env_var_lines(text: str, label: str) -> None:
             raise PatchValidationError(
                 f"{label} contains non-environment-variable or unsafe syntax: {line.strip()!r}"
             )
+        # Only static literals are supported. Disallow Terraform's interpolation
+        # introducer and escaped interpolation syntax rather than trying to parse HCL.
+        if _TERRAFORM_TEMPLATE_MARKER.search(line):
+            raise PatchValidationError(f"{label} must use literal values, not Terraform templates")
 
 
 def _check_forbidden_constructs(text: str, label: str) -> None:

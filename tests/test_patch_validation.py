@@ -150,6 +150,13 @@ def test_rejects_traversal_absolute_backslash_non_allowlisted_and_non_tf_paths(
             'REQUIRED_BUKET = "self-healing-demo"',
             'REQUIRED_BUCKET = "ghp_1234567890abcdef1234567890abcdef1234"',
         ),
+        *[(
+            'REQUIRED_BUKET = "self-healing-demo"',
+            f'REQUIRED_BUCKET = "{value}"',
+        ) for value in (
+            "${var.secret}", "${local.secret}", "$${var.secret}", "%{if true}x%{endif}",
+            "${\u0024{var.secret}}", "${\u0024{local.secret}}",
+        )],
     ],
 )
 def test_rejects_out_of_scope_edits_dangerous_commands_and_secrets(

@@ -51,13 +51,13 @@ def test_build_incident_context_falls_back_to_event_time_when_state_timestamp_is
     ws_event["detail"]["state"]["timestamp"] = "   "
     ws_event["time"] = "2026-12-06T12:00:00Z"
     ctx_ws = build_incident_context(ws_event, config, correlation_id="corr-ws")
-    assert ctx_ws.state_changed_at == "2026-12-06T12:00:00Z"
+    assert ctx_ws.state_changed_at == "2026-12-06T12:00:00.000000Z"
 
     int_event = copy.deepcopy(base_event)
     int_event["detail"]["state"]["timestamp"] = 12345
     int_event["time"] = "2026-12-06T12:00:00Z"
     ctx_int = build_incident_context(int_event, config, correlation_id="corr-int")
-    assert ctx_int.state_changed_at == "2026-12-06T12:00:00Z"
+    assert ctx_int.state_changed_at == "2026-12-06T12:00:00.000000Z"
 
 
 def test_structured_logger_drops_extended_secret_keys_without_false_positives() -> None:

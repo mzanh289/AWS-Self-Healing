@@ -21,6 +21,11 @@ _REQUIRED_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
     }
 )
 _VALID_RISK_LEVELS: frozenset[str] = frozenset({"low", "medium", "high"})
+_MAX_RESPONSE_CHARS = 20_000
+_MAX_TEXT_FIELD_CHARS = 2_000
+_MAX_EVIDENCE_ITEMS = 10
+_MAX_PROPOSED_CHANGES = 5
+_MAX_TEST_PLAN_ITEMS = 10
 _MARKDOWN_FENCE_PATTERN = re.compile(
     r"^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$",
     re.IGNORECASE,
@@ -71,7 +76,10 @@ def _require_non_empty_str(value: Any, field_name: str) -> str:
     """Validate that a field is a non-empty string."""
     if not isinstance(value, str) or not value.strip():
         raise ResponseValidationError(f"Field '{field_name}' must be a non-empty string")
-    return value.strip()
+    stripped = value.strip()
+    if len(stripped) > _MAX_TEXT_FIELD_CHARS:
+        raise ResponseValidationError(f"Field '{field_name}' exceeds {_MAX_TEXT_FIELD_CHARS} characters")
+    return stripped
 
 
 def parse_and_validate_response(
@@ -79,6 +87,8 @@ def parse_and_validate_response(
 ) -> ValidatedModelResponse:
     """Parse and validate the model's strict 7-key JSON remediation output."""
     if isinstance(raw_response, str):
+        if len(raw_response) > _MAX_RESPONSE_CHARS:
+            raise ResponseValidationError("Model response exceeds maximum character budget")
         cleaned = _strip_json_fences(raw_response)
         if not cleaned:
             raise ResponseValidationError("Model response is empty")
@@ -87,6 +97,11 @@ def parse_and_validate_response(
         except json.JSONDecodeError as exc:
             raise ResponseValidationError("Model response is not valid JSON") from exc
     elif isinstance(raw_response, Mapping):
+        try:
+            if len(json.dumps(raw_response, ensure_ascii=False)) > _MAX_RESPONSE_CHARS:
+                raise ResponseValidationError("Model response exceeds maximum character budget")
+        except (TypeError, ValueError) as exc:
+            raise ResponseValidationError("Model response is not JSON-serializable") from exc
         parsed = dict(raw_response)
     else:
         raise ResponseValidationError("Model response must be a JSON string or mapping")
@@ -108,6 +123,8 @@ def parse_and_validate_response(
     raw_evidence = parsed["evidence"]
     if not isinstance(raw_evidence, list) or not raw_evidence:
         raise ResponseValidationError("Field 'evidence' must be a non-empty list")
+    if len(raw_evidence) > _MAX_EVIDENCE_ITEMS:
+        raise ResponseValidationError(f"Field 'evidence' exceeds {_MAX_EVIDENCE_ITEMS} items")
     evidence_items: list[EvidenceItem] = []
     for idx, item in enumerate(raw_evidence):
         if not isinstance(item, Mapping):
@@ -126,6 +143,8 @@ def parse_and_validate_response(
     raw_changes = parsed["proposed_changes"]
     if not isinstance(raw_changes, list) or not raw_changes:
         raise ResponseValidationError("Field 'proposed_changes' must be a non-empty list")
+    if len(raw_changes) > _MAX_PROPOSED_CHANGES:
+        raise ResponseValidationError(f"Field 'proposed_changes' exceeds {_MAX_PROPOSED_CHANGES} items")
     proposed_changes: list[ProposedChange] = []
     for idx, item in enumerate(raw_changes):
         if not isinstance(item, Mapping):
@@ -162,6 +181,8 @@ def parse_and_validate_response(
     raw_test_plan = parsed["test_plan"]
     if not isinstance(raw_test_plan, list) or not raw_test_plan:
         raise ResponseValidationError("Field 'test_plan' must be a non-empty list")
+    if len(raw_test_plan) > _MAX_TEST_PLAN_ITEMS:
+        raise ResponseValidationError(f"Field 'test_plan' exceeds {_MAX_TEST_PLAN_ITEMS} items")
     test_plan_items = tuple(
         _require_non_empty_str(step, f"test_plan[{idx}]")
         for idx, step in enumerate(raw_test_plan)

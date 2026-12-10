@@ -144,6 +144,26 @@ def test_rejects_missing_or_malformed_function_name_dimension(mutator: Any) -> N
         )
 
 
+def test_equivalent_timestamp_instants_normalize_to_identical_incident_identity() -> None:
+    config = OrchestratorConfig.from_env({"MODEL_MODE": "mock"})
+    first = _load_alarm_fixture()
+    second = copy.deepcopy(first)
+    first["detail"]["state"]["timestamp"] = "2026-12-10T12:00:00Z"
+    second["detail"]["state"]["timestamp"] = "2026-12-10T12:00:00+00:00"
+    one = build_incident_context(first, config)
+    two = build_incident_context(second, config)
+    assert one.incident_id == two.incident_id
+    assert one.state_changed_at == two.state_changed_at == "2026-12-10T12:00:00.000000Z"
+
+
+@pytest.mark.parametrize("bad_timestamp", ["not-a-time", "2026-13-40T99:99:99Z"])
+def test_rejects_malformed_nonempty_state_timestamp_even_with_event_time(bad_timestamp: str) -> None:
+    event = _load_alarm_fixture()
+    event["detail"]["state"]["timestamp"] = bad_timestamp
+    with pytest.raises(EventValidationError, match="ISO-8601"):
+        validate_alarm_event(event, expected_alarm_name="aws-self-healing-agent-demo-errors")
+
+
 def test_config_from_env_validation_rejects_invalid_settings() -> None:
     """OrchestratorConfig validates model_mode, bedrock_model_id, and integer bounds."""
     with pytest.raises(ConfigurationError):

@@ -169,6 +169,22 @@ def test_rejects_extra_keys_and_invalid_values() -> None:
         parse_and_validate_response("[]")
 
 
+def test_response_validator_rejects_oversized_fields_and_lists() -> None:
+    payload = _load_valid_response_dict()
+    payload["incident_summary"] = "x" * 2001
+    with pytest.raises(ResponseValidationError, match="2000 characters"):
+        parse_and_validate_response(payload)
+
+    payload = _load_valid_response_dict()
+    payload["test_plan"] = payload["test_plan"] * 11
+    with pytest.raises(ResponseValidationError, match="10 items"):
+        parse_and_validate_response(payload)
+
+    payload = _load_valid_response_dict()
+    with pytest.raises(ResponseValidationError, match="character budget"):
+        parse_and_validate_response(json.dumps(payload) + (" " * 20_001))
+
+
 def test_mock_model_client_returns_valid_patch_proposal() -> None:
     """MockModelClient emits valid 7-key JSON proposing REQUIRED_BUKET -> REQUIRED_BUCKET."""
     config = OrchestratorConfig.from_env({"MODEL_MODE": "mock"})
@@ -226,7 +242,7 @@ def test_bedrock_model_client_requires_model_id_and_retries_transient_errors() -
 
 
 def test_bedrock_client_has_bounded_timeouts_within_lambda_budget(monkeypatch) -> None:
-    """Two SDK calls must leave time for evidence collection and GitHub work."""
+    """Only the adapter's two total network attempts fit the model retry budget."""
     from types import ModuleType
 
     captured: dict[str, Any] = {}
@@ -259,7 +275,7 @@ def test_bedrock_client_has_bounded_timeouts_within_lambda_budget(monkeypatch) -
     assert captured["config"].options == {
         "connect_timeout": 3,
         "read_timeout": 20,
-        "retries": {"max_attempts": 1},
+        "retries": {"max_attempts": 0},
     }
 
 

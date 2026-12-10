@@ -163,7 +163,8 @@ class BedrockModelClient:
             config=BotoConfig(
                 connect_timeout=3,
                 read_timeout=20,
-                retries={"max_attempts": 1},
+                # The application-level retry loop is the single retry policy.
+                retries={"max_attempts": 0},
             ),
         )
 

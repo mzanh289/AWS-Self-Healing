@@ -119,6 +119,19 @@ def test_parse_log_events_prioritizes_errors_and_bounds_lines_and_chars() -> Non
     assert sum(len(line) for line in bounded_chars.lines) <= 160
 
 
+def test_multiline_fragmented_token_is_removed_before_log_lines_are_split() -> None:
+    evidence = parse_log_events(
+        [{"message": "ERROR secret starts ghp_AbCd1234\nEfGh5678IjKl9012 continuation"}],
+        log_group="/aws/lambda/demo",
+        max_lines=20,
+        max_chars=1000,
+    )
+
+    joined = "\\n".join(evidence.lines)
+    assert "EfGh5678IjKl9012" not in joined
+    assert "REDACTED_FRAGMENTED_SECRET" in joined
+
+
 def test_parse_log_events_redacts_embedded_secrets() -> None:
     """Secrets in log lines must be redacted before leaving evidence module."""
     events = [

@@ -11,7 +11,7 @@ from typing import Any, Mapping, Sequence
 
 from errors import EvidenceCollectionError
 from incident import IncidentContext
-from redaction import redact_text
+from redaction import contains_secret, redact_text
 
 _ERROR_MARKER_PATTERN = re.compile(
     r"(Traceback|KeyError|\b\w*Error\b|\b\w*Exception\b|\[ERROR\]|\bERROR\b)"
@@ -93,8 +93,13 @@ def parse_log_events(
         message = event.get("message")
         if not isinstance(message, str):
             continue
-        for subline in message.splitlines():
-            cleaned = redact_text(subline.rstrip())
+        # Redact before splitting: a credential fragmented across physical log lines
+        # must not leave its continuation visible as a separate evidence item.
+        cleaned_message = redact_text(message)
+        if contains_secret(cleaned_message):
+            raise EvidenceCollectionError("Potential secret remains in collected log evidence")
+        for subline in cleaned_message.splitlines():
+            cleaned = subline.rstrip()
             if cleaned.strip():
                 raw_lines.append(cleaned)
 
@@ -305,6 +310,10 @@ def fetch_allowlisted_files(
             )
 
         redacted_content = redact_text(raw_content)
+        if contains_secret(redacted_content):
+            raise EvidenceCollectionError(
+                f"Potential secret remains in allowlisted evidence file {path!r}"
+            )
         if remaining_chars <= 0:
             files[path] = ""
             continue
