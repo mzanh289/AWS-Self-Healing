@@ -29,11 +29,21 @@ resource "aws_lambda_function" "orchestrator" {
       MAX_LOG_LINES               = tostring(var.max_log_lines)
       MAX_INPUT_CHARS             = tostring(var.max_input_chars)
       ALLOWED_FILES               = join(",", var.allowed_files)
+      COORDINATION_TABLE_NAME     = aws_dynamodb_table.incident_coordination.name
+      COORDINATION_LEASE_SECONDS  = tostring(var.orchestrator_lambda_timeout + 60)
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.bedrock_model_id != "amazon.nova-pro-v1:0" || var.enable_nova_pro_fallback
+      error_message = "Nova Pro requires enable_nova_pro_fallback = true so the matching IAM permission is granted."
     }
   }
 
   depends_on = [
     aws_cloudwatch_log_group.orchestrator,
     aws_iam_role_policy.orchestrator_lambda,
+    aws_dynamodb_table.incident_coordination,
   ]
 }

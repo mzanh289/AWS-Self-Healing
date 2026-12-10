@@ -79,6 +79,26 @@ variable "enable_nova_pro_fallback" {
   default     = false
 }
 
+variable "operations_email" {
+  description = "Owner-approved email endpoint for operational CloudWatch alarms and AWS Budgets notifications."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.operations_email))
+    error_message = "operations_email must be a valid email address for deployment notifications."
+  }
+}
+
+variable "monthly_budget_limit_usd" {
+  description = "Owner-approved monthly AWS cost budget in USD; no default is provided to avoid assuming a cost boundary."
+  type        = number
+
+  validation {
+    condition     = var.monthly_budget_limit_usd > 0
+    error_message = "monthly_budget_limit_usd must be greater than zero."
+  }
+}
+
 variable "log_retention_days" {
   description = "Retention period in days for CloudWatch Log Groups."
   type        = number

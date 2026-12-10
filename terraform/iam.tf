@@ -70,6 +70,17 @@ resource "aws_iam_role_policy" "orchestrator_lambda" {
         ]
       },
       {
+        Sid    = "AllowIncidentCoordinationLeases"
+        Effect = "Allow"
+        Action = [
+          "dynamodb:GetItem",
+          "dynamodb:PutItem",
+          "dynamodb:DeleteItem",
+          "dynamodb:UpdateItem",
+        ]
+        Resource = aws_dynamodb_table.incident_coordination.arn
+      },
+      {
         Sid    = "AllowInvokeBedrockModel"
         Effect = "Allow"
         Action = [

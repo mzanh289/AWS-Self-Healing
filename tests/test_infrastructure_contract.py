@@ -54,6 +54,123 @@ def test_bedrock_policy_is_direct_and_nova_pro_is_opt_in() -> None:
     assert "foundation-model/*" not in iam + locals_source
 
 
+def test_operational_alarms_cover_orchestrator_eventbridge_and_coordination_failures() -> None:
+    source = _read_tf("operations.tf")
+    assert 'aws_cloudwatch_metric_alarm" "orchestrator_errors' in source
+    assert 'aws_cloudwatch_metric_alarm" "eventbridge_failed_invocations' in source
+    assert 'aws_cloudwatch_metric_alarm" "eventbridge_dlq_messages' in source
+    assert 'aws_cloudwatch_metric_alarm" "coordination_throttles' in source
+    assert 'aws_sns_topic" "operations' in source
+    assert 'aws_budgets_budget" "monthly_cost' in source
+    assert 'threshold                  = 80' in source
+    assert 'threshold                  = 100' in source
+    assert 'subscriber_email_addresses = [var.operations_email]' in source
+    assert 'aws_lambda_function.orchestrator.function_name' in source
+    assert 'aws_dynamodb_table.incident_coordination.name' in source
+    assert 'local.eventbridge_rule_name' in source
+
+
+def test_eventbridge_target_has_encrypted_dlq_and_scoped_send_policy() -> None:
+    eventbridge = _read_tf("eventbridge.tf")
+    assert 'aws_sqs_queue" "orchestrator_dlq' in eventbridge
+    assert "dead_letter_config" in eventbridge
+    assert 'aws_sqs_queue_policy" "orchestrator_dlq' in eventbridge
+    assert '"events.amazonaws.com"' in eventbridge
+    assert '"sqs:SendMessage"' in eventbridge
+    assert "aws_cloudwatch_event_rule.demo_alarm.arn" in eventbridge
+    assert re.search(r'sqs_managed_sse_enabled\s*=\s*true', eventbridge)
+
+
+def test_lambda_archives_exclude_sensitive_and_nonruntime_files() -> None:
+    source = _read_tf("data.tf")
+    blocks = re.findall(
+        r'data\s+"archive_file"\s+"(?:demo_lambda|orchestrator_lambda)"\s*\{'
+        r'(?P<body>.*?)(?=\ndata\s+"archive_file"|\Z)',
+        source,
+        re.S,
+    )
+    assert len(blocks) == 2
+    assert all(re.search(r'excludes\s*=\s*local\.lambda_package_excludes', body) for body in blocks)
+
+    locals_source = _read_tf("locals.tf")
+    excludes = re.search(
+        r'lambda_package_excludes\s*=\s*\[(?P<items>.*?)\]', locals_source, re.S
+    )
+    assert excludes is not None
+    required_excludes = {
+        "__pycache__",
+        "**/__pycache__/**",
+        "*.pyc",
+        "**/*.pyc",
+        ".env",
+        ".env.*",
+        "**/.env",
+        "**/.env.*",
+        ".aws",
+        "**/.aws",
+        "**/.aws/**",
+        ".netrc",
+        "**/.netrc",
+        "secrets",
+        "**/secrets",
+        "**/secrets/**",
+        "tokens",
+        "**/tokens",
+        "**/tokens/**",
+        "credentials",
+        "**/credentials",
+        "credentials.*",
+        "**/credentials.*",
+        "github_token",
+        "github_token.*",
+        "**/github_token",
+        "**/github_token.*",
+        "github-token",
+        "github-token.*",
+        "**/github-token",
+        "**/github-token.*",
+        "*.secret",
+        "**/*.secret",
+        "*.pem",
+        "**/*.pem",
+        "*.key",
+        "**/*.key",
+        "*.p12",
+        "**/*.p12",
+        "*.pfx",
+        "**/*.pfx",
+        "*.tfstate*",
+        "**/*.tfstate*",
+        "*.tfvars*",
+        "**/*.tfvars*",
+        "*.tf",
+        "**/*.tf",
+        "*.zip",
+        "**/*.zip",
+        ".git",
+        "**/.git/**",
+        ".terraform",
+        "**/.terraform/**",
+        "tests",
+        "**/tests/**",
+        "fixtures",
+        "**/fixtures/**",
+    }
+    assert required_excludes <= set(re.findall(r'"([^"]+)"', excludes.group("items")))
+
+
+def test_nova_pro_model_selection_requires_opt_in_iam_permission() -> None:
+    orchestrator = _read_tf("orchestrator_lambda.tf")
+    assert re.search(
+        r'lifecycle\s*\{.*?precondition\s*\{.*?condition\s*=\s*'
+        r'var\.bedrock_model_id\s*!=\s*"amazon\.nova-pro-v1:0"\s*\|\|\s*'
+        r'var\.enable_nova_pro_fallback',
+        orchestrator,
+        re.S,
+    )
+    assert "Nova Pro requires enable_nova_pro_fallback = true" in orchestrator
+
+
 def test_github_token_parameter_is_out_of_terraform_resource_state() -> None:
     assert not re.search(
         r'resource\s+"aws_ssm_parameter"',

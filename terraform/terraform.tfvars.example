@@ -7,6 +7,8 @@ github_owner                = "your-github-username-or-org"
 github_repository           = "aws-self-healing-agent"
 github_base_branch          = "main"
 github_token_parameter_name = "/aws-self-healing-agent/github-token"
+operations_email            = "owner@example.com" # Replace with an approved monitoring endpoint.
+monthly_budget_limit_usd    = 0 # INVALID SENTINEL: replace with owner-approved positive USD limit before plan.
 
 # Proposed primary is Nova Lite direct in us-east-1; confirm account/Region access before deployment.
 # Nova Pro is a manual fallback only: set enable_nova_pro_fallback = true before switching IDs.
