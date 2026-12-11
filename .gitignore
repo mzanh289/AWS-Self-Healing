@@ -12,7 +12,11 @@ venv/
 *.tfstate.*
 terraform.tfvars
 *.tfvars.json
-terraform/.builds/
+terraform/.builds/*
+!terraform/.builds/.gitkeep
+!terraform/.builds/phase-l/
+terraform/.builds/phase-l/*
+!terraform/.builds/phase-l/.gitkeep
 *.zip
 
 # Local secrets and environment files

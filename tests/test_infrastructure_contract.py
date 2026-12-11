@@ -31,6 +31,24 @@ def test_orchestrator_lambda_timeout_has_model_retry_headroom() -> None:
     )
     assert timeout_block is not None
     assert re.search(r'default\s*=\s*120', timeout_block.group("body"))
+    assert re.search(r'var\.orchestrator_lambda_timeout\s*<=\s*900', timeout_block.group("body"))
+
+
+def test_numeric_lambda_and_runtime_settings_reject_fractional_values() -> None:
+    variables = _read_tf("variables.tf")
+    for name in (
+        "demo_lambda_memory_size",
+        "demo_lambda_timeout",
+        "orchestrator_lambda_memory_size",
+        "orchestrator_lambda_timeout",
+        "log_lookback_minutes",
+        "max_log_lines",
+        "max_input_chars",
+        "max_output_tokens",
+    ):
+        block = re.search(rf'variable "{name}" \{{(?P<body>.*?)\n\}}', variables, re.S)
+        assert block is not None
+        assert re.search(rf'floor\(var\.{name}\)\s*==\s*var\.{name}', block.group("body"))
 
 
 def test_bedrock_policy_is_direct_and_nova_pro_is_opt_in() -> None:
@@ -59,6 +77,7 @@ def test_operational_alarms_cover_orchestrator_eventbridge_and_coordination_fail
     assert 'aws_cloudwatch_metric_alarm" "orchestrator_errors' in source
     assert 'aws_cloudwatch_metric_alarm" "eventbridge_failed_invocations' in source
     assert 'aws_cloudwatch_metric_alarm" "eventbridge_dlq_messages' in source
+    assert 'aws_cloudwatch_metric_alarm" "orchestrator_async_failures' in source
     assert 'aws_cloudwatch_metric_alarm" "coordination_throttles' in source
     assert 'aws_sns_topic" "operations' in source
     assert 'aws_budgets_budget" "monthly_cost' in source
@@ -68,6 +87,51 @@ def test_operational_alarms_cover_orchestrator_eventbridge_and_coordination_fail
     assert 'aws_lambda_function.orchestrator.function_name' in source
     assert 'aws_dynamodb_table.incident_coordination.name' in source
     assert 'local.eventbridge_rule_name' in source
+
+
+def test_failure_destination_delivery_failures_are_alarmed_separately() -> None:
+    source = _read_tf("operations.tf")
+
+    assert 'aws_cloudwatch_metric_alarm" "eventbridge_dlq_delivery_failures' in source
+    assert 'metric_name         = "InvocationsFailedToBeSentToDLQ"' in source
+    assert 'aws_cloudwatch_metric_alarm" "lambda_destination_delivery_failures' in source
+    assert 'metric_name         = "DestinationDeliveryFailures"' in source
+    assert 'FunctionName = aws_lambda_function.orchestrator.function_name' in source
+
+
+def test_failure_queues_do_not_have_an_unreviewed_automatic_consumer() -> None:
+    all_tf = "\\n".join(path.read_text(encoding="utf-8") for path in TERRAFORM_DIR.glob("*.tf"))
+    assert 'resource "aws_lambda_event_source_mapping"' not in all_tf
+
+
+def test_failure_queues_have_distinct_destinations_retention_and_protection() -> None:
+    eventbridge = _read_tf("eventbridge.tf")
+    invoke_config = _read_tf("orchestrator_lambda.tf")
+
+    queue_blocks = re.findall(
+        r'resource\s+"aws_sqs_queue"\s+"(?P<name>orchestrator(?:_async_failure)?_dlq)"\s*\{(?P<body>.*?)\n\}',
+        eventbridge,
+        re.S,
+    )
+    assert {name for name, _body in queue_blocks} == {
+        "orchestrator_dlq",
+        "orchestrator_async_failure_dlq",
+    }
+    for _name, body in queue_blocks:
+        assert re.search(r'message_retention_seconds\s*=\s*1209600', body)
+        assert re.search(r'sqs_managed_sse_enabled\s*=\s*true', body)
+        assert re.search(r'prevent_destroy\s*=\s*true', body)
+
+    eventbridge_target = re.search(
+        r'resource\s+"aws_cloudwatch_event_target"\s+"orchestrator"\s*\{(?P<body>.*?)\n\}',
+        eventbridge,
+        re.S,
+    )
+    assert eventbridge_target is not None
+    assert "aws_sqs_queue.orchestrator_dlq.arn" in eventbridge_target.group("body")
+    assert "orchestrator_async_failure_dlq" not in eventbridge_target.group("body")
+    assert "aws_sqs_queue.orchestrator_async_failure_dlq.arn" in invoke_config
+    assert "aws_sqs_queue.orchestrator_dlq.arn" not in invoke_config
 
 
 def test_eventbridge_target_has_encrypted_dlq_and_scoped_send_policy() -> None:
@@ -91,6 +155,10 @@ def test_lambda_archives_exclude_sensitive_and_nonruntime_files() -> None:
     )
     assert len(blocks) == 2
     assert all(re.search(r'excludes\s*=\s*local\.lambda_package_excludes', body) for body in blocks)
+    assert 'output_path = "${path.module}/.builds/phase-l/demo_lambda.zip"' in source
+    assert 'output_path = "${path.module}/.builds/phase-l/orchestrator_lambda.zip"' in source
+    builder = (REPO_ROOT / "scripts" / "build_lambda_packages.py").read_text(encoding="utf-8")
+    assert '".builds" / "phase-l"' in builder
 
     locals_source = _read_tf("locals.tf")
     excludes = re.search(
@@ -157,6 +225,18 @@ def test_lambda_archives_exclude_sensitive_and_nonruntime_files() -> None:
         "**/fixtures/**",
     }
     assert required_excludes <= set(re.findall(r'"([^"]+)"', excludes.group("items")))
+
+
+def test_archive_output_parent_is_versioned_for_a_fresh_checkout() -> None:
+    build_root = REPO_ROOT / "terraform" / ".builds"
+    phase_output = build_root / "phase-l"
+    gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+
+    assert (build_root / ".gitkeep").is_file()
+    assert (phase_output / ".gitkeep").is_file()
+    assert "!terraform/.builds/.gitkeep" in gitignore
+    assert "!terraform/.builds/phase-l/" in gitignore
+    assert "!terraform/.builds/phase-l/.gitkeep" in gitignore
 
 
 def test_nova_pro_model_selection_requires_opt_in_iam_permission() -> None:

@@ -81,6 +81,12 @@ resource "aws_iam_role_policy" "orchestrator_lambda" {
         Resource = aws_dynamodb_table.incident_coordination.arn
       },
       {
+        Sid      = "AllowSendAsyncFailureRecords"
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.orchestrator_async_failure_dlq.arn
+      },
+      {
         Sid    = "AllowInvokeBedrockModel"
         Effect = "Allow"
         Action = [

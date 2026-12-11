@@ -1,3 +1,17 @@
+resource "aws_lambda_function_event_invoke_config" "orchestrator" {
+  function_name                = aws_lambda_function.orchestrator.function_name
+  maximum_event_age_in_seconds = 3600
+  maximum_retry_attempts       = 2
+
+  destination_config {
+    on_failure {
+      destination = aws_sqs_queue.orchestrator_async_failure_dlq.arn
+    }
+  }
+
+  depends_on = [aws_iam_role_policy.orchestrator_lambda]
+}
+
 resource "aws_lambda_function" "orchestrator" {
   function_name    = local.orchestrator_function_name
   description      = "Self-healing orchestrator Lambda that collects evidence, invokes Bedrock, and opens a GitHub PR."

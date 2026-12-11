@@ -116,8 +116,8 @@ variable "demo_lambda_memory_size" {
   default     = 128
 
   validation {
-    condition     = var.demo_lambda_memory_size >= 128
-    error_message = "demo_lambda_memory_size must be at least 128 MB."
+    condition     = var.demo_lambda_memory_size >= 128 && var.demo_lambda_memory_size <= 10240 && floor(var.demo_lambda_memory_size) == var.demo_lambda_memory_size
+    error_message = "demo_lambda_memory_size must be a whole number from 128 through 10240 MB."
   }
 }
 
@@ -127,8 +127,8 @@ variable "demo_lambda_timeout" {
   default     = 10
 
   validation {
-    condition     = var.demo_lambda_timeout >= 1
-    error_message = "demo_lambda_timeout must be at least 1 second."
+    condition     = var.demo_lambda_timeout >= 1 && var.demo_lambda_timeout <= 900 && floor(var.demo_lambda_timeout) == var.demo_lambda_timeout
+    error_message = "demo_lambda_timeout must be a whole number from 1 through 900 seconds."
   }
 }
 
@@ -138,8 +138,8 @@ variable "orchestrator_lambda_memory_size" {
   default     = 256
 
   validation {
-    condition     = var.orchestrator_lambda_memory_size >= 128
-    error_message = "orchestrator_lambda_memory_size must be at least 128 MB."
+    condition     = var.orchestrator_lambda_memory_size >= 128 && var.orchestrator_lambda_memory_size <= 10240 && floor(var.orchestrator_lambda_memory_size) == var.orchestrator_lambda_memory_size
+    error_message = "orchestrator_lambda_memory_size must be a whole number from 128 through 10240 MB."
   }
 }
 
@@ -149,8 +149,8 @@ variable "orchestrator_lambda_timeout" {
   default     = 120
 
   validation {
-    condition     = var.orchestrator_lambda_timeout >= 10
-    error_message = "orchestrator_lambda_timeout must be at least 10 seconds."
+    condition     = var.orchestrator_lambda_timeout >= 10 && var.orchestrator_lambda_timeout <= 900 && floor(var.orchestrator_lambda_timeout) == var.orchestrator_lambda_timeout
+    error_message = "orchestrator_lambda_timeout must be a whole number from 10 through 900 seconds."
   }
 }
 
@@ -160,8 +160,8 @@ variable "log_lookback_minutes" {
   default     = 15
 
   validation {
-    condition     = var.log_lookback_minutes >= 1
-    error_message = "log_lookback_minutes must be at least 1."
+    condition     = var.log_lookback_minutes >= 1 && floor(var.log_lookback_minutes) == var.log_lookback_minutes
+    error_message = "log_lookback_minutes must be a whole number of at least 1."
   }
 }
 
@@ -171,8 +171,8 @@ variable "max_log_lines" {
   default     = 50
 
   validation {
-    condition     = var.max_log_lines >= 1
-    error_message = "max_log_lines must be at least 1."
+    condition     = var.max_log_lines >= 1 && floor(var.max_log_lines) == var.max_log_lines
+    error_message = "max_log_lines must be a whole number of at least 1."
   }
 }
 
@@ -182,8 +182,8 @@ variable "max_input_chars" {
   default     = 12000
 
   validation {
-    condition     = var.max_input_chars >= 1000
-    error_message = "max_input_chars must be at least 1000."
+    condition     = var.max_input_chars >= 1000 && floor(var.max_input_chars) == var.max_input_chars
+    error_message = "max_input_chars must be a whole number of at least 1000."
   }
 }
 
@@ -193,8 +193,8 @@ variable "max_output_tokens" {
   default     = 1500
 
   validation {
-    condition     = var.max_output_tokens >= 128
-    error_message = "max_output_tokens must be at least 128."
+    condition     = var.max_output_tokens >= 128 && floor(var.max_output_tokens) == var.max_output_tokens
+    error_message = "max_output_tokens must be a whole number of at least 128."
   }
 }
 

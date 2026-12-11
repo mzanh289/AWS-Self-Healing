@@ -53,6 +53,11 @@ output "eventbridge_dlq_arn" {
   value       = aws_sqs_queue.orchestrator_dlq.arn
 }
 
+output "orchestrator_async_failure_dlq_arn" {
+  description = "Encrypted Lambda asynchronous failure destination for handler events that exhaust retry/age limits; inspect and reconcile before any replay."
+  value       = aws_sqs_queue.orchestrator_async_failure_dlq.arn
+}
+
 output "operations_alert_topic_arn" {
   description = "SNS topic ARN used for CloudWatch operational alarms. Confirm the email subscription after deployment."
   value       = aws_sns_topic.operations.arn

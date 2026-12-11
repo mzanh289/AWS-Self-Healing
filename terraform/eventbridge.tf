@@ -25,6 +25,17 @@ resource "aws_sqs_queue" "orchestrator_dlq" {
   }
 }
 
+resource "aws_sqs_queue" "orchestrator_async_failure_dlq" {
+  name                      = "${var.project_name}-orchestrator-async-failure-dlq"
+  message_retention_seconds = 1209600
+  sqs_managed_sse_enabled   = true
+  tags                      = merge(local.common_tags, { Purpose = "lambda-async-failure-recovery" })
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "aws_sqs_queue_policy" "orchestrator_dlq" {
   queue_url = aws_sqs_queue.orchestrator_dlq.id
 
