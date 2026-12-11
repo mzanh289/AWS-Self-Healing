@@ -1,152 +1,104 @@
-# Hướng dẫn kiểm thử (Testing Guide)
+# Testing and Verification — AWS Self-Healing
 
-Tài liệu này gồm hai phần: (1) Kiểm thử cục bộ offline không cần AWS/GitHub và (2) Kiểm thử End-to-End (E2E) thủ công trên AWS sau khi bạn tự triển khai hạ tầng.
+**Verification boundary:** Offline tests use local fixtures, fake clients and mock responses; they do not invoke AWS, Amazon Bedrock or GitHub. AWS integration below is a future procedure and must only be followed after separate deployment/test authorization. All live results are currently **NOT VERIFIED**.
 
-> **Lưu ý xác minh:** Toàn bộ bài test offline (`pytest`, `compileall`, JSON fixtures, `MODEL_MODE=mock`) chạy trực tiếp trên máy cục bộ. Các bước tích hợp thực tế với AWS Lambda, CloudWatch, EventBridge, SSM, Amazon Bedrock và GitHub **chưa được kiểm chứng trực tiếp tại môi trường phát triển vì không có credentials thật**; bạn cần chạy thủ công sau khi hoàn thành `workshop/deployment.md`.
+## 1. Current offline test suite
 
----
-
-## Phần A: Kiểm thử Offline tại máy cục bộ (Zero AWS/GitHub APIs)
-
-### 1. Chạy toàn bộ bộ unit test (13 files)
-
-Dùng môi trường cô lập của repository (ví dụ `.venv\\Scripts\\python.exe` trên Windows) và không cài pytest global:
+The repository currently contains **19 pytest modules**, including the static workshop-site contract. Run with the project virtual environment on Windows:
 
 ```powershell
-.venv\\Scripts\\python.exe -m pytest -q
+$env:PYTHONDONTWRITEBYTECODE = '1'
+.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -o addopts= --tb=short
 ```
 
-Bộ test bao gồm:
-- `tests/test_demo_handler.py` — kiểm tra `KeyError` khi thiếu `REQUIRED_BUCKET` (kể cả khi `REQUIRED_BUKET` tồn tại) và trả về `200` khi đủ biến.
-- `tests/test_event_validation.py` — kiểm tra chấp nhận `fixtures/alarm_event.json` và từ chối event sai nguồn/trạng thái/alarm name.
-- `tests/test_incident_context.py` — kiểm tra tính xác định của `incident_id`, `branch_name` và `correlation_id`.
-- `tests/test_log_parsing.py` — kiểm tra phân tích `fixtures/demo_error.log`, cắt giới hạn dòng/ký tự và báo lỗi nếu log rỗng.
-- `tests/test_redaction.py` — kiểm tra che GitHub token, AWS Access Key, header `Authorization`, secret key và private key.
-- `tests/test_prompt_builder.py` — kiểm tra tách biệt `SYSTEM POLICY` và `INCIDENT DATA`, gắn nhãn file và giới hạn `max_input_chars`.
-- `tests/test_model_response_validation.py` — kiểm tra `fixtures/model_response_valid.json` và từ chối `fixtures/model_response_invalid.json`.
-- `tests/test_patch_validation.py` — kiểm tra patch hợp lệ từ `fixtures/broken_lambda.tf` -> `REQUIRED_BUCKET`, và từ chối path traversal, file ngoài allowlist, lệnh shell nguy hiểm.
-- `tests/test_gate2_regressions.py` — regression cho redaction, structured logging, timestamp fallback, tight evidence bounds và HCL comment safety.
-- `tests/test_github_payload.py` — kiểm tra format PR body 8 mục, payload commit, `load_github_token` từ chối `INITIALIZE_MANUALLY`, chống trùng lặp PR và client retry bằng fake HTTP.
-- `tests/test_config_contract.py` — kiểm tra defaults, environment keys, limits, region fallback và mock-vs-Bedrock mode gate mà không parse Terraform.
-- `tests/test_pipeline.py` — kiểm tra fake full pipeline: invalid event, duplicate PR before evidence/model, successful branch/commit/PR, branch retry without duplicate commit, strict response failure và injected fail-closed errors.
-- `tests/test_infrastructure_contract.py` — kiểm tra kiến trúc Lambda, environment contract, IAM Bedrock direct-model scope, SSM boundary và packaging-related Terraform settings.
+`-p no:cacheprovider` prevents `.pytest_cache` changes; setting `PYTHONDONTWRITEBYTECODE` prevents bytecode writes. Remove those options only when you deliberately want local caches.
 
-### 2. Kiểm tra biên dịch bytecode & JSON fixtures
+| Module | Coverage summary | Evidence type |
+|---|---|---|
+| `test_config_contract.py` | Configuration defaults, environment keys and limits | Offline unit |
+| `test_coordination.py` | Conditional DynamoDB lease adapter behavior, contention/expiry/stale ownership | In-memory DynamoDB fake |
+| `test_current_documentation_contract.py` | Counts/resources/state and cleanup documentation consistency | Local repository text checks |
+| `test_bootstrap_state_contract.py` | Terraform version compatibility, reserved state-bucket names, backendless/protected roots | Static HCL contract checks |
+| `test_demo_handler.py` | Demo success and intentional missing-variable failure | Unit |
+| `test_event_validation.py` | Accepted/rejected alarm event shapes | Unit/fixtures |
+| `test_gate2_regressions.py` | Security and parsing regression cases | Offline unit |
+| `test_github_payload.py` | GitHub requests, response handling and failure cases | Fake HTTP/GitHub |
+| `test_incident_context.py` | Incident identity and branch/correlation context | Unit |
+| `test_infrastructure_contract.py` | Terraform/Python environment and IAM/resource contract checks | Static text checks |
+| `test_log_parsing.py` | Bounded log selection and exception parsing | Unit/fixtures |
+| `test_model_response_validation.py` | Strict response schema/size validation | Unit/fixtures |
+| `test_patch_validation.py` | Allowlist, literal Terraform env assignment, path and unsafe patch rejection | Unit |
+| `test_pipeline.py` | Orchestration flow and injected failure handling | Fake service clients |
+| `test_pr_lifecycle_recovery.py` | PR lifecycle, ambiguous/partial write scenarios | Stateful GitHub fake |
+| `test_prompt_builder.py` | Prompt boundary and size behavior | Unit |
+| `test_redaction.py` | Known credential-pattern redaction and residual checks | Unit |
+| `test_workshop_site.py` | Generated site: 15 bilingual lessons, navigation, links and non-live labels | Static HTML contract |
+
+The Phase J verification run is recorded in `docs/reports/phase-j-completion-report.md`; the earlier Phase H result of **210 passed** across 17 modules is historical only. Counts change when tests are added; record the actual collected/pass/fail/skip count from each current run. A passing suite proves behavior against local fakes/static contracts only, not deployed DynamoDB, EventBridge delivery retries, Lambda asynchronous retries/failure-destination delivery, GitHub API consistency, Bedrock model behavior or Lambda runtime compatibility.
+
+## 2. Additional offline checks
+
+Safe checks from the project root, with no remote backend initialization or AWS calls:
 
 ```powershell
-python -m compileall lambda tests
-python -m json.tool fixtures/alarm_event.json > $null
-python -m json.tool fixtures/model_response_valid.json > $null
-python -m json.tool fixtures/model_response_invalid.json > $null
+terraform -chdir=terraform fmt -check -recursive
+terraform -chdir=terraform validate
+terraform -chdir=terraform/bootstrap fmt -check -recursive
 ```
 
-### 3. Chạy mô phỏng pipeline cục bộ với `MODEL_MODE=mock`
+The bootstrap root has no AWS resources applied by these checks; do not run `init`, `plan` or `apply` unless the backend/bootstrap approval gates in [the state design](../docs/planning/terraform-state-backend.md) have been satisfied. `validate` for an uninitialized separate root may require an explicitly offline/backend-disabled init; do not improvise an init command against an unreviewed backend.
 
-Bộ test dùng fake CloudWatch Logs, fake Bedrock Converse và in-memory GitHub; không gọi AWS, Bedrock hoặc GitHub thật. `MODEL_MODE=mock` là lựa chọn offline mặc định. `MODEL_MODE=bedrock` chỉ kiểm tra adapter generic Converse bằng fake client; model ID cụ thể và quyền truy cập live chưa được xác minh.
-
-Bạn có thể chạy nhanh pipeline trong Python với `MODEL_MODE=mock` và client giả lập (không gọi AWS hay GitHub thật):
+Python compile and fixture syntax can be checked locally after changes:
 
 ```powershell
-$env:MODEL_MODE = "mock"
-$env:PYTHONPATH = "lambda/orchestrator"
-python -c "
-import json
-from pathlib import Path
-from config import OrchestratorConfig
-from model_client import create_model_client
-from prompt import build_structured_prompt
-from incident import build_incident_context
-from evidence import EvidenceBundle, parse_log_events
-from response_validation import parse_and_validate_response
-from patch_validation import validate_and_apply_patches
-
-cfg = OrchestratorConfig.from_env({'MODEL_MODE': 'mock'})
-event = json.loads(Path('fixtures/alarm_event.json').read_text(encoding='utf-8'))
-ctx = build_incident_context(event, cfg)
-log_ev = parse_log_events([{'message': Path('fixtures/demo_error.log').read_text(encoding='utf-8')}], cfg.target_log_group_name, cfg.max_log_lines, cfg.max_input_chars)
-files = {
-    'lambda/demo/handler.py': Path('fixtures/broken_lambda.py').read_text(encoding='utf-8'),
-    'terraform/demo_lambda.tf': Path('fixtures/broken_lambda.tf').read_text(encoding='utf-8'),
-}
-prompt = build_structured_prompt(EvidenceBundle(ctx, log_ev, files), cfg.allowed_files, cfg.max_input_chars)
-raw = create_model_client(cfg).invoke(prompt)
-resp = parse_and_validate_response(raw)
-patches = validate_and_apply_patches(resp, files, cfg.allowed_files, cfg.max_patch_chars)
-print('Branch:', f'agent/incident-lambda-env-{ctx.incident_id}')
-print('Patched file:', patches[0].file)
-print('Contains REQUIRED_BUCKET:', 'REQUIRED_BUCKET' in patches[0].updated_content)
-"
+$env:PYTHONDONTWRITEBYTECODE = '1'
+.\.venv\Scripts\python.exe -m compileall -q lambda tests
+.\.venv\Scripts\python.exe -m json.tool fixtures/alarm_event.json > $null
+.\.venv\Scripts\python.exe -m json.tool fixtures/model_response_valid.json > $null
+.\.venv\Scripts\python.exe -m json.tool fixtures/model_response_invalid.json > $null
 ```
 
----
+Compilation can still write bytecode depending on interpreter behavior; keep `PYTHONDONTWRITEBYTECODE` set and confirm worktree status if preservation is required. Do not inspect or overwrite pre-existing `.builds` ZIPs without reviewing their provenance. Package verification is offline but distinct from Lambda runtime verification.
 
-## Ranh giới vận hành và rủi ro còn lại / Operational Boundaries and Residual Risks
+## 3. Behavior matrix — current evidence level
 
-- EventBridge delivery is at-least-once/best-effort. The Orchestrator supports sequential duplicate and retry checks through the deterministic branch, open-PR lookup and content comparison; it does not provide a durable concurrent lock.
-- If a Pull Request is closed while its branch remains, an operator must review or remove the retained branch before retrying. The MVP does not auto-delete branches or auto-recover closed PRs.
-- Redaction is heuristic and bounded. It covers known token/key/header patterns but is not a guarantee for novel encodings; keep evidence allowlists narrow and never intentionally provide secrets.
-- `ALLOWED_FILES` controls evidence reads. Patch validation is narrower: only allowlisted Terraform environment assignments are patchable. The demo Python handler is evidence-only.
-- Every generated change remains a human-reviewed Pull Request. The Orchestrator has no auto-merge, `terraform apply`, or deployment path.
+| Scenario | Current check | What it proves | What remains NOT VERIFIED |
+|---|---|---|---|
+| Demo failure | Local handler test and static Lambda config | Intended `REQUIRED_BUCKET`/`REQUIRED_BUKET` mismatch is represented | AWS invocation, metric publication and alarm transition |
+| Event routing | Event fixture/handler contract/static EventBridge HCL | Expected event shape and filter are consistent in code | Actual alarm event, EventBridge permission, delivery/retry/DLQ behavior |
+| Coordination | DynamoDB adapter fake tests; deterministic lease-contention test expects `LeaseBusyError` | Conditional request logic and exception propagation in local code | Live DynamoDB consistency, IAM, clock skew, throughput, Lambda async retry and destination delivery |
+| Evidence | Fake Logs/GitHub clients | Bounded collection and known-pattern redaction path | Actual log availability, sensitive data classes and external API behavior |
+| Bedrock | Mock and Converse fake | Adapter request/output parsing and retry policy | Account entitlement, model/Region/quota, model output, data governance, cost/latency |
+| Patch safety | Schema/patch validator tests | Tested payloads and disallowed patch examples fail closed | Full HCL semantics and human-review effectiveness |
+| GitHub branch/commit/PR | Fake API tests, including simulated ambiguous outcomes | Recovery behavior against the scripted fake | Real API consistency, permissions, rate limits, repository branch protection |
+| Service recovery | No agent auto-merge/apply/deploy path | Agent stops at a reviewable PR | Application recovery after human merge/deploy and health-check verification |
+| Async failure handling | Static Terraform contracts, alarm/resource separation tests, and local top-level lease-contention propagation test | Lambda async retry/age config, separate SQS failure destination, scoped send permission, service-side delivery-failure alarms and exception propagation are declared | Actual retry timing/count, AWS metric dimensions/publication, destination delivery/IAM and manual recovery are `NOT VERIFIED`; see [failure runbooks](../docs/runbooks/failure-recovery-runbooks.md) |
+| Cleanup | Documentation/static lifecycle check | Protected table and both SQS failure-queue guards are declared | AWS teardown, data retention and billing |
 
-These limitations require named owner/security acceptance before live deployment; this guide does not grant deployment authorization.
+The design does not provide cross-service exactly-once processing. DynamoDB leases serialize the same incident only within lease assumptions; DynamoDB and GitHub do not share a transaction, and residual GitHub lifecycle/API races remain.
 
----
+## 4. Live integration matrix (future, approval required)
 
-## Phần B: Kiểm thử End-to-End (E2E) thủ công trên AWS
+Use only an isolated test repository and explicitly approved test alarm/account/Region. Each row needs a timestamped, sanitized observation before marking `LIVE VERIFIED`.
 
-Thực hiện sau khi hoàn tất `terraform apply` và nạp GitHub token vào SSM (`workshop/deployment.md`):
+| ID | Action | Expected observation | Required evidence | Status now |
+|---|---|---|---|---|
+| L1 | Confirm account/Region, Lambda config and package | Correct approved account and Python runtime/handler | Sanitized identity/config output and reviewed package hash | `NOT VERIFIED` |
+| L2 | Invoke Demo Lambda once | Intentional `KeyError` in Demo logs; invocation reports error | Sanitized invoke result and timestamp | `NOT VERIFIED` |
+| L3 | Observe metric/alarm transition | Demo alarm reaches `ALARM` | CloudWatch alarm state/history | `NOT VERIFIED` |
+| L4 | Observe EventBridge routing | Filtered event invokes Orchestrator; delivery failure observable in DLQ if deliberately tested | Rule/target and correlated Orchestrator logs | `NOT VERIFIED` |
+| L5 | Observe coordination | Contending invocation fails with `LeaseBusyError`, allowing Lambda asynchronous retry policy to retry; pending marker persists through ambiguous outcome | Approved sanitized invocation attempt and table metadata/item status, no secret values | `NOT VERIFIED` |
+| L6 | Observe log/GitHub evidence | Bounded inputs; only allowlisted repository files; no raw prompt or token in logs | Sanitized structured stages and approved GitHub test repository | `NOT VERIFIED` |
+| L7 | Observe model call | Exact approved model/Region responds within budget; response validates | Model ID/status/latency/token metadata, no prompt or credentials | `NOT VERIFIED` |
+| L8 | Observe generated PR | Expected branch/diff/PR, human review required, no merge/deploy | GitHub PR URL/state/diff with repository owner approval | `NOT VERIFIED` |
+| L9 | Verify post-remediation health | Only after separately approved human merge/deploy, application health metrics return to expected state | Change record plus independent health check | `NOT VERIFIED` |
+| L10 | Exercise failure/retry/destinations and recovery | Separate EventBridge target-delivery DLQ and Lambda async failure destination behave as configured; manual inspection/reconciliation; no blind replay | Incident record, per-queue message evidence and approved runbook execution | `NOT VERIFIED` |
 
-### Bước 1: Kích hoạt lỗi trên Demo Lambda
+## 5. Safety conditions
 
-```powershell
-aws lambda invoke `
-  --function-name aws-self-healing-agent-demo `
-  --payload '{}' `
-  --cli-binary-format raw-in-base64-out `
-  --region us-east-1 `
-  response.json
-Get-Content response.json
-```
-
-Kỳ vọng: `aws lambda invoke` trả về `"FunctionError": "Unhandled"` và `response.json` ghi nhận `KeyError` (`'REQUIRED_BUCKET'`). Xóa `response.json` sau khi kiểm tra xong.
-
-### Bước 2: Xác nhận CloudWatch Logs và CloudWatch Alarm
-
-1. Kiểm tra log của Demo Lambda:
-   ```powershell
-   aws logs tail /aws/lambda/aws-self-healing-agent-demo --since 10m --region us-east-1
-   ```
-   Xác nhận có dòng `[ERROR] Missing required environment variable: REQUIRED_BUCKET` và `KeyError: 'REQUIRED_BUCKET'`.
-2. Theo dõi trạng thái Alarm (đợi 1–2 phút để metric `Errors` được đánh giá):
-   ```powershell
-   aws cloudwatch describe-alarms `
-     --alarm-names aws-self-healing-agent-demo-errors `
-     --region us-east-1 `
-     --query "MetricAlarms[0].{State:StateValue,Reason:StateReason}"
-   ```
-   Kỳ vọng: `State` chuyển sang `ALARM`.
-
-### Bước 3: Xác nhận EventBridge và Orchestrator Lambda Logs
-
-Kiểm tra log cấu trúc của Orchestrator Lambda:
-
-```powershell
-aws logs tail /aws/lambda/aws-self-healing-agent-orchestrator --since 10m --region us-east-1
-```
-
-Xác nhận chuỗi trạng thái JSON theo thứ tự trong cùng một `correlation_id`:
-- `RECEIVED` -> `VALIDATED` -> `EVIDENCE_COLLECTED` -> `MODEL_INVOKED` -> `MODEL_RESPONSE_VALIDATED` -> `BRANCH_CREATED` -> `COMMIT_CREATED` -> `PULL_REQUEST_CREATED`.
-- Kiểm tra tuyệt đối **không có** token GitHub, `Authorization` header, AWS key hoặc nội dung prompt/raw response nhạy cảm trong log.
-
-### Bước 4: Kiểm tra Pull Request trên GitHub
-
-Mở repository GitHub của bạn:
-1. Kiểm tra nhánh mới có dạng `agent/incident-lambda-env-<incident-id>`.
-2. Kiểm tra commit với diff chính xác trong `terraform/demo_lambda.tf`: đổi `REQUIRED_BUKET = "self-healing-demo"` thành `REQUIRED_BUCKET = "self-healing-demo"`.
-3. Kiểm tra Pull Request có đầy đủ 8 mục (`Incident Summary`, `Root Cause`, `Evidence`, `Proposed Fix`, `Files Changed`, `Test Plan`, `Risk and Limitations`, `Human Approval Required`) kèm thông báo yêu cầu con người phê duyệt trước khi merge/deploy.
-4. **Không tự động merge** nếu bạn đang giữ nguyên trạng thái để chụp bằng chứng (`workshop/evidence-checklist.md`).
-
-### Bước 5: Kiểm thử các tình huống Negative (Tùy chọn)
-
-- Gửi trùng sự kiện Alarm với cùng `alarmName` và `timestamp`: Orchestrator trả về `status = "duplicate"` và không gọi Bedrock hay tạo PR thứ hai.
-- Tạm thời đặt giá trị SSM parameter về `"INITIALIZE_MANUALLY"`: Orchestrator phải ghi nhận trạng thái `FAILED` an toàn mà không làm lộ giá trị parameter.
+- Never run a failure test against production or a customer alarm without explicit authorization.
+- A controlled Demo invoke creates a real failure, CloudWatch activity, EventBridge delivery, model usage and potentially a GitHub PR; treat it as a change, not a harmless read.
+- Never print token/secret, SSM parameter value, raw prompt, raw model response, Terraform state or unredacted logs as evidence.
+- Do not delete a lease, `pr_create_pending` marker, table or DLQ message to make a test pass. Inspect status and follow the approved manual recovery process.
+- Do not merge a generated PR or run an apply/deploy as part of the test unless those are separately approved; the MVP itself has no such action.
+- On any unexpected PR/resource/cost, stop the test trigger, preserve evidence and contact the named owner.

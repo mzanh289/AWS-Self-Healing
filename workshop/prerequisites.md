@@ -1,61 +1,51 @@
-# Điều kiện tiên quyết (Prerequisites)
+# Prerequisites and Deployment Gates / Điều kiện tiên quyết và điều kiện triển khai
 
-Tài liệu này liệt kê các công cụ, tài khoản và quyền hạn cần chuẩn bị trước khi triển khai và kiểm thử MVP **PR-Based AWS Self-Healing Agent**.
+**Status:** Preparation guide only. AWS account, Region, deployer, GitHub token, model entitlement, and budget are not configured or verified. Do not create credentials or resources as part of offline preparation.
 
----
+## 1. Local tools / Công cụ local
 
-## 1. Công cụ trên máy trạm
-
-| Công cụ | Phiên bản khuyến nghị | Mục đích |
+| Tool | Version | Purpose / notes |
 |---|---|---|
-| **Python** | `3.12` (tương thích runtime AWS Lambda `python3.12`; cũng chạy được unit test local trên Python 3.12+) | Chạy unit test `pytest`, kiểm tra syntax/compileall |
-| **pip / venv** | Đi kèm Python | Cài đặt `requirements-dev.txt` (`pytest`, `boto3`) |
-| **Terraform CLI** | `>= 1.6.0` | Định dạng, kiểm tra và triển khai hạ tầng AWS trong `terraform/` |
-| **AWS CLI** | `v2` | Nạp GitHub token vào SSM Parameter Store, gọi test Demo Lambda và đọc log |
-| **Git** | Mới nhất | Clone repository và kiểm tra branch/PR |
+| Python | 3.12 recommended | Lambda runtime target and local pytest environment |
+| pip/venv | Bundled with Python | Install development requirements; no global install required |
+| Terraform | Current root HCL constraint `>= 1.6.0`; proposed S3 native lockfile requires `>= 1.10.0` once adopted | Pin the approved version for the deployment; do not initialize the remote backend before approval |
+| AWS CLI | v2 | Only for a separately authorized account/Region workflow; no AWS identity is assumed here |
+| Git | Approved version | Read/test a repository and inspect changes; this task does not push or modify remotes |
 
----
+The application root currently defaults to local state. The proposed S3 state configuration is not active. Review the [state backend design](../docs/planning/terraform-state-backend.md) and completion [tracker](../docs/planning/end-to-end-completion-tracker.md) first.
 
-## 2. Tài khoản AWS và quyền của người triển khai
+## 2. AWS account, identity and deployment permissions / Tài khoản và quyền
 
-Bạn cần một tài khoản AWS và thông tin xác thực AWS CLI/Terraform qua cơ chế được tổ chức phê duyệt (ví dụ IAM Identity Center/SSO). **Không lưu access key trong repository, `.tfvars`, shell script hoặc log.** Quyền của người/role chạy Terraform là quyền triển khai hạ tầng; đây là identity riêng, không phải execution role mà Lambda sử dụng lúc chạy.
+A project owner must approve the AWS account ID, Region, deployment identity, approver, change window, stop/rollback owner, budget and incident contact. None is inferred from the `us-east-1` example default. Prefer the organization's approved IAM Identity Center/SSO flow. Never store access keys in the repo, `.tfvars`, shell scripts or logs.
 
-Cấp quyền theo stack và vòng đời cần thiết (plan/apply/destroy), không dùng `AdministratorAccess`, `lambda:*`, `logs:*`, `cloudwatch:*`, `events:*`, `iam:*` hay quyền quản trị toàn tài khoản làm hướng dẫn mặc định. Nhóm API cần được đối chiếu với Terraform/provider version và chính sách của account trước khi cấp, thường gồm:
+If deployment is later approved, review deployer permissions against the actual provider APIs/resources. The Terraform stack defines:
 
-- Lambda: tạo/cập nhật/xóa function và resource permission cho đúng hai Lambda của dự án.
-- IAM: tạo/xóa hai execution role và inline policy của chúng; đọc thông tin role/policy cần cho Terraform refresh.
-- CloudWatch Logs và Alarms: tạo/cập nhật/xóa đúng hai log group và alarm của dự án.
-- EventBridge: tạo/cập nhật/xóa rule/target của dự án.
-- SSM Parameter Store: tạo/cập nhật/xóa đúng parameter name; parameter value ban đầu chỉ là placeholder.
-- Các thao tác đọc trạng thái cần cho Terraform plan/refresh, gồm `sts:GetCallerIdentity` và các API `Describe`/`Get` tương ứng.
+- Two Lambda functions and two execution roles with inline policies; `iam:PassRole` only for those roles to `lambda.amazonaws.com` with the approved condition.
+- Two CloudWatch log groups and eight metric alarms (one demo alarm plus seven operational alarms).
+- One EventBridge rule/target and scoped Lambda invoke permission.
+- Two encrypted SQS failure queues: EventBridge target-delivery DLQ (with queue policy) and Lambda asynchronous failure destination; one DynamoDB coordination table.
+- One SNS topic/email subscription and one AWS monthly cost budget.
+- An out-of-band SSM parameter **reference** only; Terraform does not create/manage the PAT value.
+- A separate S3 state-bucket bootstrap root, if approved. Bootstrap permissions must not be bundled into ordinary deployment permissions; routine stack roles should not change backend security controls.
 
-Ưu tiên giới hạn resource ARN theo tên/prefix riêng của dự án, region và account khi API hỗ trợ. Một số API tạo resource chưa có ARN trước khi tạo hoặc API `Describe` có thể không hỗ trợ resource-level permission; nếu buộc phải dùng `Resource: "*"`, chỉ dùng cho đúng action không hỗ trợ scope, giới hạn bằng condition phù hợp khi có thể và ghi rõ lý do. Đây không phải giấy phép dùng wildcard action.
+Do not grant blanket `AdministratorAccess`, wildcard service actions or broad `iam:PassRole` as a default. Some AWS create/describe APIs do not support resource ARN scoping; justify only those exact actions and review SCPs, permission boundaries and session policy with the account administrator. Lambda execution roles are distinct from the deployer role. Exact effective IAM is account-specific and currently `NOT VERIFIED`.
 
-`iam:PassRole` là quyền nhạy cảm: chỉ cho phép pass chính xác hai execution role do stack này tạo tới `lambda.amazonaws.com` (dùng condition `iam:PassedToService` nếu policy hỗ trợ). Không cấp PassRole cho role khác. AWS Organizations SCP, permission boundary và chính sách nội bộ có thể cần thêm điều kiện; chủ tài khoản/administrator cần review policy triển khai cuối cùng trước khi chạy Terraform. Các quyền này chỉ dành cho deployer, không được gắn vào Lambda.
+## 3. Budget, email and state / Ngân sách, email và state
 
-> **Lưu ý kiểm soát chi phí:** Tạo AWS Budget Alert trước khi triển khai; Terraform trong MVP không tự tạo budget.
+The project Terraform defines an AWS Budget with 80% actual and 100% forecast notifications and requires `operations_email` plus a positive `monthly_budget_limit_usd`. These values must be owner-approved. AWS Budget alerts are **not** a hard spending cap. SNS email subscription must be confirmed after any authorized deployment; notification delivery is not verified.
 
----
+For Terraform state, first approve the private versioned S3 design, native lockfile, state retention, backup and recovery. Bootstrap is a separate root and must not be run until approved. No state was read/migrated; local or historical state may exist and must be handled by its owner. Do not use unmanaged local state for an authorized AWS deployment.
 
-## 3. Repository GitHub và Fine-grained Personal Access Token (PAT)
+## 4. GitHub repository and PAT / Repository và token
 
-1. Push mã nguồn dự án lên một repository GitHub cá nhân của bạn (ví dụ: `https://github.com/<github_owner>/<github_repository>`), đảm bảo trong nhánh gốc (mặc định `main`) đã có sẵn các file allowlist:
-   - `lambda/demo/handler.py`
-   - `terraform/demo_lambda.tf`
-   - `terraform/variables.tf`
-2. Tạo một **Fine-grained Personal Access Token** trên GitHub chỉ giới hạn cho **duy nhất repository của lab** với quyền tối thiểu:
-   - **Contents:** `Read and write` (để đọc file allowlist, tạo branch và tạo commit)
-   - **Pull requests:** `Read and write` (để kiểm tra PR mở và tạo Pull Request mới)
-   - **Metadata:** `Read-only` (mặc định bắt buộc của GitHub)
-3. **Không** cấp quyền `Administration`, `Merge` tự động từ hệ thống ngoài, hay quyền xóa repository.
-4. Giữ token ở nơi an toàn; chỉ nạp vào AWS SSM Parameter Store sau khi `terraform apply` hoàn tất.
+The owner should select a dedicated test repository/base branch, required reviewers and branch protection. The Orchestrator reads only configured allowlisted files, then can create a branch, commit and Pull Request; it cannot merge or deploy.
 
----
+If live use is authorized, provision a fine-grained GitHub PAT restricted to that repository and only the permissions required for contents/branch and pull-request operations. Record token owner, expiry, rotation/revocation and recovery contact, but never record the token itself. Provision its SSM `SecureString` out-of-band **before enabling an invocation path**. Do not put the token in Terraform, `.tfvars`, CLI arguments, command history, plan, state, chat, logs or evidence. SSM parameter/KMS configuration and effective permissions remain `NOT VERIFIED`.
 
-## 4. Amazon Bedrock Model Access và Lưu ý quan trọng về `var.bedrock_model_id`
+## 5. Amazon Bedrock / Quyền model
 
-Trước khi chạy Orchestrator ở chế độ `MODEL_MODE=bedrock`, hãy kiểm tra quyền truy cập model mong muốn trong **Amazon Bedrock Console** tại đúng `var.aws_region` (mặc định `us-east-1`).
+Terraform defaults to the direct model ID `amazon.nova-lite-v1:0` and scopes `bedrock:InvokeModel` to its direct foundation-model ARN; Nova Pro is a manual opt-in only. This is a code default, not an approved model or evidence of Region entitlement, quota, pricing, effective IAM, Converse availability or model behavior. An authorized model/account owner must approve the exact model/Region and data-governance policy before any live invocation. No inference-profile/cross-region route is assumed.
 
-### Bedrock model and IAM behavior
+## 6. Stop conditions / Điều kiện dừng
 
-Terraform defaults to direct Bedrock Converse with `amazon.nova-lite-v1:0`. The Orchestrator receives `bedrock:InvokeModel` only on the exact Nova Lite foundation-model ARN; the exact Nova Pro ARN is added only when `enable_nova_pro_fallback=true`. The current policy has no inference-profile ARN, streaming permission, or wildcard. This configuration does not prove account/Region model access, quota, or effective authorization; verify those through an approved owner-run process before deployment. Do not switch to inference-profile/cross-region routing without a documented decision and explicit IAM review.
+Do not initialize the project with remote backend, run a Terraform plan/apply, create the token, invoke Lambda, call Bedrock, or trigger GitHub writes until the approval gates in the [deployment preparation](deployment.md) and [backend design](../docs/planning/terraform-state-backend.md) are satisfied. Approval and account values are pending; all live checks remain `NOT VERIFIED`.

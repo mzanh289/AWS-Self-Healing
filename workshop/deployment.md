@@ -1,111 +1,108 @@
-# Hướng dẫn triển khai (Deployment Guide)
+# Controlled Deployment Preparation — AWS Self-Healing
 
-Tài liệu này hướng dẫn từng bước cấu hình biến, triển khai hạ tầng AWS bằng Terraform và nạp GitHub token an toàn vào AWS SSM Parameter Store.
+**Status:** Instructions prepared only. No project deployment, AWS API call, credential use, Terraform initialization, plan, apply or state migration was executed for this document.
 
-> **Lưu ý:** Không có lệnh `terraform apply` hay triển khai AWS nào được chạy tự động trong quá trình tạo repo này. Bạn thực hiện các lệnh bên dưới thủ công trên máy có kết nối AWS CLI / Terraform.
+> [!CAUTION]
+> The project stack currently has **no remote backend stanza** and therefore defaults to local state. Do not run `terraform init`, `plan`, `apply` or `destroy` against the project root until the owner approves the account, Region, identity, budget, backend/state plan and change window; the S3 backend is configured in a separately reviewed change. Do not deploy with unmanaged local state. Backend bootstrap is a separate root with its own approval gates.
 
----
+## 1. Gate and approvals
 
-## Bước 1: Tạo tệp cấu hình `terraform/terraform.tfvars`
+Before any AWS operation, the authorized owner/operator must record:
 
-Sao chép tệp mẫu không chứa secret:
+- Target AWS account ID and Region; named deployer, approver, stop/rollback owner and incident contact.
+- Positive monthly cost limit, acceptable Bedrock spend, notification endpoint and response owner.
+- Approved S3 state bucket/backend, Terraform version >= 1.10 for native S3 lockfile, state retention/backup/recovery and state migration procedure.
+- Exact GitHub test repository/base branch, fine-grained token permissions, expiry/rotation owner and required reviewers/branch protection.
+- Direct Bedrock model ID, Region entitlement/quota, data governance and exact IAM policy review.
+- R1-1 provider-lock maintainer review, R1-5 owner risk disposition, change window and rollback authority.
 
-```powershell
-Copy-Item terraform/terraform.tfvars.example terraform/terraform.tfvars
-```
+Use [the Phase A–G tracker](../docs/planning/end-to-end-completion-tracker.md) and [state backend design](../docs/planning/terraform-state-backend.md). Blank decisions remain pending; this workshop does not create approvals.
 
-Mở `terraform/terraform.tfvars` (tệp này đã được liệt kê trong `.gitignore` để tránh commit nhầm) và cấu hình đầy đủ **18 biến Terraform** theo bảng sau:
+## 2. Verify local toolchain without AWS
 
-| # | Biến Terraform | Kiểu | Mặc định | Ghi chú cấu hình |
-|---|---|---|---|---|
-| 1 | `project_name` | `string` | `"aws-self-healing-agent"` | Chỉ gồm chữ thường, số và dấu `-`, dài 3–32 ký tự |
-| 2 | `aws_region` | `string` | `"us-east-1"` | Region triển khai toàn bộ tài nguyên |
-| 3 | `github_owner` | `string` | *(Bắt buộc)* | Tài khoản hoặc Organization GitHub của bạn |
-| 4 | `github_repository` | `string` | *(Bắt buộc)* | Tên repository GitHub chứa mã nguồn dự án |
-| 5 | `github_base_branch` | `string` | `"main"` | Branch gốc nhận Pull Request |
-| 6 | `github_token_parameter_name` | `string` | `"/aws-self-healing-agent/github-token"` | Phải bắt đầu bằng `/` |
-| 7 | `bedrock_model_id` | `string` | `amazon.nova-lite-v1:0` | Mặc định là Nova Lite direct; xác nhận account/Region trước khi triển khai. Chỉ chọn Nova Pro khi bật quyền fallback. |
-| 8 | `enable_nova_pro_fallback` | `bool` | `false` | Chỉ bật nếu cho phép operator chuyển thủ công sang Nova Pro; không bật automatic fallback. |
-| 9 | `log_retention_days` | `number` | `7` | Một trong các giá trị `1, 3, 5, 7, 14, 30` |
-| 10 | `demo_lambda_memory_size` | `number` | `128` | `>= 128` MB |
-| 11 | `demo_lambda_timeout` | `number` | `10` | `>= 1` giây |
-| 12 | `orchestrator_lambda_memory_size` | `number` | `256` | `>= 128` MB |
-| 13 | `orchestrator_lambda_timeout` | `number` | `120` | `>= 10` giây; Bedrock SDK timeout 3 s connect / 20 s read, tối đa một application retry |
-| 14 | `log_lookback_minutes` | `number` | `15` | `>= 1` phút |
-| 15 | `max_log_lines` | `number` | `50` | `>= 1` dòng |
-| 16 | `max_input_chars` | `number` | `12000` | `>= 1000` ký tự |
-| 17 | `max_output_tokens` | `number` | `1500` | `>= 128` token |
-| 18 | `allowed_files` | `list(string)` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Danh sách file allowlist không rỗng |
-
----
-
-## Bước 2: Kiểm tra định dạng và hợp lệ hóa Terraform
-
-Chạy từ thư mục gốc repository (ví dụ `D:\CODE\AWS\AWS Self-Healing`):
+These are offline checks, not a deployment. Do not run `init` here until the reviewed backend configuration and authorization gates are complete.
 
 ```powershell
+terraform version
+aws --version
+$env:PYTHONDONTWRITEBYTECODE = '1'
+.\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -o addopts= --tb=short
 terraform -chdir=terraform fmt -check -recursive
-terraform -chdir=terraform init
 terraform -chdir=terraform validate
 ```
 
-Kỳ vọng:
-- `fmt -check` không báo sai định dạng.
-- `init` tải xong provider `hashicorp/aws` (`~> 5.0`) và `hashicorp/archive` (`~> 2.4`).
-- `validate` trả về `Success! The configuration is valid.`
+The bootstrap root is prepared separately; its configuration has not been initialized or validated against AWS. Do not run its plan/apply unless its own account/bucket/state approvals are recorded. Terraform `validate`/static tests do not prove AWS service availability, effective IAM, live state behavior or cost.
 
-`plan` chỉ là kiểm tra cấu trúc; dùng giá trị placeholder, không dùng credential thật. Không chạy `apply`/`destroy` trong bước kiểm tra. `terraform init` có thể tạo `.terraform/` và lockfile; kiểm tra policy repo trước khi đưa file sinh ra vào version control.
+## 3. Configuration inventory (20 variables)
 
----
+| # | Variable | Default/requirement | Owner decision / purpose |
+|---:|---|---|---|
+| 1 | `project_name` | `aws-self-healing-agent` | Resource prefix |
+| 2 | `aws_region` | `us-east-1` example only | Choose approved deployment Region; confirm Bedrock support |
+| 3 | `github_owner` | Required | Approved GitHub user/org |
+| 4 | `github_repository` | Required | Dedicated authorized test repository preferred |
+| 5 | `github_base_branch` | `main` | Approved PR base |
+| 6 | `github_token_parameter_name` | `/aws-self-healing-agent/github-token` | SSM name only; no token value in tfvars |
+| 7 | `bedrock_model_id` | `amazon.nova-lite-v1:0` example only | Confirm direct model entitlement/quota/Region |
+| 8 | `enable_nova_pro_fallback` | `false` | Manual IAM opt-in only; not automatic fallback |
+| 9 | `operations_email` | Required | Owner-approved alert recipient |
+| 10 | `monthly_budget_limit_usd` | Required, positive | Owner-approved threshold; alert is not spending cap |
+| 11 | `log_retention_days` | `7` | Approved log retention |
+| 12 | `demo_lambda_memory_size` | `128` | Demo Lambda memory MB |
+| 13 | `demo_lambda_timeout` | `10` | Demo timeout seconds |
+| 14 | `orchestrator_lambda_memory_size` | `256` | Orchestrator memory MB |
+| 15 | `orchestrator_lambda_timeout` | `120` | Orchestrator hard timeout seconds |
+| 16 | `log_lookback_minutes` | `15` | Incident evidence window |
+| 17 | `max_log_lines` | `50` | Log input bound |
+| 18 | `max_input_chars` | `12000` | Prompt input budget (also bounded by UTF-8 bytes) |
+| 19 | `max_output_tokens` | `1500` | Bedrock output-token cap |
+| 20 | `allowed_files` | Demo handler and Terraform sample files | Evidence-read allowlist; patch validation is narrower |
 
-## Bước 3: Xem trước kế hoạch triển khai (`terraform plan`)
+Defaults in HCL and `terraform.tfvars.example` are samples, not approved account choices. Do not put credentials, PAT values, state, or decrypted parameters in the variables file.
 
-Chỉ dùng `plan` sau khi owner đã xác nhận Bedrock model ID/profile, Converse support, region và IAM scope. Nếu lựa chọn chưa được xác nhận, chỉ dùng placeholder không apply được để kiểm tra cấu trúc; kế hoạch đó không chứng minh model tồn tại, đã bật hoặc được phép gọi.
+## 4. Backend and state preparation
 
-```powershell
-terraform -chdir=terraform plan
-```
+The proposed state architecture is a private versioned S3 bucket with SSE-S3, full public-access blocking, owner-enforced ownership, TLS-only bucket policy, `prevent_destroy`, and Terraform native S3 lockfile. The project root **does not yet activate this backend**, because no target account/bucket or state migration approval exists. The bootstrap root is prepared in `terraform/bootstrap/`; it is not deployed.
 
-Kiểm tra kỹ các tài nguyên sẽ được tạo:
-- 2 Lambda functions (`<project_name>-demo`, `<project_name>-orchestrator`) đóng gói qua `archive_file`.
-- 2 IAM roles + inline policies theo Least Privilege.
-- 2 CloudWatch Log Groups với `retention_in_days = var.log_retention_days`.
-- 1 CloudWatch Metric Alarm (`<project_name>-demo-errors`) trên metric `AWS/Lambda` `Errors >= 1`.
-- 1 EventBridge Rule (`<project_name>-demo-alarm-rule`) + Target + `aws_lambda_permission`.
-- Không tạo hoặc quản lý SSM parameter bằng Terraform; parameter `SecureString` phải được tạo/cập nhật ngoài Terraform theo quy trình quản lý secret được phê duyệt.
-
-Đối chiếu plan với các tài nguyên dự kiến; kiểm tra hai log group, Lambda environment variables, alarm dimension `FunctionName`, EventBridge alarm name/state filter, target và `aws_lambda_permission.source_arn`. Plan không xác nhận alarm transition hay event delivery thực tế. Không sửa lỗi demo có chủ đích `REQUIRED_BUKET`.
-
-Xác nhận trong `terraform/demo_lambda.tf` vẫn giữ biến cấu hình lỗi có chủ đích `REQUIRED_BUKET = "self-healing-demo"` để phục vụ kịch bản demo.
-
----
-
-## Deployment gate trước Bước 4
-
-Không chạy `terraform apply` cho đến khi có đủ: shared contract sign-off; owner-approved Bedrock model/Region/routing and exact IAM scope; authorized review of any legacy SSM state ownership; approved GitHub repository and least-privilege credential; budget/cost boundary; and named acceptance of the documented concurrency, closed-PR recovery, heuristic-redaction and patch-boundary risks. This R1 work performed no deployment and does not grant authorization.
-
-## Bước 4: Triển khai hạ tầng (`terraform apply`)
+After the owner approves the design, an independently reviewed change may add a partial `backend "s3" {}` stanza to the project root and pass static validation; the root currently requires Terraform `>= 1.10.0`. The command below is a future example only; no bucket/key/Region is selected here:
 
 ```powershell
-terraform -chdir=terraform apply
+terraform -chdir=terraform init `
+  -backend-config="bucket=<approved-state-bucket>" `
+  -backend-config="key=aws-self-healing/<approved-environment>/terraform.tfstate" `
+  -backend-config="region=<approved-region>" `
+  -backend-config="encrypt=true" `
+  -backend-config="use_lockfile=true"
 ```
 
-Nhập `yes` khi được hỏi. Sau khi hoàn tất, ghi nhận các giá trị non-secret từ `terraform -chdir=terraform output` (tên 2 Lambda, tên Alarm, tên EventBridge rule, tên SSM parameter). Việc apply chỉ được thực hiện sau owner authorization, review plan, xác nhận account/region/model, quyền GitHub tối thiểu và thiết lập budget alert; chưa có triển khai AWS nào được xác nhận trong repo này.
+Use `-migrate-state` only if an approved existing local state is verified and a protected backup/rollback is ready. If the approved key is empty and the owner confirms there is no existing managed stack, initialize without migration. Never migrate unidentified state, overwrite a populated backend or put backend credentials in command arguments. `terraform init` may write S3 state/lock objects; execution requires explicit authorization.
 
----
+For bootstrap bucket creation and bootstrap-state migration steps, see the backend guide. The initial bootstrap root deliberately starts with protected local state; treat that state as sensitive, keep it outside the repository, and migrate only after approval.
 
-## Tiền điều kiện cho Bước 4: Provision GitHub token trong SSM ngoài Terraform
+## 5. Secret and GitHub preparation
 
-Thực hiện trước khi apply để parameter tồn tại trước khi có thể phát sinh invocation. Terraform không tạo hoặc quản lý parameter chứa token. Parameter `SecureString` phải được provision/rotate out-of-band bằng quy trình secret-safe đã được tổ chức phê duyệt; truyền cùng parameter path và Region đã cấu hình. Không đặt token thật trong `.tf`, `.tfvars`, command-line arguments, shell history, logs hoặc Terraform state; không dùng lệnh CLI có giá trị token literal. Không in giá trị parameter để xác minh.
+- Provision the fine-grained GitHub token as an SSM `SecureString` out-of-band through an approved secret-handling process.
+- Scope access to the named repository and minimum branch/contents/PR operations; set expiry/rotation/revocation owner.
+- Do not use a command-line `--value` containing the PAT; never paste it into chat, source, tfvars, shell history, plan, state or logs.
+- Confirm whether the SSM AWS-managed key or a customer-managed key is used. A CMK requires reviewed key policy and exact decrypt permissions if needed.
+- Confirm required branch protection and human reviewers in GitHub. Terraform does not enforce these repository rules.
 
-**Chuyển đổi từ cấu hình cũ:** nếu Terraform state hiện tại còn theo dõi `aws_ssm_parameter.github_token`, không chạy `terraform apply` sau khi bỏ resource cho đến khi operator có thẩm quyền rà soát state history và thực hiện migration state-only được phê duyệt để bỏ resource khỏi state mà không xóa parameter từ AWS. Không đọc/in secret value khi rà soát; nếu state có thể đã chứa token thật, xử lý theo quy trình incident/secret rotation. Việc migration này không được thực hiện trong task R0.
+## 6. Future reviewed deployment sequence (not authorized here)
 
-Đảm bảo parameter tồn tại trước khi bật Lambda trigger. Xác minh metadata (tên, loại, Region; tuyệt đối không in value) bằng quy trình được phê duyệt:
+1. Use the approved clean revision/workspace and verify the intended AWS identity/Region using the authorized operator process. Do not print secrets or state.
+2. Bootstrap the backend only after its own approval. Verify encryption, versioning, public access block, ownership, TLS policy and bucket protection.
+3. Configure/migrate project state only after provenance review, protected backup and explicit state-migration approval.
+4. Provision/verify SSM metadata and GitHub permissions without revealing the token. Confirm Bedrock model entitlement/quota.
+5. Run backend initialization in the approved workspace, then `fmt`, `validate`, and produce a plan. Plan operations may read/write remote state locks and contact AWS; use only the approved identity.
+6. Have an independent reviewer inspect account/Region, all resources, model ARN, IAM, budget/email, protected table/DLQ and replacement/deletion actions. Save only sanitized evidence.
+7. Apply only the exact reviewed plan after a separate owner approval. Do not use `-auto-approve` for initial deployment.
+8. Confirm SNS subscription and verify Lambda runtime/config/package, alarms, DLQ, DynamoDB TTL/encryption, budget and actual alerts.
+9. Run the controlled integration matrix only in the approved test account/repository; record actual evidence and cost.
 
-```powershell
-aws ssm describe-parameters `
-  --parameter-filters "Key=Name,Values=/aws-self-healing-agent/github-token" `
-  --region us-east-1
-```
+No step above is marked completed until its live evidence exists. See the [post-deployment verification runbook](../docs/runbooks/aws-post-deployment-verification.md).
 
-Tiếp tục sang [`workshop/testing.md`](testing.md) để thực hiện kiểm thử offline và end-to-end.
+## 7. Rollback and stop conditions
+
+Stop on wrong identity/Region, unexpected plan changes, missing parameter, Bedrock authorization/quota failure, coordination store error, PR ambiguity, DLQ delivery, SNS unconfirmed, budget mismatch, or any secret exposure. Preserve logs, state versions, table items and PR status. Disable event delivery only through an approved change, then recover with the account/repository owners. Do not delete the DynamoDB table, DLQ, lease or pending PR-create marker to recover.
+
+Any rollback is a separately reviewed Terraform/source change and plan; this guide and the current task do not authorize an AWS operation.
