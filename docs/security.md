@@ -13,6 +13,7 @@ Tài liệu này mô tả các cơ chế bảo mật được áp dụng xuyên 
 | **Orchestrator Role (Read Logs)** | `logs:FilterLogEvents` | Chỉ `aws_cloudwatch_log_group.demo.arn` và `:*` | Không `logs:*` toàn tài khoản |
 | **Orchestrator Role (Read Token)** | `ssm:GetParameter` | Chỉ `local.ssm_parameter_arn` | Không `ssm:GetParametersByPath` hoặc `*` |
 | **Orchestrator Role (Bedrock)** | `bedrock:InvokeModel` | Exact direct Nova Lite foundation-model ARN; exact Nova Pro foundation-model ARN chỉ khi `enable_nova_pro_fallback=true` | Không có inference-profile ARN, streaming permission hoặc wildcard |
+| **Orchestrator Role (Async failure destination)** | `sqs:SendMessage` | Chỉ ARN của Lambda asynchronous failure-destination queue | Không đọc/xóa/redrive queue, không gửi vào EventBridge delivery DLQ hoặc queue wildcard |
 
 Các quyền trong bảng là **execution roles của Lambda**, không phải quyền deployer. Tuyệt đối không gắn `AdministratorAccess`, `iam:*`, hoặc `lambda:*` toàn tài khoản cho các Lambda.
 
@@ -62,7 +63,7 @@ CloudWatch Logs hoặc nội dung file từ repository đều bị coi là **d�
 Agent **không bao giờ** áp dụng trực tiếp output của LLM mà buộc phải qua hai tầng kiểm duyệt:
 1. **Schema Validation (`response_validation.py`):**
    - Phải có đúng 7 khóa (`incident_summary`, `root_cause`, `evidence`, `proposed_changes`, `test_plan`, `risk_level`, `requires_human_approval`).
-   - Bắt buộc `requires_human_approval === true` và `risk_level` thuộc `{"low", "medium", "high"}`.
+   - Bắt buộc `requires_human_approval === true` và `risk_level` thuộc `{"low", "medium", "high"}`; JSON object có khóa lặp bị từ chối ở mọi cấp lồng nhau thay vì âm thầm lấy giá trị cuối.
    - Danh sách `proposed_changes` không rỗng và `old_text != new_text`; tổng response ≤20.000 ký tự; mỗi trường text ≤2.000 ký tự; evidence ≤10, changes ≤5 và test plan ≤10 mục.
 2. **Patch Validation (`patch_validation.py`):**
    - Đường dẫn file phải nằm trong `allowed_files`, không rỗng, không đường dẫn tuyệt đối, không dấu `\`, không `..` path traversal.
@@ -84,7 +85,7 @@ Agent **không bao giờ** áp dụng trực tiếp output của LLM mà buộc 
 
 The Orchestrator uses a DynamoDB conditional lease keyed by the deterministic incident ID serializes concurrent Lambda handlers for the same incident. Lease ownership is checked as close as possible before each GitHub branch/contents/PR write; the GitHub client invokes an ownership guard after its preflight reads and before each HTTP write. The lease duration is configured as the Lambda timeout plus 60 seconds. TTL is cleanup only for active lease rows; before PR creation, the system removes TTL and persists `pr_create_pending` so an ambiguous PR result cannot be automatically retried into a duplicate. Different incident IDs do not share a global lock. The lock depends on Lambda/AWS clocks being sufficiently synchronized and does not provide a GitHub-side fencing primitive.
 
-This is not an exactly-once guarantee: GitHub and DynamoDB do not share a transaction, external repository actors are not fenced, and an applied-but-timed-out GitHub write may remain ambiguous until GitHub state becomes visible. Do not interpret this as authorization to deploy. The coordination table and effective IAM have not been live-verified.
+This is not an exactly-once guarantee: GitHub and DynamoDB do not share a transaction, external repository actors are not fenced, and an applied-but-timed-out GitHub write may remain ambiguous until GitHub state becomes visible. A busy lease raises `LeaseBusyError` to fail the asynchronous Lambda invocation rather than returning success-shaped `in_progress`; the configured Lambda async invoke policy retries failures (maximum 2 retries, event age 1 hour) and routes exhausted events to a separate encrypted SQS on-failure destination. This destination is distinct from EventBridge target-delivery DLQ. Both queues require manual reconciliation; no automated consumer/replay exists. Phase L configures the DynamoDB SDK resource with 3-second connect / 5-second read timeouts and one standard SDK retry. These are per-call bounds, not an end-to-end invocation deadline; multiple sequential cloud/GitHub calls may still approach the Lambda timeout. These are source configurations only and do not prove actual retry/destination delivery or IAM behavior. Do not interpret this as authorization to deploy. The coordination table and effective IAM have not been live-verified.
 
 
 ### Redaction and evidence boundary update

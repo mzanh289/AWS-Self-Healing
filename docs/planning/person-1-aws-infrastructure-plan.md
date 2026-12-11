@@ -1,5 +1,8 @@
 # Person 1 — AWS Infrastructure Implementation Plan
 
+> [!WARNING]
+> **Historical planning snapshot — not current deployment guidance.** This plan contains pre-remediation inventory/configuration statements (including Terraform >=1.6, old resource counts, former SSM placeholder handling and old validation observations) that are superseded by current source and [Phase H technical review](../reports/phase-h-technical-readiness-review.md), [state backend design](terraform-state-backend.md), [deployment guide](../../workshop/deployment.md) and [Phase I checklist](phase-i-approved-deployment-checklist.md). Do not follow its old `init`/`plan`/SSM steps as current authorization. No AWS action is authorized by this archived plan.
+
 > **Goal:** Deliver a locally validated, least-privilege Terraform deployment for the existing PR-based Lambda self-healing MVP without changing its business logic.
 >
 > **Architecture:** Terraform in `terraform/` owns two Python 3.12 Lambda functions, two log groups, one Lambda Errors alarm, one EventBridge route, scoped runtime IAM, and one placeholder SSM SecureString. The Orchestrator calls regional Amazon Bedrock in the deployed configuration and accesses GitHub using a runtime-fetched SSM token; human review remains the final gate. This plan does not authorize live AWS deployment.

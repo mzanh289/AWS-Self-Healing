@@ -1,0 +1,89 @@
+# 05 — Configuration, IAM, and secrets
+
+This is a source-aligned review checklist, not a generated deployer policy. Owner-specific account/SCP/permissions-boundary/provider API requirements must be reviewed by the account IAM administrator. No permission or token described here is already granted.
+
+## Configuration inputs
+
+`terraform/variables.tf` currently has 20 inputs. Defaults/examples are not approvals. `terraform.tfvars.example` has fake owner/email values and a zero-budget invalid sentinel; never deploy using them.
+
+| Input | Current source default/requirement | Receiving team action |
+|---|---|---|
+| `project_name` | `aws-self-healing-agent` | Check naming/length policy; set only if approved. |
+| `aws_region` | `us-east-1` example | Replace with owner-approved Region; verify data residency and direct Bedrock support. |
+| `github_owner`, `github_repository` | Required | Use isolated approved test repository; values are not present/approved. |
+| `github_base_branch` | `main` example | Owner selects protected base branch. |
+| `github_token_parameter_name` | `/aws-self-healing-agent/github-token` | SSM **name only**; verify exact path/account/Region with owner. |
+| `bedrock_model_id` | `amazon.nova-lite-v1:0` example; only Lite or Pro accepted by variable validation | Owner selects exact direct model. Pro requires `enable_nova_pro_fallback=true` to add exact Pro IAM ARN; this is not automatic fallback. |
+| `operations_email` | Required | Owner-approved recipient; confirm SNS email subscription after deploy. |
+| `monthly_budget_limit_usd` | Required, must be `>0` | Cost owner supplies positive amount. Example's zero is intentionally invalid. |
+| `log_retention_days` | 7 | Choose from 1, 3, 5, 7, 14, 30 per policy. |
+| `demo_lambda_memory_size`, `demo_lambda_timeout` | 128 MB, 10 sec | Validate approved test envelope. |
+| `orchestrator_lambda_memory_size`, `orchestrator_lambda_timeout` | 256 MB, 120 sec | Validate expected work and bounded total workflow time. |
+| `log_lookback_minutes`, `max_log_lines`, `max_input_chars`, `max_output_tokens` | 15, 50, 12000, 1500 | Review evidence/minimization, model token and time/cost caps. These defaults are not approved usage. |
+| `allowed_files` | Demo handler + `terraform/demo_lambda.tf` + `terraform/variables.tf` | Repo owner/data owner approve. Read allowlist is not identical to writable patch policy; patch validator further constrains `.tf` environment variable assignments. |
+| `enable_nova_pro_fallback` | false | Despite name, enables an additional direct model ARN for manually selected Nova Pro; not an automatic runtime fallback. |
+
+## Separate identities and responsibilities
+
+### Bootstrap role (only for state bucket change)
+
+- Separately approved, auditable identity; can create/configure only the owner-approved bucket/control resources needed by `terraform/bootstrap/`.
+- Must not be a Lambda execution role or general-purpose app deploy identity.
+- Exact permissions depend on reviewed provider operations, account SCP, permission boundary and existing org role design; no wildcard/admin policy is supplied by this repository.
+- Bootstrap local state and plan remain sensitive; store via sanctioned encrypted storage.
+
+### Application deployment role (Terraform operator)
+
+- Separate from both Lambda roles. Needs only reviewed lifecycle/read/refresh rights for this app stack, `iam:PassRole` only for the two named Lambda execution roles and constrained to `lambda.amazonaws.com` where supported.
+- State access is exact S3 app state key and `.tflock` permissions; no state-bucket control/delete permissions.
+- AWS create/describe APIs may require limited `Resource: "*"`; account IAM reviewer documents each exact required action and why resource scoping is unsupported.
+- Do not add `AdministratorAccess`, broad `iam:*`, wildcard service actions or permission to alter protected backend controls as a shortcut.
+
+### Lambda execution roles — source-declared intent
+
+| Role | Source calls/actions | Resource scope / review |
+|---|---|---|
+| Demo | `logs:CreateLogStream`, `logs:PutLogEvents` | Its own CloudWatch log group stream ARN only. No S3/DB/SSM/Bedrock/IAM action. |
+| Orchestrator logging | Create stream/put events | Its own log-group stream ARN only. |
+| Orchestrator evidence | `logs:FilterLogEvents` | Demo log group ARN and its stream ARN. Confirm actual API needs and ARN scope. |
+| Orchestrator token read | `ssm:GetParameter` | Exact configured SecureString parameter ARN only. No path-wide read. |
+| Orchestrator coordination | DynamoDB `GetItem`, `PutItem`, `DeleteItem`, `UpdateItem` | Exact coordination table ARN only; no scan or table lifecycle. |
+| Orchestrator Lambda async failure destination | `sqs:SendMessage` | Only Lambda async failure destination queue ARN. It has no SQS receive/delete/replay grant. |
+| Orchestrator Bedrock | `bedrock:InvokeModel` | Exact direct foundation-model ARN(s) generated by model choice. No wildcard or inference profile. Validate Converse authorization against current AWS policy documentation in owner review. |
+| EventBridge delivery | Queue resource policy permits `events.amazonaws.com` `sqs:SendMessage` | Exact EventBridge target DLQ ARN, conditioned to the exact rule source ARN; Lambda permission likewise rule-ARN scoped. |
+
+Static HCL intent does not prove effective permissions, account SCPs, resource policies, CMK permissions or deployed identity.
+
+## GitHub API and token permissions
+
+Static inspection of `lambda/orchestrator/github_client.py` finds these calls:
+
+- GET Contents (allowlisted file reads)
+- GET Git refs and compare/base/head data
+- GET Pull Requests (open/closed reconciliation)
+- POST Git refs (branch creation)
+- PUT Contents (commit file changes)
+- POST Pull Requests (PR creation)
+
+Recommended starting model is a fine-grained token restricted to one isolated repository, with Contents read/write and Pull requests read/write as endpoint needs require; GitHub may also require repository Metadata read-only. This is a recommendation, not a confirmed permission grant. Repository owner must check current GitHub permission requirements and organization policy. The code has no merge/Actions/workflow/repository-admin operation. Token custodian sets expiry, rotation/revocation, emergency contact and safe entry method. Require protected base and named human reviewers; Terraform does not enforce these settings.
+
+## SSM SecureString and other secrets
+
+1. Never put token values in source, docs, `.tfvars`, command-line arguments, terminal history, Terraform variables/state/plan, issue comments, logs or evidence.
+2. After GH-01 approval, credential custodian provisions/rotates the value out-of-band using the organization’s approved secret-entry mechanism as an SSM `SecureString` at the approved exact path. Do not invoke a token-literal shell command.
+3. Terraform receives only the parameter name. Lambda reads with `ssm:GetParameter(WithDecryption=True)` at runtime; logs should never include the returned value.
+4. Default AWS-managed SSM encryption is assumed by current policy intent. If a CMK is selected, review key policy and exact `kms:Decrypt` needs for the Lambda role; do not add broad KMS permission by assumption.
+5. Verify presence/rotation metadata only through approved secret-safe process; do not print/decrypt to “prove” configuration. If a token may have leaked into historical state, stop migration/deployment and start secret incident/rotation review.
+
+## Configuration handoff checklist
+
+- [ ] Separate owner-approved non-secret input file in ignored `terraform/terraform.tfvars`; ensure zero sentinel replaced.
+- [ ] No token/credential/secret copied into the file; no raw tfvars committed.
+- [ ] Exact account/Region/role and environment match the change record.
+- [ ] Model direct ID, optional Pro permission, Region, data class and caps match BR-01.
+- [ ] `allowed_files`, GitHub owner/repo/base, token parameter path, branch protection and reviewers match GH-01.
+- [ ] Positive budget/approved email and log retention match COST-01.
+- [ ] IAM reviewer compared every runtime call and EventBridge/DLQ policy to HCL and effective deployed policy; any exception documented.
+- [ ] No unexpected wildcard action/resource, trust principal, broad SQS receive/delete, general Bedrock route, or deployment permission on runtime role.
+
+Stop if any secret appears in plan/state/log/evidence, effective permissions exceed the reviewed scope, token permission cannot be confirmed, or key/model/data policy remains unknown.

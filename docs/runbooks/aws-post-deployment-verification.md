@@ -10,7 +10,7 @@ aws configure get region
 terraform -chdir=terraform output
 ```
 
-Compare account ID, Region, function names, coordination table, EventBridge DLQ ARN, alarm topic, budget and SSM parameter path with the approved deployment record. Do not publish account IDs, state, tokens or unredacted environment values in public reports.
+Compare account ID, Region, function names, coordination table, both EventBridge and Lambda async failure-destination queue ARNs, alarms/topic, budget and SSM parameter path with the approved deployment record. Do not publish account IDs, state, tokens or unredacted environment values in public reports.
 
 ## 2. Verify resource/configuration existence
 
@@ -18,8 +18,10 @@ Compare account ID, Region, function names, coordination table, EventBridge DLQ 
 aws lambda get-function-configuration --function-name '<project>-orchestrator' --query '{State:State,Runtime:Runtime,Handler:Handler,Architectures:Architectures,Timeout:Timeout,Memory:MemorySize,LastUpdateStatus:LastUpdateStatus}'
 aws dynamodb describe-table --table-name '<project>-incident-coordination' --query 'Table.{Status:TableStatus,Key:KeySchema,Encryption:SSEDescription.Status,Billing:BillingModeSummary.BillingMode}'
 aws dynamodb describe-time-to-live --table-name '<project>-incident-coordination'
-aws cloudwatch describe-alarms --alarm-names '<project>-orchestrator-errors' '<project>-eventbridge-failed-invocations' '<project>-eventbridge-dlq-messages' '<project>-coordination-throttles'
-aws sqs get-queue-attributes --queue-url '<orchestrator-dlq-url>' --attribute-names SqsManagedSseEnabled MessageRetentionPeriod
+aws lambda get-function-event-invoke-config --function-name '<project>-orchestrator' --query '{RetryAttempts:MaximumRetryAttempts,EventAge:MaximumEventAgeInSeconds,FailureDestination:DestinationConfig.OnFailure.Destination}'
+aws cloudwatch describe-alarms --alarm-names '<project>-demo-errors' '<project>-orchestrator-errors' '<project>-eventbridge-failed-invocations' '<project>-eventbridge-dlq-delivery-failures' '<project>-eventbridge-dlq-messages' '<project>-orchestrator-async-failures' '<project>-lambda-destination-delivery-failures' '<project>-coordination-throttles'
+aws sqs get-queue-attributes --queue-url '<eventbridge-dlq-url>' --attribute-names SqsManagedSseEnabled MessageRetentionPeriod ApproximateNumberOfMessages ApproximateNumberOfMessagesNotVisible ApproximateAgeOfOldestMessage
+aws sqs get-queue-attributes --queue-url '<lambda-async-failure-destination-url>' --attribute-names SqsManagedSseEnabled MessageRetentionPeriod ApproximateNumberOfMessages ApproximateNumberOfMessagesNotVisible ApproximateAgeOfOldestMessage
 aws budgets describe-budgets --account-id '<approved-account-id>' --query 'Budgets[?BudgetName==`<project>-monthly-cost`].{Name:BudgetName,Limit:BudgetLimit,TimeUnit:TimeUnit}'
 ```
 
@@ -29,7 +31,7 @@ Verify the EventBridge target and invoke permission are scoped to the intended r
 
 ## 3. Verify IAM and model access
 
-- Review deployed role policies and effective permissions against the Terraform policy: Demo has logging only; Orchestrator has logging, target log reads, exact SSM parameter read, exact coordination table item actions (`GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`), and exact direct Bedrock model invoke ARN(s).
+- Review deployed role policies and effective permissions against Terraform: Demo has logging only; Orchestrator has logging, target log reads, exact SSM parameter read, exact coordination table item actions (`GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`), exact direct Bedrock model invoke ARN(s), and `sqs:SendMessage` only to the Lambda async failure destination. EventBridge sends to its different DLQ through its exact-rule-scoped queue policy.
 - Confirm there are no deployment/admin permissions on either Lambda execution role and no wildcard model resource.
 - Verify the intended direct Bedrock model is enabled in this account/Region and quota is sufficient. Use only a separately approved synthetic `bedrock-runtime:Converse` smoke test with a low token cap; record latency/model ID/status, not sensitive input or credentials. Nova Pro is not an automatic fallback.
 - Verify SSM parameter presence/rotation metadata without printing or copying the decrypted token. Use an approved secret-handling procedure; revoke the token immediately if exposed.
@@ -42,7 +44,7 @@ Test outcomes:
 
 - Existing matching open PR → `duplicate` after validating repository, deterministic head/base, current head SHA and state.
 - Existing closed PR → `closed_pr`; merged PR → `merged_pr`; neither is reopened or replaced.
-- Lease collision → `in_progress` and no second workflow side effects.
+- Lease collision → `LeaseBusyError` propagates as an async invocation failure; bounded Lambda retry may succeed after expiry or exhaust into the Lambda failure destination. No `in_progress` success status is returned.
 - PR create response ambiguous and PR found on reconciliation → existing open/closed/merged status; no second create.
 - PR create response ambiguous and no PR can yet be verified → `manual_recovery_required`; persistent `pr_create_pending` marker remains without TTL, and no automated second create is allowed.
 - Coordination store unavailable or lease ownership lost → fail closed before the next GitHub write.
@@ -54,18 +56,18 @@ A successful run proves only this test path; it is not a proof of exactly-once p
 Inspect these metrics/logs after the controlled event:
 
 - Orchestrator Lambda `Errors`, `Throttles`, `Duration` and structured stage logs.
-- EventBridge `FailedInvocations` for the intended rule and SQS DLQ visible-message count.
+- EventBridge `FailedInvocations`, `InvocationsFailedToBeSentToDLQ`, Lambda `DestinationDeliveryFailures`, and visible/not-visible/oldest-age metrics for both SQS queues.
 - DynamoDB `ThrottledRequests`, table status, TTL configuration and consumed capacity.
 - CloudWatch alarm state and SNS delivery; verify the actual notification arrived.
 - AWS Budget actual/forecast notifications and Cost Explorer after charges have had time to post.
 
-For any EventBridge DLQ message, inspect the sanitized event metadata and delivery failure, verify whether the incident has already been processed in DynamoDB and GitHub, and follow the owner-approved recovery procedure. Never replay blindly or treat delivery to the DLQ as proof that no side effect occurred.
+For any message in either queue, preserve it and reconcile sanitized metadata, DynamoDB and GitHub before any separately approved per-event disposition. Do not receive casually (visibility changes), bulk-redrive or assume a message proves no side effect occurred. A destination-delivery-failure metric means the event may not exist in that queue; preserve service metrics/logs and escalate. Follow [failure recovery runbooks](failure-recovery-runbooks.md).
 
 For `manual_recovery_required`, inspect the exact repository and deterministic head/base in GitHub UI. Look for open, closed-unmerged or merged PRs and compare repository, branch, current SHA, PR state and intended commit contents. An absent list result immediately after timeout is not proof the server did not apply the create. Wait for API visibility, then follow owner-approved disposition; never delete the marker just to retry.
 
 The PR-create marker intentionally has no TTL. After confirmed open/closed/merged state, a retry can reconcile and clear the marker. If no PR is visible, keep the marker and escalate to a repository maintainer; only after the request is known to have settled and absence is independently confirmed may an authorized operator perform documented manual recovery. Preserve the record and audit trail.
 
-For `in_progress`, do not delete a live record. Confirm whether the current lease interval (Lambda timeout + 60 seconds) has elapsed, inspect failures, and let a redelivery reacquire conditionally. DynamoDB TTL is cleanup only and not lock correctness.
+For `LeaseBusyError` or exhausted async retries, do not delete a lease/record. Confirm whether the current lease interval (Lambda timeout + 60 seconds) has elapsed, reconcile the SQS failure record against the incumbent request and GitHub state, and allow only a separately approved retry. DynamoDB TTL is cleanup only and not lock correctness.
 
 ## 6. Rollback and post-checks
 

@@ -38,8 +38,9 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 ├── lambda/
 │   ├── demo/
 │   │   └── handler.py               # Demo Lambda (Python 3.12, stdlib only)
-│   └── orchestrator/                # Orchestrator Lambda (Python 3.12, 12 modules)
+│   └── orchestrator/                # Orchestrator Lambda (Python 3.12, 13 modules)
 │       ├── config.py
+│       ├── coordination.py
 │       ├── errors.py
 │       ├── evidence.py
 │       ├── github_client.py
@@ -54,7 +55,7 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 ├── terraform/                       # IaC Terraform theo nguyên tắc Least Privilege
 │   ├── versions.tf
 │   ├── providers.tf
-│   ├── variables.tf                 # Khai báo 18 biến cấu hình
+│   ├── variables.tf                 # Khai báo 20 biến cấu hình
 │   ├── locals.tf
 │   ├── data.tf
 │   ├── outputs.tf
@@ -71,22 +72,34 @@ MVP minh họa một kịch bản lỗi có kiểm soát và có thể tái lậ
 │   ├── broken_lambda.tf
 │   ├── model_response_valid.json
 │   └── model_response_invalid.json
-├── tests/                           # 13 test module pytest chạy offline hoàn toàn
+├── tests/                           # 19 test module pytest chạy offline hoàn toàn
+│   ├── test_config_contract.py
+│   ├── test_coordination.py
+│   ├── test_current_documentation_contract.py
+│   ├── test_bootstrap_state_contract.py
 │   ├── test_demo_handler.py
 │   ├── test_event_validation.py
+│   ├── test_gate2_regressions.py
+│   ├── test_github_payload.py
 │   ├── test_incident_context.py
+│   ├── test_infrastructure_contract.py
 │   ├── test_log_parsing.py
-│   ├── test_redaction.py
-│   ├── test_prompt_builder.py
 │   ├── test_model_response_validation.py
 │   ├── test_patch_validation.py
-│   ├── test_github_payload.py
-│   ├── test_gate2_regressions.py
-│   ├── test_config_contract.py
 │   ├── test_pipeline.py
-│   └── test_infrastructure_contract.py
+│   ├── test_pr_lifecycle_recovery.py
+│   ├── test_prompt_builder.py
+│   ├── test_redaction.py
+│   └── test_workshop_site.py
+├── scripts/                          # Offline, dependency-free builders
+│   ├── build_lambda_packages.py
+│   └── build_workshop_site.py
 ├── workshop/                        # Hướng dẫn thực hành từng bước
 │   ├── README.vi-en.md              # Mục lục Workshop song ngữ Việt - Anh
+│   ├── lessons.vi-en.md             # Bản thảo 15 bài học song ngữ dựa trên source
+│   ├── site/index.html               # Preview tĩnh, chưa phải FCAJ template
+│   ├── architecture.vi-en.md        # Sơ đồ Mermaid editable; chưa phải deployment evidence
+│   ├── content-map.vi-en.md         # Mapping source, evidence và website preparation
 │   ├── prerequisites.md
 │   ├── deployment.md
 │   ├── testing.md
@@ -125,7 +138,7 @@ python -m json.tool fixtures/model_response_invalid.json > $null
 
 ---
 
-## 4. Cấu hình Terraform & SSM (18 biến)
+## 4. Cấu hình Terraform & SSM (20 biến)
 
 Trước khi triển khai thủ công lên AWS, sao chép tệp mẫu và điền giá trị phù hợp:
 
@@ -133,44 +146,40 @@ Trước khi triển khai thủ công lên AWS, sao chép tệp mẫu và điề
 Copy-Item terraform/terraform.tfvars.example terraform/terraform.tfvars
 ```
 
-Danh sách 18 biến trong `terraform/variables.tf`:
+Danh sách 20 biến trong `terraform/variables.tf` (giá trị mặc định là ví dụ, không đồng nghĩa với lựa chọn đã được phê duyệt):
 
 | # | Tên biến | Mặc định | Mô tả ngắn |
 |---|---|---|---|
 | 1 | `project_name` | `"aws-self-healing-agent"` | Tiền tố đặt tên tài nguyên (`^[a-z0-9-]+$`, dài 3–32) |
-| 2 | `aws_region` | `"us-east-1"` | Region triển khai AWS |
+| 2 | `aws_region` | `"us-east-1"` | Region triển khai; ví dụ mặc định, không phải lựa chọn được phê duyệt |
 | 3 | `github_owner` | *(Bắt buộc)* | Tên user hoặc organization sở hữu repo GitHub |
 | 4 | `github_repository` | *(Bắt buộc)* | Tên repository GitHub mục tiêu |
 | 5 | `github_base_branch` | `"main"` | Nhánh gốc để mở Pull Request |
 | 6 | `github_token_parameter_name` | `"/aws-self-healing-agent/github-token"` | Đường dẫn SSM Parameter lưu GitHub token |
 | 7 | `bedrock_model_id` | `"amazon.nova-lite-v1:0"` | Direct foundation model ID; cần owner xác nhận account/Region trước khi triển khai |
-| 8 | `enable_nova_pro_fallback` | `false` | Chỉ bật khi đã duyệt quyền fallback Nova Pro thủ công |
-| 9 | `log_retention_days` | `7` | Số ngày giữ log CloudWatch (`1, 3, 5, 7, 14, 30`) |
-| 10 | `demo_lambda_memory_size` | `128` | RAM cho Demo Lambda (MB) |
-| 11 | `demo_lambda_timeout` | `10` | Timeout cho Demo Lambda (giây) |
-| 12 | `orchestrator_lambda_memory_size` | `256` | RAM cho Orchestrator Lambda (MB) |
-| 13 | `orchestrator_lambda_timeout` | `120` | Timeout cho Orchestrator Lambda (giây) |
-| 14 | `log_lookback_minutes` | `15` | Khoảng thời gian quét log trước khi xảy ra sự cố (phút) |
-| 15 | `max_log_lines` | `50` | Số dòng log tối đa đưa vào evidence |
-| 16 | `max_input_chars` | `12000` | Giới hạn ký tự prompt gửi model |
-| 17 | `max_output_tokens` | `1500` | Giới hạn token đầu ra của model |
-| 18 | `allowed_files` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Danh sách file được phép đọc/phân tích |
+| 8 | `enable_nova_pro_fallback` | `false` | Chỉ bật khi đã duyệt quyền Nova Pro thủ công; không automatic fallback |
+| 9 | `operations_email` | *(Bắt buộc)* | Email owner-approved nhận CloudWatch/Budget notifications |
+| 10 | `monthly_budget_limit_usd` | *(Bắt buộc, > 0)* | Monthly AWS Budget threshold; alert không phải spending cap |
+| 11 | `log_retention_days` | `7` | Số ngày giữ log CloudWatch (`1, 3, 5, 7, 14, 30`) |
+| 12 | `demo_lambda_memory_size` | `128` | RAM cho Demo Lambda (MB) |
+| 13 | `demo_lambda_timeout` | `10` | Timeout cho Demo Lambda (giây) |
+| 14 | `orchestrator_lambda_memory_size` | `256` | RAM cho Orchestrator Lambda (MB) |
+| 15 | `orchestrator_lambda_timeout` | `120` | Timeout cho Orchestrator Lambda (giây) |
+| 16 | `log_lookback_minutes` | `15` | Khoảng thời gian quét log trước khi xảy ra sự cố (phút) |
+| 17 | `max_log_lines` | `50` | Số dòng log tối đa đưa vào evidence |
+| 18 | `max_input_chars` | `12000` | Giới hạn prompt; prompt builder cũng áp dụng giới hạn UTF-8 byte |
+| 19 | `max_output_tokens` | `1500` | Giới hạn token đầu ra của model |
+| 20 | `allowed_files` | `["lambda/demo/handler.py", "terraform/demo_lambda.tf", "terraform/variables.tf"]` | Evidence read allowlist; patch allowlist được validate riêng |
 
-Terraform không tạo hoặc quản lý giá trị SSM chứa token. Trước khi bật invocation, operator phải provision/rotate parameter `SecureString` ngoài Terraform theo quy trình được phê duyệt; không đưa token thật vào `.tf`, `.tfvars`, command line, log hoặc Terraform state. Nếu state cũ còn theo dõi resource SSM đã bị loại bỏ, phải thực hiện state migration được phê duyệt trước mọi `apply`.
+Terraform không tạo hoặc quản lý giá trị SSM chứa token. Operator phải provision/rotate parameter `SecureString` out-of-band theo quy trình secret-safe đã được owner phê duyệt; không đặt token thật trong `.tf`, `.tfvars`, command-line arguments, shell history, log hoặc Terraform state. Không dùng ví dụ placeholder như token thật. Nếu state cũ có thể theo dõi SSM token, dừng và yêu cầu state/secret incident review trước mọi migration hoặc deployment.
 
-```powershell
-aws ssm put-parameter `
-  --name "/aws-self-healing-agent/github-token" `
-  --type "SecureString" `
-  --value "<YOUR_GITHUB_PAT_PLACEHOLDER>" `
-  --overwrite `
-  --region us-east-1
-```
+**Deployment gate:** repository hiện vẫn dùng local backend mặc định. Không chạy `terraform init`, `plan`, `apply` hoặc migration trước khi approved S3 backend và state procedure trong [`docs/planning/terraform-state-backend.md`](docs/planning/terraform-state-backend.md) được cấu hình/review riêng. Backend bootstrap chưa được chạy.
 
 ---
 
 ## 5. Tài liệu Workshop và Chuyên đề
 
+- [Workshop local preview](workshop/site/index.html) — Static bilingual preview; not FCAJ template, not published. Rebuild with `python scripts/build_workshop_site.py`.
 - [`summary.md`](summary.md) — Tóm tắt dự án song ngữ Việt - Anh.
 - [`workshop/README.vi-en.md`](workshop/README.vi-en.md) — Mục lục Workshop song ngữ Việt - Anh.
 - [`workshop/prerequisites.md`](workshop/prerequisites.md) — Điều kiện tiên quyết, quyền IAM và lưu ý `bedrock_model_id`.
@@ -189,4 +198,4 @@ aws ssm put-parameter `
 
 - **Không tự động merge / không tự động deploy:** Orchestrator chỉ có quyền đọc repository, tạo branch, commit và mở Pull Request; mọi thay đổi phải được con người phê duyệt.
 - **Không lưu secret trong mã nguồn hoặc Terraform state:** Không commit `terraform.tfvars`, `.env`, hoặc token thật; không dùng `data "aws_ssm_parameter"` để đọc secret vào Terraform state.
-- **Phạm vi tối giản:** Không triển khai EC2, RDS/Aurora, DynamoDB, OpenSearch Serverless, NAT Gateway, VPC phức tạp, Step Functions, API Gateway, CodeBuild hay multi-agent.
+- **Phạm vi MVP:** Terraform định nghĩa một DynamoDB on-demand table cho coordination/lease, hai SQS failure queues (EventBridge target-delivery DLQ và Lambda async failure destination), SNS operations topic và AWS Budget. Không triển khai EC2, RDS/Aurora, OpenSearch Serverless, NAT Gateway, application VPC, Step Functions, API Gateway, CodeBuild hay multi-agent. S3 state bootstrap chỉ là cấu hình được chuẩn bị; chưa được apply hoặc bật làm backend của stack.

@@ -4,15 +4,26 @@
 
 ## 0. Stop gates
 
+Follow the ordered gate sequence in the [Phase M acceptance and evidence matrix](../planning/phase-m-deployment-acceptance-matrix.md): owner decisions → configuration preparation → independent state/provider/source review → approved backend setup/migration → independent saved-plan review → separate explicit deployment authorization → deployment → controlled acceptance tests → evidence review. This runbook is not authority to execute any step.
+
 Do not continue unless all are true:
 
 - The project owner has approved the AWS account, Region, cost limit, operations email, GitHub target/token scope, Bedrock model access and deployment window.
 - R1-1 maintainer review and R1-5 owner risk disposition are recorded; this runbook does not accept risks.
 - A secure Terraform state backend and locking approach are approved. The repository currently uses the default local backend; **do not run apply using unmanaged local state**. Configure/migrate to the approved backend in a separately reviewed change before deployment.
-- The final offline report states **OFFLINE VERIFICATION COMPLETE**; the retained `terraform/.builds` ZIP hashes match the reviewed source snapshot and any regenerated deployment package.
+- The reviewed source revision must pass the current offline report gates. Existing ZIPs in `terraform/.builds/` from earlier checkpoints are preserved; Phase L packages are written under the fresh `terraform/.builds/phase-l/` directory and should be verified against the current source snapshot. The builder refuses to overwrite existing artifacts by default.
 - A rollback owner, stop conditions and incident contact are available.
 
 ## 1. Prepare the deployment workspace
+
+Build or inspect deployment artifacts offline with the repository's stdlib-only builder:
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE = '1'
+.\.venv\Scripts\python.exe scripts/build_lambda_packages.py
+```
+
+It writes deterministic source-only ZIPs to `terraform/.builds/phase-l/`, excludes `__pycache__`, fails on unexpected non-Python or linked files, and refuses to overwrite existing artifacts. Review member list, CRC, SHA-256 and source match; do not use `--force` unless artifacts were separately inspected and an explicit replacement is intended. The Terraform archive data sources use this same path. Package generation is offline and is not an AWS operation.
 
 Use a clean, access-controlled checkout of the reviewed revision. Do not use a shared or personal workstation with unprotected Terraform state. Set the approved working directory and version variables:
 
@@ -57,7 +68,21 @@ terraform -chdir=terraform plan -out=deployment.tfplan
 terraform -chdir=terraform show deployment.tfplan
 ```
 
-`init`, `plan`, and `show` are deployment operations and were **not run** during offline finalization. Inspect the saved plan with a second reviewer. Confirm account/Region, SSM path only (no secret value), exact Bedrock ARN, DynamoDB table, encrypted EventBridge SQS DLQ and scoped queue policy, SNS topic/email subscription, CloudWatch alarms, monthly budget and all IAM actions. Reject unexpected replacement/deletion, public exposure, broader IAM, or missing budget/monitoring.
+`init`, `plan`, and `show` are deployment operations and have **not been run** in this offline work. Inspect the saved plan with a second reviewer. Confirm account/Region, SSM path only (no secret value), exact Bedrock ARN, DynamoDB table, both separately protected/encrypted SQS queues, EventBridge queue policy, Lambda async retry/age/on-failure destination and runtime-role `sqs:SendMessage` scope, EventBridge and Lambda destination-delivery-failure alarms, both queue-depth alarms, SNS topic/email subscription, all eight metric alarms, monthly budget and every IAM action. Reject unexpected replacement/deletion, public exposure, broader IAM, or missing budget/monitoring.
+
+### Exact plan acceptance checklist
+
+| Category | Accept only if | Reject/stop if |
+|---|---|---|
+| Target and backend | Account, Region, state key/workspace, state lineage and locking match written approvals | Identity/Region/state provenance/key is unknown or differs |
+| Resources | Every create/update is expected; no unreviewed replacement/deletion; both failure queues and table retain `prevent_destroy` | Any unexpected resource, delete/replace, table/queue protection removal, or unplanned state migration |
+| IAM | Each action is source-mapped and resource-scoped; EventBridge queue policy is rule-ARN scoped; Lambda send permission names only its async destination | `*`/wildcard action, unexpected trust principal, broad SQS/Bedrock/SSM/IAM permission, or public access |
+| Data protection | S3/SQS/DynamoDB encryption, S3 public access/TLS policy, queue retention, log retention and SSM path match approvals | Downgraded encryption, public exposure, secret value in plan, state or output |
+| Monitoring | All eight expected alarms, SNS topic/subscription, both budget thresholds and destinations appear as intended | Missing DLQ queue-depth/destination-delivery alarm, wrong SNS/email/budget or unexplained alarm replacement |
+| Cost | Owner-approved positive budget and response owner; service inventory/cost estimate reviewed for chosen account/Region | Zero/unknown budget, unapproved Bedrock use, or no stop authority |
+| Rollback | State backup/version recovery and rollback owner/runbook are ready; no destructive rollback depends on removing guards | State rollback unproven, protected data loss, or operator cannot stop/restore safely |
+
+Save only sanitized plan summary and approval record in the restricted change system. Never publish a plan file or Terraform state.
 
 > [!CAUTION]
 > The coordination DynamoDB table has `prevent_destroy = true`. Do not remove this guard to get a plan through. A table replacement/deletion can discard active leases and unresolved PR-create markers and re-enable duplicate side effects.
@@ -79,7 +104,7 @@ After Terraform creates the SNS email subscription, confirm the AWS subscription
 - Confirm the AWS Budget resource exists with the owner-specified limit and both alert thresholds; confirm notification delivery to the approved mailbox.
 - Confirm SNS subscription state is `Confirmed`.
 - Verify CloudWatch operational alarms exist and point to the SNS topic.
-- Check Lambda log group retention, Orchestrator errors/throttles/duration, EventBridge failed invocations, DLQ depth/alarm and DynamoDB throttling. Any DLQ event requires inspection and state reconciliation; do not bulk-redrive.
+- Check Lambda log group retention, Orchestrator Errors/Throttles/Duration, EventBridge FailedInvocations and InvocationsFailedToBeSentToDLQ, Lambda DestinationDeliveryFailures, both SQS queue depth/age metrics, DynamoDB throttles, SNS delivery and budget notices. Any queue message requires per-event reconciliation; do not bulk-redrive.
 - Verify coordination table encryption/TTL and that its name matches the Lambda environment variable.
 - Check the deployed Lambda package hashes against the reviewed ZIP evidence.
 - Proceed to the [post-deployment verification runbook](aws-post-deployment-verification.md); do not trigger a real demo incident until its synthetic test is separately approved.
