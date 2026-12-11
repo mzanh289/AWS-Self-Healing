@@ -32,6 +32,20 @@ _MARKDOWN_FENCE_PATTERN = re.compile(
 )
 
 
+class _DuplicateJSONKeyError(ValueError):
+    """Raised when any JSON object repeats a member name."""
+
+
+def _unique_object_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build JSON objects only when every member name is unique."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise _DuplicateJSONKeyError(key)
+        result[key] = value
+    return result
+
+
 @dataclass(frozen=True)
 class EvidenceItem:
     """Single piece of incident evidence cited by the model."""
@@ -93,7 +107,11 @@ def parse_and_validate_response(
         if not cleaned:
             raise ResponseValidationError("Model response is empty")
         try:
-            parsed: Any = json.loads(cleaned)
+            parsed: Any = json.loads(cleaned, object_pairs_hook=_unique_object_pairs)
+        except _DuplicateJSONKeyError as exc:
+            raise ResponseValidationError(
+                "Model response contains duplicate JSON object key"
+            ) from exc
         except json.JSONDecodeError as exc:
             raise ResponseValidationError("Model response is not valid JSON") from exc
     elif isinstance(raw_response, Mapping):

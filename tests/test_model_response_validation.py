@@ -128,6 +128,23 @@ def test_invalid_model_response_fixture_is_rejected() -> None:
         parse_and_validate_response(raw_text)
 
 
+def test_rejects_duplicate_json_object_keys() -> None:
+    """Duplicate JSON keys fail closed instead of silently choosing the last value."""
+    valid_json = (FIXTURES_DIR / "model_response_valid.json").read_text(encoding="utf-8")
+    duplicate_top_level = valid_json.replace(
+        '"risk_level": "low",', '"risk_level": "low",\n  "risk_level": "high",', 1
+    )
+    duplicate_nested = valid_json.replace(
+        '"source": "cloudwatch_logs",',
+        '"source": "cloudwatch_logs", "source": "duplicate",',
+        1,
+    )
+
+    for duplicate_json in (duplicate_top_level, duplicate_nested):
+        with pytest.raises(ResponseValidationError, match="duplicate JSON object key"):
+            parse_and_validate_response(duplicate_json)
+
+
 @pytest.mark.parametrize("missing_key", REQUIRED_KEYS)
 def test_rejects_missing_required_keys(missing_key: str) -> None:
     """Omitting any of the 7 required schema keys raises ResponseValidationError."""

@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import threading
 from pathlib import Path
+import re
 
 import pytest
 
@@ -236,12 +237,81 @@ def test_pipeline_serializes_same_incident_before_github_or_model_work(monkeypat
     first.start()
     assert entered.wait(timeout=3)
 
-    second = orchestrator_handler.run_pipeline(payload, config=config, coordination_store=store)
+    with pytest.raises(LeaseBusyError):
+        orchestrator_handler.run_pipeline(payload, config=config, coordination_store=store)
     release.set()
     first.join(timeout=3)
 
-    assert second["status"] == "in_progress"
     assert first_result == [{"status": "created"}]
+
+
+def test_lambda_entrypoint_propagates_busy_lease_to_runtime(monkeypatch):
+    import json
+
+    payload = json.loads((REPO_ROOT / "fixtures" / "alarm_event.json").read_text(encoding="utf-8"))
+    config = OrchestratorConfig.from_env(
+        {"MODEL_MODE": "mock", "COORDINATION_TABLE_NAME": "coordination"}
+    )
+    monkeypatch.setattr(orchestrator_handler.OrchestratorConfig, "from_env", lambda: config)
+
+    class BusyStore:
+        def acquire(self, incident_id, owner):
+            raise LeaseBusyError("incident is already being processed")
+
+    monkeypatch.setattr(orchestrator_handler, "DynamoLeaseStore", lambda *args, **kwargs: BusyStore())
+    monkeypatch.setitem(sys.modules, "boto3", type("Boto3Stub", (), {"resource": staticmethod(lambda *a, **kw: object())})())
+
+    with pytest.raises(LeaseBusyError):
+        orchestrator_handler.handler(payload, type("Context", (), {"aws_request_id": "test-request"})())
+
+
+def test_default_dynamodb_resource_has_bounded_network_and_retry_settings(monkeypatch):
+    from types import ModuleType
+
+    captured = {}
+
+    class FakeConfig:
+        def __init__(self, **kwargs):
+            self.options = kwargs
+
+    class FakeBoto3:
+        @staticmethod
+        def resource(service_name, *, region_name, config):
+            captured.update(service=service_name, region=region_name, config=config)
+            return object()
+
+    botocore_module = ModuleType("botocore")
+    botocore_module.__path__ = []
+    config_module = ModuleType("botocore.config")
+    config_module.Config = FakeConfig
+    monkeypatch.setitem(sys.modules, "boto3", FakeBoto3)
+    monkeypatch.setitem(sys.modules, "botocore", botocore_module)
+    monkeypatch.setitem(sys.modules, "botocore.config", config_module)
+
+    orchestrator_handler._default_dynamodb_resource("us-west-2")
+
+    assert captured["service"] == "dynamodb"
+    assert captured["region"] == "us-west-2"
+    assert captured["config"].options == {
+        "connect_timeout": 3,
+        "read_timeout": 5,
+        "retries": {"max_attempts": 1, "mode": "standard"},
+    }
+
+
+def test_lambda_async_invocation_failures_have_retry_and_durable_dlq_contract():
+    terraform = REPO_ROOT / "terraform"
+    eventbridge = (terraform / "eventbridge.tf").read_text(encoding="utf-8")
+    invoke_config = (terraform / "orchestrator_lambda.tf").read_text(encoding="utf-8")
+    iam = (terraform / "iam.tf").read_text(encoding="utf-8")
+
+    assert 'resource "aws_sqs_queue" "orchestrator_async_failure_dlq"' in eventbridge
+    assert 'resource "aws_lambda_function_event_invoke_config" "orchestrator"' in invoke_config
+    assert re.search(r"maximum_retry_attempts\s*=\s*2", invoke_config)
+    assert re.search(r"maximum_event_age_in_seconds\s*=\s*3600", invoke_config)
+    assert "aws_sqs_queue.orchestrator_async_failure_dlq.arn" in invoke_config
+    assert '"sqs:SendMessage"' in iam
+    assert "aws_sqs_queue.orchestrator_async_failure_dlq.arn" in iam
 
 
 def test_release_store_failure_does_not_mask_pipeline_result(monkeypatch):

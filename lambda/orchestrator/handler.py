@@ -500,11 +500,11 @@ def run_pipeline(
     try:
         lease = coordination_store.acquire(incident.incident_id, owner)
     except LeaseBusyError:
-        return {
-            "status": "in_progress",
-            "incident_id": incident.incident_id,
-            "correlation_id": incident.correlation_id,
-        }
+        # The deployed EventBridge→Lambda integration is asynchronous. Returning a
+        # success-shaped `in_progress` result acknowledges and discards this delivery,
+        # even if the current lease owner later fails. Let Lambda's configured async
+        # retry policy retry it; exhausted events go to the Lambda failure destination.
+        raise
 
     try:
         coordination_store.assert_owned(lease)
@@ -528,6 +528,22 @@ def run_pipeline(
             )
 
 
+def _default_dynamodb_resource(region: str) -> Any:
+    """Create DynamoDB with bounded network timeouts and a single SDK retry."""
+    import boto3
+    from botocore.config import Config as BotoConfig
+
+    return boto3.resource(
+        "dynamodb",
+        region_name=region,
+        config=BotoConfig(
+            connect_timeout=3,
+            read_timeout=5,
+            retries={"max_attempts": 1, "mode": "standard"},
+        ),
+    )
+
+
 def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     """AWS Lambda entrypoint for EventBridge CloudWatch Alarm events."""
     config = OrchestratorConfig.from_env()
@@ -535,10 +551,8 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     if not table_name:
         raise ConfigurationError("COORDINATION_TABLE_NAME must be configured")
     try:
-        import boto3
-
         store = DynamoLeaseStore(
-            boto3.resource("dynamodb", region_name=config.aws_region),
+            _default_dynamodb_resource(config.aws_region),
             table_name,
             lease_seconds=config.coordination_lease_seconds,
         )

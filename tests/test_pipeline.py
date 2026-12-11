@@ -358,16 +358,23 @@ def test_two_overlapping_invocations_are_serialized_by_incident_lease() -> None:
     logs = FakeLogsClient(_load_log_events())
     store = MemoryLeaseStore()
     kwargs = _run_kwargs(config=_mock_config(), logs=logs, github=github)
-    with ThreadPoolExecutor(max_workers=12) as pool:
-        results = list(pool.map(
-            lambda _: run_pipeline(
+    def invoke_once(_index):
+        try:
+            return run_pipeline(
                 _load_event(), coordination_store=store, **kwargs
-            ),
-            range(12),
-        ))
+            )
+        except LeaseBusyError:
+            return "busy"
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(invoke_once, range(12)))
     assert len(github.created_prs) == 1
-    assert any(result["status"] == "created" for result in results)
-    assert all(result["status"] in {"created", "duplicate", "in_progress"} for result in results)
+    assert any(isinstance(result, dict) and result["status"] == "created" for result in results)
+    assert all(
+        result == "busy"
+        or isinstance(result, dict) and result["status"] in {"created", "duplicate"}
+        for result in results
+    )
 
 
 def test_existing_branch_with_unverifiable_provenance_fails_closed() -> None:
