@@ -10,7 +10,7 @@ pre: " <b> 5.1. </b> "
 
 ![Sơ đồ kiến trúc AWS Self-Healing](/images/5-workshop/my_aws_architecture.png)
 
-*Tệp sơ đồ gốc định dạng draw.io: [my_aws_architecture.xml](/images/5-workshop/my_aws_architecture.xml)*
+*Tệp sơ đồ gốc định dạng draw.io: [my_aws_architecture.xml](/images/5-workshop/my_aws_architecture.xml) | Video Demo thực tế: [Xem Live Demo trên YouTube](https://youtu.be/ckeLggEkzhs)*
 
 #### Luồng hoạt động theo sơ đồ
 

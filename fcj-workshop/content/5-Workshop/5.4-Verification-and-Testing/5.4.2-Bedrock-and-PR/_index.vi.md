@@ -6,7 +6,24 @@ chapter: false
 pre: " <b> 5.4.2. </b> "
 ---
 
-#### 1. Kiểm chứng Amazon Bedrock thực tế (`amazon.nova-lite-v1:0`) và mở GitHub Pull Request #2 (`M-14`, `M-17`)
+#### 1. Video Demo chạy thực tế đầu-cuối (Live Demo)
+
+Video ghi hình trực tiếp quá trình vận hành thực tế trên AWS (`us-east-1`) với **`MODEL_MODE = "bedrock"`** (`amazon.nova-lite-v1:0`):
+
+{{< youtube ckeLggEkzhs >}}
+
+*Liên kết trực tiếp: [Xem Video Demo trên YouTube (`https://youtu.be/ckeLggEkzhs`)](https://youtu.be/ckeLggEkzhs)*
+
+- `00:00` — Trạng thái ban đầu các CloudWatch Alarms (`OK`)
+- `00:14` — Kích hoạt lỗi `KeyError` trên `Demo Lambda`
+- `01:31` — CloudWatch Alarm tự động chuyển sang trạng thái `In alarm`
+- `02:22` — Nhật ký CloudWatch Logs của Orchestrator (`MODEL_INVOKED: bedrock` → `PULL_REQUEST_CREATED`)
+- `03:21` — GitHub Pull Request tự động (`Review required`, phân tích từ Amazon Bedrock)
+- `04:56` — Kiểm tra bản vá Terraform `+1 / -1` và cơ chế phê duyệt thủ công
+
+---
+
+#### 2. Kiểm chứng Amazon Bedrock thực tế (`amazon.nova-lite-v1:0`) và mở GitHub Pull Request #2 (`M-14`, `M-17`)
 
 Trên tài khoản AWS có quyền truy cập Amazon Bedrock On-Demand tại `us-east-1`, hàm Orchestrator vận hành hoàn toàn ở chế độ **`MODEL_MODE = "bedrock"`** (`amazon.nova-lite-v1:0`) và hoàn tất trọn vẹn 8 giai đoạn trong **11,5 giây** không phát sinh lỗi hay retry:
 
@@ -24,7 +41,7 @@ Trên tài khoản AWS có quyền truy cập Amazon Bedrock On-Demand tại `us
 
 ---
 
-#### 2. Bảng tổng hợp kết quả kiểm thử
+#### 3. Bảng tổng hợp kết quả kiểm thử
 
 | Mã kiểm thử | Nội dung | Trạng thái | Bằng chứng |
 |---|---|---|---|

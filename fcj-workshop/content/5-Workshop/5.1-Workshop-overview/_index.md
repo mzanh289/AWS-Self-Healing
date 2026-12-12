@@ -10,7 +10,7 @@ pre: " <b> 5.1. </b> "
 
 ![AWS Self-Healing Architecture](/images/5-workshop/my_aws_architecture.png)
 
-*Editable source diagram: [my_aws_architecture.xml](/images/5-workshop/my_aws_architecture.xml)*
+*Editable source diagram: [my_aws_architecture.xml](/images/5-workshop/my_aws_architecture.xml) | Live Demo Video: [Watch End-to-End Demo on YouTube](https://youtu.be/ckeLggEkzhs)*
 
 #### How the workflow runs
 

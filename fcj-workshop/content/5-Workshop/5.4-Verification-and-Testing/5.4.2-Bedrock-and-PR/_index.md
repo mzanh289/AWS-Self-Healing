@@ -6,7 +6,24 @@ chapter: false
 pre: " <b> 5.4.2. </b> "
 ---
 
-#### 1. Live Amazon Bedrock (`amazon.nova-lite-v1:0`) remediation & GitHub PR #2 (`M-14`, `M-17`)
+#### 1. Live end-to-end demo video
+
+Watch the unedited end-to-end live walkthrough running on AWS (`us-east-1`) under **`MODEL_MODE = "bedrock"`** (`amazon.nova-lite-v1:0`):
+
+{{< youtube ckeLggEkzhs >}}
+
+*Direct link: [Watch Live Demo on YouTube (`https://youtu.be/ckeLggEkzhs`)](https://youtu.be/ckeLggEkzhs)*
+
+- `00:00` — CloudWatch Alarms overview (`OK` state)
+- `00:14` — Trigger synthetic `KeyError` in `Demo Lambda`
+- `01:31` — CloudWatch Alarm transitions to `In alarm`
+- `02:22` — Orchestrator CloudWatch Logs (`MODEL_INVOKED: bedrock` → `PULL_REQUEST_CREATED`)
+- `03:21` — Automated GitHub Pull Request (`Review required`, Bedrock analysis)
+- `04:56` — Validated `+1 / -1` Terraform diff & human-review guardrail
+
+---
+
+#### 2. Live Amazon Bedrock (`amazon.nova-lite-v1:0`) remediation & GitHub PR #2 (`M-14`, `M-17`)
 
 With active Amazon Bedrock on-demand access in `us-east-1`, the Orchestrator runs end-to-end under **`MODEL_MODE = "bedrock"`** (`amazon.nova-lite-v1:0`) and completes all 8 lifecycle stages in **11.5 seconds** with zero retries:
 
@@ -24,7 +41,7 @@ With active Amazon Bedrock on-demand access in `us-east-1`, the Orchestrator run
 
 ---
 
-#### 2. Complete verification matrix
+#### 3. Complete verification matrix
 
 | Test ID | Scope | Status | Evidence |
 |---|---|---|---|
