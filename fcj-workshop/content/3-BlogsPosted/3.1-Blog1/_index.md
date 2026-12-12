@@ -19,7 +19,7 @@ When deploying containerized applications on AWS, building a Docker image and pu
 
 A widely adopted AWS architecture combines **GitHub Actions**, **OpenID Connect (OIDC)**, **Amazon ECR**, **Amazon ECS Fargate**, **AWS CodeDeploy**, **AWS Secrets Manager**, and **Amazon CloudWatch**. Together, they form an automated GitHub-to-ECS CI/CD pipeline with zero long-lived AWS Access Keys and automated rollback when deployment health degrades.
 
-![CI/CD Blue-Green Deployment on Amazon ECS Fargate with Auto-Rollback](/images/3-blogs/blog1-cicd-ecs-bluegreen.jpg?width=100pc)
+![CI/CD Blue-Green Deployment on Amazon ECS Fargate with Auto-Rollback](/images/3-blogs/blog1-cicd-ecs-bluegreen.jpg)
 
 ---
 
