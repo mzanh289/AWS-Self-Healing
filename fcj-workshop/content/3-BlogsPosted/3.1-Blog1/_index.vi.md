@@ -19,7 +19,7 @@ Khi triển khai ứng dụng container lên AWS, việc build Docker image rồ
 
 Một kiến trúc phổ biến là kết hợp **GitHub Actions**, **OpenID Connect (OIDC)**, **Amazon ECR**, **Amazon ECS Fargate**, **AWS CodeDeploy**, **AWS Secrets Manager** và **Amazon CloudWatch**. Mục tiêu là tạo ra pipeline CI/CD tự động từ GitHub đến ECS, không lưu Access Key dài hạn và có khả năng tự động rollback khi deployment không ổn định.
 
-![Sơ đồ kiến trúc CI/CD Blue-Green trên ECS Fargate với Auto-Rollback](/images/3-blogs/blog1-cicd-ecs-bluegreen.jpg)
+![Sơ đồ kiến trúc CI/CD Blue-Green trên ECS Fargate với Auto-Rollback](/images/3-blogs/blog1-cicd-ecs-bluegreen.jpg?width=100pc)
 
 ---
 
