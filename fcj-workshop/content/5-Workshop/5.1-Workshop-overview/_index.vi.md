@@ -8,7 +8,7 @@ pre: " <b> 5.1. </b> "
 
 ## Kiến trúc hệ thống
 
-![Sơ đồ kiến trúc AWS Self-Healing (từ my_aws_architecture.xml)](/images/5-workshop/architecture-overview.svg)
+![Sơ đồ kiến trúc AWS Self-Healing](/images/5-workshop/my_aws_architecture.png)
 
 *File sơ đồ gốc: [Tải file draw.io XML (`my_aws_architecture.xml`)](/images/5-workshop/my_aws_architecture.xml)*
 

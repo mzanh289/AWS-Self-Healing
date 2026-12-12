@@ -8,7 +8,7 @@ pre: " <b> 5.1. </b> "
 
 ## Architecture Overview
 
-![AWS Self-Healing Architecture (from my_aws_architecture.xml)](/images/5-workshop/architecture-overview.svg)
+![AWS Self-Healing Architecture](/images/5-workshop/my_aws_architecture.png)
 
 *Source diagram: [Download editable draw.io XML (`my_aws_architecture.xml`)](/images/5-workshop/my_aws_architecture.xml)*
 
