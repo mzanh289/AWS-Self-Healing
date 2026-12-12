@@ -14,12 +14,12 @@ Watch the unedited end-to-end live walkthrough running on AWS (`us-east-1`) unde
 
 *Direct link: [Watch Live Demo on YouTube (`https://youtu.be/ckeLggEkzhs`)](https://youtu.be/ckeLggEkzhs)*
 
-- `00:00` — CloudWatch Alarms overview (`OK` state)
-- `00:14` — Trigger synthetic `KeyError` in `Demo Lambda`
-- `01:31` — CloudWatch Alarm transitions to `In alarm`
-- `02:22` — Orchestrator CloudWatch Logs (`MODEL_INVOKED: bedrock` → `PULL_REQUEST_CREATED`)
-- `03:21` — Automated GitHub Pull Request (`Review required`, Bedrock analysis)
-- `04:56` — Validated `+1 / -1` Terraform diff & human-review guardrail
+- [`00:00`](https://youtu.be/ckeLggEkzhs?t=0) — CloudWatch Alarms overview (`OK` state)
+- [`00:14`](https://youtu.be/ckeLggEkzhs?t=14) — Trigger synthetic `KeyError` in `Demo Lambda`
+- [`01:31`](https://youtu.be/ckeLggEkzhs?t=91) — CloudWatch Alarm transitions to `In alarm`
+- [`02:47`](https://youtu.be/ckeLggEkzhs?t=167) — Orchestrator CloudWatch Logs (`MODEL_INVOKED: bedrock` → `PULL_REQUEST_CREATED`)
+- [`03:21`](https://youtu.be/ckeLggEkzhs?t=201) — Automated GitHub Pull Request (`Review required`, Bedrock analysis)
+- [`04:56`](https://youtu.be/ckeLggEkzhs?t=296) — Validated `+1 / -1` Terraform diff & human-review guardrail
 
 ---
 

@@ -14,12 +14,12 @@ Video ghi hình trực tiếp quá trình vận hành thực tế trên AWS (`us
 
 *Liên kết trực tiếp: [Xem Video Demo trên YouTube (`https://youtu.be/ckeLggEkzhs`)](https://youtu.be/ckeLggEkzhs)*
 
-- `00:00` — Trạng thái ban đầu các CloudWatch Alarms (`OK`)
-- `00:14` — Kích hoạt lỗi `KeyError` trên `Demo Lambda`
-- `01:31` — CloudWatch Alarm tự động chuyển sang trạng thái `In alarm`
-- `02:22` — Nhật ký CloudWatch Logs của Orchestrator (`MODEL_INVOKED: bedrock` → `PULL_REQUEST_CREATED`)
-- `03:21` — GitHub Pull Request tự động (`Review required`, phân tích từ Amazon Bedrock)
-- `04:56` — Kiểm tra bản vá Terraform `+1 / -1` và cơ chế phê duyệt thủ công
+- [`00:00`](https://youtu.be/ckeLggEkzhs?t=0) — Trạng thái ban đầu các CloudWatch Alarms (`OK`)
+- [`00:14`](https://youtu.be/ckeLggEkzhs?t=14) — Kích hoạt lỗi `KeyError` trên `Demo Lambda`
+- [`01:31`](https://youtu.be/ckeLggEkzhs?t=91) — CloudWatch Alarm tự động chuyển sang trạng thái `In alarm`
+- [`02:47`](https://youtu.be/ckeLggEkzhs?t=167) — Nhật ký CloudWatch Logs của Orchestrator (`MODEL_INVOKED: bedrock` → `PULL_REQUEST_CREATED`)
+- [`03:21`](https://youtu.be/ckeLggEkzhs?t=201) — GitHub Pull Request tự động (`Review required`, phân tích từ Amazon Bedrock)
+- [`04:56`](https://youtu.be/ckeLggEkzhs?t=296) — Kiểm tra bản vá Terraform `+1 / -1` và cơ chế phê duyệt thủ công
 
 ---
 
