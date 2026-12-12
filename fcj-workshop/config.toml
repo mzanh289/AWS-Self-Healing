@@ -12,7 +12,7 @@ home = ["HTML", "RSS", "JSON"]
 
 [params]
   themeVariant = "workshop"
-  editURL = "https://github.com/mzanh289/AWS-Self-Healing/edit/main/fcj-workshop/content/"
+  editURL = ""
   description = "AWS Self-Healing Agent — Event-driven incident detection, bounded evidence collection, and human-reviewed GitHub PR proposals."
   author = "AWS Self-Healing Team"
   showVisitedLinks = true
