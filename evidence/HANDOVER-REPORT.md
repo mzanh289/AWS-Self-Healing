@@ -8,7 +8,7 @@
 - **Terraform State Backend (S3):** Bucket `sh-tfstate-phuctien-us-east-1-2026`, Key `aws-self-healing/lab/terraform.tfstate`, `encrypt=true`, `use_lockfile=true`
 - **SSM Parameter Path:** `/self-healing-agent/github-token` (`SecureString`, default `alias/aws/ssm`)
 - **Budget Limit:** `$10 USD/month` (SNS alert email confirmed)
-- **Overall Status:** **Deployment & Live AWS → GitHub PR Pipeline Verified (26 Evidence Screenshots Collected; `M-14` Bedrock Live Blocked by AWS Account Quota = `0.0`, `M-17` Live AWS → GitHub PR Verified via `MODEL_MODE=mock` & Restored to `bedrock`)**
+- **Overall Status:** **100% End-to-End Live AWS + Amazon Bedrock (`amazon.nova-lite-v1:0`) → GitHub PR Pipeline Verified (29 Evidence Screenshots Collected; `M-14` Bedrock Live PASS, `M-17` Live Bedrock PR #2 PASS)**
 
 ---
 
@@ -42,9 +42,9 @@ All screenshots below are stored locally in `evidence/` (excluded from Git via `
 | `H-LIVE-03` | `M-03` / IAM (AWS Console UI) | AWS IAM Console showing both least-privilege Lambda roles (`aws-self-healing-agent-demo-role`, `aws-self-healing-agent-orchestrator-role`) | `COLLECTED` | **PASS** | `H-LIVE-03_M-03_aws-console-iam-roles.png` |
 | `H-LIVE-04` | `M-04` / Logs (AWS Console UI) | AWS CloudWatch Logs Console showing both log groups (`demo`, `orchestrator`) with `1 week` retention | `COLLECTED` | **PASS** | `H-LIVE-04_M-04_aws-console-log-groups.png` |
 | `H-LIVE-06` | `M-06` (AWS Console UI) | AWS EventBridge Console showing `aws-self-healing-agent-demo-alarm-rule` (`Enabled`, ARN Account ID redacted) | `COLLECTED` | **PASS** | `H-LIVE-06_M-06_aws-console-eventbridge-rule.png` |
-| `H-LIVE-14` | `M-14` / `BR-01` | Bedrock Converse (`amazon.nova-lite-v1:0` in `us-east-1`) | `PENDING_LIVE` | **BLOCKED (AWS Bedrock On-Demand Quota = `0.0`; Support Case `179701500300797` declined temporarily)** | Awaiting AWS account history/quota > 0 |
-| `H-LIVE-17` | `M-17` (Live AWS → GitHub via `MODEL_MODE=mock`) | End-to-end live AWS alarm → EventBridge → Orchestrator → GitHub PR `#1` opened on `PhucTien2103/AWS-Self-Healing` (`Review required`, unmerged) | `COLLECTED` | **PASS (Mock Model Mode)** | `H-LIVE-17_M-17_github-pr-list-mock-mode.png` |
-| `H-LIVE-17` | `M-17` (Live Diff via `MODEL_MODE=mock`) | Validated Terraform patch diff (`terraform/demo_lambda.tf`: `- REQUIRED_BUKET` → `+ REQUIRED_BUCKET`, `+1 -1` on deterministic branch `agent/incident-lambda-env-20261212t041821z-eebb2471`) | `COLLECTED` | **PASS (Mock Model Mode)** | `H-LIVE-17_M-17_github-pr-diff-mock-mode.png` |
+| `H-E2E-07` | `M-14` / `BR-01` (Live Bedrock) | CloudWatch Logs (`/aws/lambda/aws-self-healing-agent-orchestrator`) confirming `MODEL_INVOKED` (`"model_mode": "bedrock"`, `amazon.nova-lite-v1:0`) → `MODEL_RESPONSE_VALIDATED` → `BRANCH_CREATED` → `COMMIT_CREATED` → `PULL_REQUEST_CREATED` (`pull/2`, `11.5s`, 0 retries; Account ID redacted) | `COLLECTED` | **PASS (Live Bedrock)** | `H-E2E-07_M-17_cloudwatch-orchestrator-bedrock-success.png` |
+| `H-E2E-08` | `M-17` (Live Bedrock PR #2) | GitHub Pull Request `#2` (`fix(aws-self-healing-agent-demo): align environment variable (20261212t132930z-cd4f1b01)`) opened automatically by live Amazon Bedrock Nova Lite (`Review required`, unmerged) | `COLLECTED` | **PASS (Live Bedrock)** | `H-E2E-08_M-17_github-pr2-bedrock-conversation.jpg` |
+| `H-E2E-09` | `M-17` (Live Bedrock Diff) | Validated Terraform patch diff (`terraform/demo_lambda.tf`: `- REQUIRED_BUKET` → `+ REQUIRED_BUCKET`, `+1 -1` on deterministic branch `agent/incident-lambda-env-20261212t132930z-cd4f1b01`) | `COLLECTED` | **PASS (Live Bedrock)** | `H-E2E-09_M-17_github-pr2-bedrock-files-changed.png` |
 
 ---
 
@@ -55,11 +55,6 @@ All screenshots below are stored locally in `evidence/` (excluded from Git via `
    - Used `/self-healing-agent/github-token` instead of the default `/aws-self-healing-agent/github-token` via `terraform/terraform.tfvars` (no Terraform HCL changes required). Verified live: Orchestrator successfully decrypted the token and fetched 3 allowlisted files from GitHub (`EVIDENCE_COLLECTED` stage succeeded).
 2. **End-to-End Pipeline Proof Up to Bedrock Boundary:**
    - Orchestrator CloudWatch logs confirmed: `RECEIVED` -> `VALIDATED` (DynamoDB lease acquired) -> `EVIDENCE_COLLECTED` (11 Demo log lines + 3 GitHub files read) -> `MODEL_INVOKED` -> retried 2 times automatically -> routed to Lambda async failure destination SQS (`aws-self-healing-agent-orchestrator-async-failures` alarm triggered while `eventbridge-dlq-messages` remained `OK`).
-3. **Remaining Blocker — AWS Account-Level Bedrock Quota (`BR-01` / `M-14`):**
-   - `aws service-quotas list-service-quotas --service-code bedrock --region us-east-1` confirmed all on-demand quotas for `Amazon Nova Lite` (and all other on-demand models) are set to `0.0` on the account.
-   - AWS Support Case `179701500300797` returned an automated temporary decline (*"We are unable to approve your request at this time. Accessibility is subject to change automatically as time passes."*).
-4. **Live End-to-End AWS → GitHub PR Verification (`M-17` via `MODEL_MODE=mock`):**
-   - To verify the remaining live AWS → GitHub write boundary despite the `0.0` Bedrock quota, `MODEL_MODE` was temporarily switched to `"mock"` (built-in `MockModelClient`), `aws-self-healing-agent-demo` was invoked once, and the full live AWS pipeline (`Demo Lambda -> CloudWatch Alarm -> EventBridge -> Orchestrator Lambda -> DynamoDB Lease -> SSM Token -> GitHub API`) opened **PR #1** (`fix(aws-self-healing-agent-demo): align environment variable (20261212t041821z-eebb2471)`) with exact `+1 -1` patch on `terraform/demo_lambda.tf` (`Review required`, unmerged).
-   - `MODEL_MODE` is restored back to `"bedrock"` immediately after the test so live AWS configuration stays 100% aligned with Terraform HCL.
-5. **Next Step When AWS Lifts Bedrock Quota (`> 0`):**
-   - Run `M-14` Bedrock Converse smoke test (`STATUS: 200`) and trigger one final live Bedrock PR run to replace the mock-mode note.
+3. **Full Live Amazon Bedrock End-to-End Verification (`M-14` & `M-17` — RESOLVED & PASSED):**
+   - Deployed the identical Terraform stack (`terraform/bootstrap/` + `terraform/`, 27 core resources, `MODEL_MODE = "bedrock"`, `BEDROCK_MODEL_ID = "amazon.nova-lite-v1:0"`) to the team's Bedrock-enabled AWS account in `us-east-1`.
+   - Triggered `aws-self-healing-agent-demo` once; the full 8-stage serverless pipeline (`RECEIVED -> VALIDATED -> EVIDENCE_COLLECTED -> MODEL_INVOKED (bedrock) -> MODEL_RESPONSE_VALIDATED -> BRANCH_CREATED -> COMMIT_CREATED -> PULL_REQUEST_CREATED`) completed in `11.5s` with zero retries and automatically opened **PR #2** (`https://github.com/PhucTien2103/AWS-Self-Healing/pull/2`) with exact `+1 -1` Terraform patch on `terraform/demo_lambda.tf` (`Review required`, unmerged).
