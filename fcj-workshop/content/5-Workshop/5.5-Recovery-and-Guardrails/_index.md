@@ -38,6 +38,8 @@ Because DynamoDB and GitHub do not share an atomic distributed transaction, the 
    - If a network timeout produces an ambiguous response, the system reconciles existing **open, closed, or merged** PRs on the deterministic branch (`agent/incident-lambda-env-...`) instead of blindly sending a second `POST /pulls`.
    - If absence cannot be confirmed, the handler returns `manual_recovery_required` and preserves the marker for repository owner inspection.
 
+![AWS DynamoDB Console Showing Active On-Demand Coordination Table](/images/5-workshop/H-LIVE-11_M-11_aws-console-dynamodb-table.png)
+
 ---
 
 ## 3. Defense-in-Depth Security Guardrails

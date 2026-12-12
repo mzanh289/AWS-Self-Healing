@@ -12,6 +12,8 @@ pre: " <b> 5.6. </b> "
 - **CloudWatch Alarms:** 8 alarms sit within the AWS free tier allowance (10 alarms/month).
 - **AWS Budget:** Configured at `$10 USD/month` with 80% actual and 100% forecast alerts sent to the confirmed operations email. *(Note: AWS Budgets are alert-only and do not automatically halt services.)*
 
+![AWS Budgets Console Showing $10.00 Monthly Budget Healthy ($0.00 Spent)](/images/5-workshop/H-COST-01_M-19_aws-console-budget.png)
+
 ## 2. Protected Resources & Safe Decommission
 
 {{% notice warning %}}

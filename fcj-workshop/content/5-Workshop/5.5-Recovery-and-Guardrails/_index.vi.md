@@ -38,6 +38,8 @@ Vì DynamoDB và GitHub không có giao dịch phân tán dùng chung, Orchestra
    - Nếu mạng bị timeout gây kết quả mơ hồ, hệ thống sẽ đối chiếu lại các PR **đang mở, đã đóng hoặc đã merge** trên nhánh cố định (`agent/incident-lambda-env-...`) thay vì gửi mù một lệnh `POST /pulls` thứ hai.
    - Nếu vẫn chưa xác minh được, hàm trả về `manual_recovery_required` và giữ nguyên cờ để chủ kho mã nguồn kiểm tra thủ công.
 
+![Giao diện AWS DynamoDB Console hiển thị bảng điều phối Active On-demand](/images/5-workshop/H-LIVE-11_M-11_aws-console-dynamodb-table.png)
+
 ---
 
 ## 3. Các lớp phòng thủ bảo mật chiều sâu

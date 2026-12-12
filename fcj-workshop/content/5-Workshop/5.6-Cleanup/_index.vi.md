@@ -12,6 +12,8 @@ pre: " <b> 5.6. </b> "
 - **CloudWatch Alarms:** 8 chuông báo động nằm gọn trong hạn mức miễn phí 10 Alarms/tháng của AWS.
 - **AWS Budget:** Đã cấu hình mức cảnh báo `$10 USD/tháng` (gửi mail khi chạm 80% thực tế hoặc 100% dự báo). *(Lưu ý: Budget chỉ gửi cảnh báo, không tự động tắt dịch vụ).*
 
+![Giao diện AWS Budgets hiển thị hạn mức $10.00/tháng trạng thái Healthy ($0.00 đã dùng)](/images/5-workshop/H-COST-01_M-19_aws-console-budget.png)
+
 ## 2. Tài nguyên được bảo vệ & Quy trình dọn dẹp an toàn
 
 {{% notice warning %}}
