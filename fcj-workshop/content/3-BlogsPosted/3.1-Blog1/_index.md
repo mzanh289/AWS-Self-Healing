@@ -9,6 +9,7 @@ pre: " <b> 3.1. </b> "
 # Secretless CI/CD Pipeline on Amazon ECS Fargate — Blue-Green Deployment and Auto-Rollback
 
 - **Community:** [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Author (Facebook Account):** Chau Vo Minh Danh (`Chau Võ Minh Danh`)
 - **Facebook Post Link:** [View original post on AWS Study Group](https://www.facebook.com/share/p/1FQQ8hr95P/)
 
 ---

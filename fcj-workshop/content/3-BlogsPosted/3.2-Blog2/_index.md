@@ -9,6 +9,7 @@ pre: " <b> 3.2. </b> "
 # Diagnosing Running EC2 Instances with Down Applications — Differentiating HTTP 502 and 504
 
 - **Community:** [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Author (Facebook Account):** Pham Phuc Tien (`Phạm Phúc Tiến`)
 - **Facebook Post Link:** [View original post on AWS Study Group](https://www.facebook.com/share/p/18rYoP9uXj/)
 
 ---

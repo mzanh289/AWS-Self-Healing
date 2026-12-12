@@ -9,6 +9,7 @@ pre: " <b> 3.1. </b> "
 # Pipeline CI/CD không lưu Secret trên ECS Fargate — Blue-Green Deployment và Auto-Rollback
 
 - **Cộng đồng đăng tải:** [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Tác giả (Tài khoản Facebook):** Chau Võ Minh Danh
 - **Liên kết bài đăng Facebook:** [Xem bài viết gốc trên AWS Study Group](https://www.facebook.com/share/p/1FQQ8hr95P/)
 
 ---

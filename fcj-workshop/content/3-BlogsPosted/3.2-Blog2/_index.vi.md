@@ -9,6 +9,7 @@ pre: " <b> 3.2. </b> "
 # Chẩn đoán EC2 vẫn chạy nhưng ứng dụng sập — Phân biệt lỗi 502 và 504
 
 - **Cộng đồng đăng tải:** [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Tác giả (Tài khoản Facebook):** Phạm Phúc Tiến
 - **Liên kết bài đăng Facebook:** [Xem bài viết gốc trên AWS Study Group](https://www.facebook.com/share/p/18rYoP9uXj/)
 
 ---

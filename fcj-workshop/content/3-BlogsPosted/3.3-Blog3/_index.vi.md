@@ -9,6 +9,7 @@ pre: " <b> 3.3. </b> "
 # AI Gateway và cơ chế Fallback với Amazon Bedrock — Kiểm soát Token, giảm Throttling
 
 - **Cộng đồng đăng tải:** [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj)
+- **Tác giả (Tài khoản Facebook):** Nguyễn Huỳnh Tự
 - **Liên kết bài đăng Facebook:** [Xem bài viết gốc trên AWS Study Group](https://www.facebook.com/share/p/1J6CsTP9JP/)
 
 ---
