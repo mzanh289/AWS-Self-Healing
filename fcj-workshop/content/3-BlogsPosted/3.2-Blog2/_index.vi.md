@@ -18,6 +18,8 @@ Một tình huống rất phổ biến khi vận hành trên AWS là máy ảo E
 
 `User → DNS/Internet → ALB → Target Group → Security Group/NACL → OS/Port → Web Server → Application → Database/Dependency`
 
+![Sơ đồ chẩn đoán EC2 vẫn chạy nhưng ứng dụng sập — Phân biệt lỗi 502 và 504](/images/3-blogs/blog2-ec2-502-504.png)
+
 ---
 
 ### Phân biệt HTTP 502 và HTTP 504

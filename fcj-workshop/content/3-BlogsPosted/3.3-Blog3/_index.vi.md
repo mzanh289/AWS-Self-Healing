@@ -16,6 +16,8 @@ pre: " <b> 3.3. </b> "
 ### Tổng quan
 Gọi trực tiếp Amazon Bedrock từ từng dịch vụ backend phù hợp ở giai đoạn thử nghiệm, nhưng khi mở rộng ra nhiều ứng dụng và người dùng sẽ nhanh chóng phát sinh các vấn đề như vượt quota, lỗi `ThrottlingException`, phân tán logic retry, khó kiểm soát chi phí token và phụ thuộc hoàn toàn vào một nhà cung cấp. Giải pháp phù hợp là đặt một lớp **AI Gateway** (triển khai trên Amazon ECS hoặc Amazon EC2) làm điểm trung gian kiểm soát lưu lượng, ngân sách token, định tuyến tới Amazon Bedrock và chuyển tuyến dự phòng khi tuyến chính gặp sự cố.
 
+![Kiến trúc tham chiếu AI Gateway với cơ chế Amazon Bedrock Fallback](/images/3-blogs/blog3-ai-gateway-bedrock.png)
+
 ---
 
 ### Vì sao nên tập trung qua lớp AI Gateway?

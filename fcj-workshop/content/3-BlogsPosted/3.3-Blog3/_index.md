@@ -16,6 +16,8 @@ pre: " <b> 3.3. </b> "
 ### Overview
 Calling Amazon Bedrock directly from individual backend services is straightforward for prototypes, but quickly introduces operational bottlenecks at scale: quota exhaustion, `ThrottlingException` errors, fragmented retry logic, opaque token costs, and single-provider lock-in. Placing a centralized **AI Gateway** (hosted on Amazon ECS or Amazon EC2) between client applications and model providers enables unified policy enforcement, traffic shaping, token budgeting, and controlled fallback when the primary route degrades.
 
+![AI Gateway Reference Architecture with Amazon Bedrock Fallback](/images/3-blogs/blog3-ai-gateway-bedrock.png)
+
 ---
 
 ### Why Centralize Behind an AI Gateway?

@@ -18,6 +18,8 @@ A frequent operational pitfall on AWS is seeing an EC2 instance in the `Running`
 
 `User → DNS/Internet → ALB → Target Group → Security Group/NACL → OS/Port → Web Server → Application → Database/Dependencies`
 
+![EC2 Running with Down Application — Differentiating HTTP 502 and 504](/images/3-blogs/blog2-ec2-502-504.png)
+
 ---
 
 ### Differentiating HTTP 502 vs. HTTP 504
