@@ -6,38 +6,37 @@ chapter: false
 pre: " <b> 5.1. </b> "
 ---
 
-## Architecture Overview
+#### Architecture
 
 ![AWS Self-Healing Architecture](/images/5-workshop/my_aws_architecture.png)
 
-*Source diagram: [Download editable draw.io XML (`my_aws_architecture.xml`)](/images/5-workshop/my_aws_architecture.xml)*
+*Editable source diagram: [my_aws_architecture.xml](/images/5-workshop/my_aws_architecture.xml)*
 
-### Core End-to-End Flow (Matching the Architecture Diagram)
+#### How the workflow runs
 
-1. **Test Trigger (`Test Caller` → `Demo Lambda` — *Invoke demo*):** A controlled test call invokes `Demo Lambda`, which reads `os.environ["REQUIRED_BUCKET"]` while Terraform intentionally sets `REQUIRED_BUKET`, producing a deterministic `KeyError`.
-2. **Least-Privilege Identity (`IAM Roles` → `Demo Lambda Role` & `Orchestrator Role`):**
-   - `Demo Lambda Role` is restricted strictly to `logs:PutLogEvents` (no Bedrock, SSM, or GitHub access).
-   - `Orchestrator Role` is scoped only to project CloudWatch log groups, the exact SSM parameter ARN, and `bedrock:InvokeModel`.
-3. **Observability & Detection (`Demo Lambda` → `CloudWatch Logs (Demo)` & `CloudWatch Alarm`):**
-   - *Exception logs:* Runtime `KeyError` stack trace and request context are written to `CloudWatch Logs (Demo)`.
-   - *Lambda Errors metric:* Native `AWS/Lambda` `Errors >= 1` triggers `CloudWatch Alarm` into the `ALARM` state.
-4. **Event Routing (`CloudWatch Alarm` → `EventBridge Rule` → `Orchestrator Lambda`):**
-   - *State change ALARM:* `EventBridge Rule` filters strictly to this project's alarm name and `ALARM` state.
-   - *Invoke orchestrator:* Triggers the controlled remediation pipeline via `lambda:InvokeFunction`.
-5. **Bounded Evidence & Secret Retrieval (`Orchestrator Lambda`):**
-   - *Read incident logs:* Queries `CloudWatch Logs (Demo)` using bounded `logs:FilterLogEvents`.
-   - *Read token / GetParameter:* Fetches the GitHub fine-grained PAT from `SSM Parameter Store` (`SecureString`, `WithDecryption=true`, never logged).
-6. **AI Analysis & Audit Trail (`Orchestrator Lambda` → `Amazon Bedrock` & `CloudWatch Logs (Orch)`):**
-   - *Structured prompt:* Sends redacted, bounded evidence via Bedrock Converse API (`client.converse`) to generate a structured root cause, Terraform patch, test plan, and risk level.
-   - *Audit logs:* Emits redacted structured JSON audit events with correlation ID (zero secrets) to `CloudWatch Logs (Orch)`.
+1. **Test Caller → Demo Lambda (`Invoke demo`):** We invoke `Demo Lambda` manually to simulate an incident. The Python handler reads `os.environ["REQUIRED_BUCKET"]`, while Terraform intentionally sets `REQUIRED_BUKET`, causing a predictable `KeyError`.
+2. **IAM Roles (`Demo Lambda Role` & `Orchestrator Role`):**
+   + `Demo Lambda Role` only allows `logs:PutLogEvents` to its own log group.
+   + `Orchestrator Role` only allows reading Demo logs, reading the configured SSM parameter, calling `bedrock:InvokeModel`, and writing its own audit logs.
+3. **Demo Lambda → CloudWatch Logs (Demo) & CloudWatch Alarm:**
+   + `Exception logs`: writes the `KeyError` traceback to `CloudWatch Logs (Demo)`.
+   + `Lambda Errors metric`: when `Errors >= 1`, `CloudWatch Alarm` switches to `ALARM`.
+4. **CloudWatch Alarm → EventBridge Rule → Orchestrator Lambda:**
+   + `State change ALARM`: `EventBridge Rule` matches only this specific alarm entering `ALARM`.
+   + `Invoke orchestrator`: invokes `Orchestrator Lambda` asynchronously.
+5. **Orchestrator Lambda collects evidence:**
+   + `Read incident logs`: queries recent error lines from `CloudWatch Logs (Demo)` via `logs:FilterLogEvents`.
+   + `Read token / GetParameter`: reads the GitHub token from `SSM Parameter Store` (`SecureString`, decrypted in memory and never logged).
+6. **Orchestrator Lambda → Amazon Bedrock & CloudWatch Logs (Orch):**
+   + `Structured prompt`: sends the redacted logs and source files to `Amazon Bedrock` via `client.converse` to get a JSON remediation proposal.
+   + `Audit logs`: writes structured JSON logs with a correlation ID to `CloudWatch Logs (Orch)`.
 7. **External Zone (`Orchestrator Lambda` ↔ `GitHub Repository` → `Human Reviewer`):**
-   - *Read allowlist + Branch + commit + PR:* Reads only allowlisted files (`lambda/demo/handler.py`, `terraform/demo_lambda.tf`, `terraform/variables.tf`), checks for duplicate branches/PRs, creates a remediation branch, commits the validated patch, and opens a Pull Request.
-   - *Manual review:* A `Human Reviewer` inspects the root cause, evidence, Terraform diff, test plan, and risk before any manual merge or deployment (**no auto-merge / no auto-deploy**).
+   + `Read allowlist + Branch + commit + PR`: reads only the 3 allowlisted files (`lambda/demo/handler.py`, `terraform/demo_lambda.tf`, `terraform/variables.tf`), validates the patch, creates a new branch, commits the fix, and opens a Pull Request.
+   + `Manual review`: a human reviewer checks the diff and test plan before merging. Auto-merge and auto-deploy are disabled.
 
-### Operational Hardening Layer (Implemented in Terraform)
+#### Additional resources deployed by Terraform
 
-In addition to the core flow shown in the diagram above, the deployed Terraform stack (`us-east-1`, 27 resources) includes production-safety guardrails verified in Sections `5.3` and `5.4`:
-
-- **DynamoDB Coordination Table** (`prevent_destroy = true`) for conditional incident leases and durable `pr_create_pending` markers.
-- **Two Separate Encrypted SQS Queues** (`EventBridge DLQ` and `Lambda Async Failure DLQ`) with **8 CloudWatch Alarms**, confirmed **SNS email alerts**, and a **`$10/month` AWS Budget**.
-- **S3 Remote State Backend** (`terraform/bootstrap/`) with versioning, AES256 encryption, Public Access Block, TLS-only policy, and native S3 lockfile (`use_lockfile = true`).
+Alongside the core flow in the diagram, the Terraform stack (`us-east-1`, 27 resources) also creates the operational safeguards verified in sections `5.3` and `5.4`:
++ **DynamoDB table** (`aws-self-healing-agent-incident-coordination`, `prevent_destroy = true`) to prevent duplicate runs with conditional leases and `pr_create_pending` markers.
++ **Two separate SQS queues** (`eventbridge-dlq` and `async-failure-dlq`, both SSE-SQS encrypted) paired with **8 CloudWatch Alarms**, confirmed **SNS email alerts**, and a **`$10/month` AWS Budget**.
++ **S3 remote state bucket** (`terraform/bootstrap/`) with versioning, AES256 encryption, Public Access Block, TLS-only policy, and native S3 lockfile (`use_lockfile = true`).

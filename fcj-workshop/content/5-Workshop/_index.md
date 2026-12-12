@@ -6,27 +6,23 @@ chapter: false
 pre: " <b> 5. </b> "
 ---
 
-# AWS Self-Healing Agent — Event-Driven Incident Remediation Proposal
+# AWS Self-Healing Agent
 
 #### Overview
 
-In modern cloud operations, misconfigured environment variables can trigger production outages that require repetitive log inspection and boilerplate fixes. **AWS Self-Healing** demonstrates a safe, least-privilege serverless workflow on AWS (`us-east-1`) that:
+In this workshop, we build and deploy a serverless self-healing workflow on AWS (`us-east-1`). When a Lambda function fails because of a misconfigured environment variable, the pipeline automatically collects the relevant CloudWatch logs and source files from GitHub, validates a fix, and opens a Pull Request for human review.
 
-- Detects a controlled `KeyError: 'REQUIRED_BUCKET'` failure in a Demo Lambda function via CloudWatch Alarms and EventBridge.
-- Coordinates incident processing with conditional DynamoDB leases and durable `pr_create_pending` markers.
-- Collects bounded CloudWatch Logs and allowlisted GitHub source files, redacts recognized secret patterns, and validates remediation proposals strictly before touching GitHub.
-- Opens a deterministic branch, commit, and **Pull Request requiring human review** (no auto-merge, no auto-apply).
-- Protects reliability with two separate SQS failure queues (EventBridge target-delivery DLQ and Lambda async on-failure destination), 8 CloudWatch Alarms, confirmed SNS email alerts, and a monthly AWS Budget.
+Instead of letting automation modify production directly, the system stops at creating a Pull Request on a protected `main` branch. A human reviewer still checks the diff and decides whether to merge.
 
-{{% notice info %}}
-**Honest Verification Boundary:** All 27 AWS application resources + S3 remote state bucket were deployed live in `us-east-1`. Because the lab AWS account had `0.0` on-demand Amazon Bedrock quota (`AWS Support Case 179701500300797`), `M-14` (live Bedrock Converse) is recorded as `BLOCKED (AWS Account Quota = 0.0)`, while the live end-to-end AWS → GitHub PR pipeline (`M-17`) was verified using the repository's built-in `MODEL_MODE=mock` adapter and immediately restored to `MODEL_MODE=bedrock`.
+{{% notice note %}}
+All 27 AWS application resources and the S3 remote state bucket were deployed live in `us-east-1`. On our lab AWS account, Amazon Bedrock on-demand quota for Nova Lite was `0.0` (`AWS Support Case 179701500300797`), so live Bedrock inference (`M-14`) is recorded as blocked by account quota. To verify the rest of the live AWS-to-GitHub PR pipeline (`M-17`), we temporarily ran the built-in `MODEL_MODE=mock` adapter, confirmed PR #1 opened on GitHub, and switched `MODEL_MODE` back to `bedrock`.
 {{% /notice %}}
 
-#### Workshop Modules
+#### Content
 
-1. [Workshop Overview & Architecture](5.1-workshop-overview/)
-2. [Prerequisites, GitHub & Secrets Setup](5.2-prerequisites/)
-3. [Terraform Remote State & AWS Deployment](5.3-state-and-deploy/)
-4. [Live Verification & Acceptance Testing](5.4-verification-and-testing/)
-5. [Failure Recovery & Safety Guardrails](5.5-recovery-and-guardrails/)
-6. [Cost Monitoring & Safe Cleanup](5.6-cleanup/)
+1. [Workshop Overview](5.1-workshop-overview/)
+2. [Prerequisites](5.2-prerequisites/)
+3. [State & AWS Deployment](5.3-state-and-deploy/)
+4. [Verification & Testing](5.4-verification-and-testing/)
+5. [Recovery & Guardrails](5.5-recovery-and-guardrails/)
+6. [Cost & Cleanup](5.6-cleanup/)
