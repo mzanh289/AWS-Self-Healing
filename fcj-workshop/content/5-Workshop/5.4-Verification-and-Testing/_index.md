@@ -44,6 +44,8 @@ What we observed live:
 ![CloudWatch Demo Alarm Transitioned to ALARM](/images/5-workshop/H-LIVE-06_M-06_cloudwatch-alarm-triggered.png)
 ![Live CLI Verification: Orchestrator, DynamoDB & 8 Alarms](/images/5-workshop/H-LIVE-04-08-19_M-04-M-08-M-19_resources-and-8-alarms.png)
 ![AWS CloudWatch Console Showing All 8 Alarms](/images/5-workshop/H-LIVE-19_M-19_aws-console-8-alarms.png)
+![AWS EventBridge Console Showing Enabled Alarm Rule](/images/5-workshop/H-LIVE-06_M-06_aws-console-eventbridge-rule.png)
+![AWS CloudWatch Logs Console Showing Demo and Orchestrator Log Groups (1 Week Retention)](/images/5-workshop/H-LIVE-04_M-04_aws-console-log-groups.png)
 ![AWS SQS Console Showing Both Distinct SSE-SQS Queues](/images/5-workshop/H-LIVE-10_M-10_aws-console-sqs-queues.png)
 
 ---

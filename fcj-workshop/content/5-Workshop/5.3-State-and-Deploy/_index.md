@@ -51,6 +51,7 @@ On Windows PowerShell 5.1, wrap `"bootstrap.tfvars"` and `"bootstrap.tfplan"` in
 Expected result: `Apply complete! Resources: 6 added, 0 changed, 0 destroyed.`
 
 ![Bootstrap S3 State Bucket Created (6 Resources)](/images/5-workshop/H-LIVE-02_M-02_state-bucket-bootstrap.png)
+![AWS S3 Console Showing Remote State Bucket](/images/5-workshop/H-LIVE-02_M-02_aws-console-s3-bucket.png)
 
 ---
 
@@ -105,3 +106,4 @@ terraform -chdir=terraform apply "deployment-lab.tfplan"
 
 ![SNS Email Subscription Confirmed](/images/5-workshop/H-LIVE-19_M-19_sns-confirmed.png)
 ![AWS Lambda Console Showing Both Deployed Python 3.12 Functions](/images/5-workshop/H-LIVE-04_M-04_aws-console-lambdas.png)
+![AWS IAM Console Showing Demo and Orchestrator Execution Roles](/images/5-workshop/H-LIVE-03_M-03_aws-console-iam-roles.png)

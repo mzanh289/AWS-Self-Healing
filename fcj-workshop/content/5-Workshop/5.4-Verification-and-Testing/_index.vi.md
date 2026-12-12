@@ -44,6 +44,8 @@ Kết quả ghi nhận thực tế:
 ![CloudWatch Alarm chuyển sang trạng thái ALARM](/images/5-workshop/H-LIVE-06_M-06_cloudwatch-alarm-triggered.png)
 ![Xác minh qua CLI: Lambda, DynamoDB và đủ 8 Alarms](/images/5-workshop/H-LIVE-04-08-19_M-04-M-08-M-19_resources-and-8-alarms.png)
 ![Giao diện AWS CloudWatch Console hiển thị đủ 8 Alarms](/images/5-workshop/H-LIVE-19_M-19_aws-console-8-alarms.png)
+![Giao diện AWS EventBridge Console hiển thị luật điều hướng đang Enabled](/images/5-workshop/H-LIVE-06_M-06_aws-console-eventbridge-rule.png)
+![Giao diện AWS CloudWatch Logs hiển thị 2 Log Group với thời gian lưu 1 tuần](/images/5-workshop/H-LIVE-04_M-04_aws-console-log-groups.png)
 ![Giao diện AWS SQS Console hiển thị 2 hàng đợi SSE-SQS tách biệt](/images/5-workshop/H-LIVE-10_M-10_aws-console-sqs-queues.png)
 
 ---

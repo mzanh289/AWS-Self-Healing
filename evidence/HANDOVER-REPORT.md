@@ -8,7 +8,7 @@
 - **Terraform State Backend (S3):** Bucket `sh-tfstate-phuctien-us-east-1-2026`, Key `aws-self-healing/lab/terraform.tfstate`, `encrypt=true`, `use_lockfile=true`
 - **SSM Parameter Path:** `/self-healing-agent/github-token` (`SecureString`, default `alias/aws/ssm`)
 - **Budget Limit:** `$10 USD/month` (SNS alert email confirmed)
-- **Overall Status:** **Deployment & Live AWS → GitHub PR Pipeline Verified (22 Evidence Screenshots Collected; `M-14` Bedrock Live Blocked by AWS Account Quota = `0.0`, `M-17` Live AWS → GitHub PR Verified via `MODEL_MODE=mock` & Restored to `bedrock`)**
+- **Overall Status:** **Deployment & Live AWS → GitHub PR Pipeline Verified (26 Evidence Screenshots Collected; `M-14` Bedrock Live Blocked by AWS Account Quota = `0.0`, `M-17` Live AWS → GitHub PR Verified via `MODEL_MODE=mock` & Restored to `bedrock`)**
 
 ---
 
@@ -38,6 +38,10 @@ All screenshots below are stored locally in `evidence/` (excluded from Git via `
 | `H-LIVE-10` | `M-08`, `M-10` (AWS Console UI) | AWS SQS Console (`us-east-1`) showing both distinct `SSE-SQS` encrypted queues (`async-failure-dlq`: 1 message, `eventbridge-dlq`: 0 messages) | `COLLECTED` | **PASS** | `H-LIVE-10_M-10_aws-console-sqs-queues.png` |
 | `H-LIVE-11` | `M-11` (AWS Console UI) | AWS DynamoDB Console (`us-east-1`) showing `aws-self-healing-agent-incident-coordination` (`Active`, `On-demand`, partition key `incident_id`) | `COLLECTED` | **PASS** | `H-LIVE-11_M-11_aws-console-dynamodb-table.png` |
 | `H-COST-01` | `M-19` / `COST-01` (AWS Console UI) | AWS Budgets Console showing `aws-self-healing-agent-monthly-cost` (`$10.00/month`, `Healthy`, `$0.00` spent, `Thresholds: OK`) | `COLLECTED` | **PASS** | `H-COST-01_M-19_aws-console-budget.png` |
+| `H-LIVE-02` | `M-02` (AWS Console UI) | AWS S3 Console showing remote state bucket `sh-tfstate-phuctien-us-east-1-2026` in `us-east-1` | `COLLECTED` | **PASS** | `H-LIVE-02_M-02_aws-console-s3-bucket.png` |
+| `H-LIVE-03` | `M-03` / IAM (AWS Console UI) | AWS IAM Console showing both least-privilege Lambda roles (`aws-self-healing-agent-demo-role`, `aws-self-healing-agent-orchestrator-role`) | `COLLECTED` | **PASS** | `H-LIVE-03_M-03_aws-console-iam-roles.png` |
+| `H-LIVE-04` | `M-04` / Logs (AWS Console UI) | AWS CloudWatch Logs Console showing both log groups (`demo`, `orchestrator`) with `1 week` retention | `COLLECTED` | **PASS** | `H-LIVE-04_M-04_aws-console-log-groups.png` |
+| `H-LIVE-06` | `M-06` (AWS Console UI) | AWS EventBridge Console showing `aws-self-healing-agent-demo-alarm-rule` (`Enabled`, ARN Account ID redacted) | `COLLECTED` | **PASS** | `H-LIVE-06_M-06_aws-console-eventbridge-rule.png` |
 | `H-LIVE-14` | `M-14` / `BR-01` | Bedrock Converse (`amazon.nova-lite-v1:0` in `us-east-1`) | `PENDING_LIVE` | **BLOCKED (AWS Bedrock On-Demand Quota = `0.0`; Support Case `179701500300797` declined temporarily)** | Awaiting AWS account history/quota > 0 |
 | `H-LIVE-17` | `M-17` (Live AWS → GitHub via `MODEL_MODE=mock`) | End-to-end live AWS alarm → EventBridge → Orchestrator → GitHub PR `#1` opened on `PhucTien2103/AWS-Self-Healing` (`Review required`, unmerged) | `COLLECTED` | **PASS (Mock Model Mode)** | `H-LIVE-17_M-17_github-pr-list-mock-mode.png` |
 | `H-LIVE-17` | `M-17` (Live Diff via `MODEL_MODE=mock`) | Validated Terraform patch diff (`terraform/demo_lambda.tf`: `- REQUIRED_BUKET` → `+ REQUIRED_BUCKET`, `+1 -1` on deterministic branch `agent/incident-lambda-env-20261212t041821z-eebb2471`) | `COLLECTED` | **PASS (Mock Model Mode)** | `H-LIVE-17_M-17_github-pr-diff-mock-mode.png` |

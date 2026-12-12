@@ -51,6 +51,7 @@ Trên Windows PowerShell 5.1, cần đặt `"bootstrap.tfvars"` và `"bootstrap.
 Kết quả kỳ vọng: `Apply complete! Resources: 6 added, 0 changed, 0 destroyed.`
 
 ![Tạo thành công S3 bucket lưu State (6 tài nguyên)](/images/5-workshop/H-LIVE-02_M-02_state-bucket-bootstrap.png)
+![Giao diện AWS S3 Console hiển thị S3 bucket lưu remote state](/images/5-workshop/H-LIVE-02_M-02_aws-console-s3-bucket.png)
 
 ---
 
@@ -105,3 +106,4 @@ terraform -chdir=terraform apply "deployment-lab.tfplan"
 
 ![Xác nhận đăng ký nhận email cảnh báo SNS thành công](/images/5-workshop/H-LIVE-19_M-19_sns-confirmed.png)
 ![Giao diện AWS Lambda Console hiển thị đủ 2 hàm Python 3.12](/images/5-workshop/H-LIVE-04_M-04_aws-console-lambdas.png)
+![Giao diện AWS IAM Console hiển thị đủ 2 Role thực thi của Demo và Orchestrator](/images/5-workshop/H-LIVE-03_M-03_aws-console-iam-roles.png)
