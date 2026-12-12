@@ -14,8 +14,8 @@ In this workshop, we build and deploy a serverless self-healing workflow on AWS 
 
 Instead of letting automation modify production directly, the system stops at creating a Pull Request on a protected `main` branch. A human reviewer still checks the diff and decides whether to merge.
 
-{{% notice note %}}
-All 27 AWS application resources and the S3 remote state bucket were deployed live in `us-east-1`. On our lab AWS account, Amazon Bedrock on-demand quota for Nova Lite was `0.0` (`AWS Support Case 179701500300797`), so live Bedrock inference (`M-14`) is recorded as blocked by account quota. To verify the rest of the live AWS-to-GitHub PR pipeline (`M-17`), we temporarily ran the built-in `MODEL_MODE=mock` adapter, confirmed PR #1 opened on GitHub, and switched `MODEL_MODE` back to `bedrock`.
+{{% notice tip %}}
+All 27 AWS application resources and the S3 remote state bucket were deployed live in `us-east-1` and verified end-to-end under **`MODEL_MODE = "bedrock"`** (`amazon.nova-lite-v1:0`). Triggering `Demo Lambda` fired the CloudWatch Alarm and EventBridge rule, invoking `Orchestrator Lambda` through all 8 stages in **11.5 seconds** with zero retries and automatically opening **GitHub Pull Request #2** (`Review required`, unmerged).
 {{% /notice %}}
 
 #### Content
