@@ -6,9 +6,9 @@ chapter: false
 pre: " <b> 5.4. </b> "
 ---
 
-#### 1. Gọi thử Demo Lambda để tạo lỗi (`M-05`)
+#### 1. Kích hoạt sự cố mô phỏng trên Demo Lambda (`M-05`)
 
-Chạy lệnh gọi hàm `aws-self-healing-agent-demo` 1 lần. Do biến `REQUIRED_BUKET` được cố ý viết sai trong Terraform, kết quả trả về `KeyError: 'REQUIRED_BUCKET'` là đúng như mong đợi:
+Thực thi hàm `aws-self-healing-agent-demo` một lần. Do biến `REQUIRED_BUKET` được cố ý cấu hình sai tên trong Terraform, kết quả trả về `KeyError: 'REQUIRED_BUCKET'` xác nhận kịch bản mô phỏng hoạt động chính xác:
 
 ```powershell
 aws lambda invoke --function-name aws-self-healing-agent-demo `
@@ -17,13 +17,13 @@ Get-Content demo_out.json
 Remove-Item demo_out.json
 ```
 
-![Kích lỗi giả lập KeyError thành công trên Demo Lambda](/images/5-workshop/H-LIVE-05_M-05_demo-lambda-error.png)
+![Kích hoạt lỗi KeyError thành công trên Demo Lambda](/images/5-workshop/H-LIVE-05_M-05_demo-lambda-error.png)
 
 ---
 
-#### 2. Kiểm tra CloudWatch Alarm, EventBridge và 2 hàng đợi SQS (`M-04`, `M-06`, `M-08`, `M-10`, `M-19`)
+#### 2. Xác minh CloudWatch Alarm, EventBridge và 2 hàng đợi SQS (`M-04`, `M-06`, `M-08`, `M-10`, `M-19`)
 
-Đợi khoảng 1 phút rồi chạy các lệnh kiểm tra trạng thái Alarm và tài nguyên thực tế trên AWS:
+Sau khoảng 1 phút, chạy các lệnh chỉ đọc sau để kiểm tra trạng thái Alarm và cấu hình tài nguyên thực tế trên AWS:
 
 ```powershell
 aws cloudwatch describe-alarms --alarm-names aws-self-healing-agent-demo-errors `
@@ -36,10 +36,10 @@ aws cloudwatch describe-alarms --alarm-name-prefix aws-self-healing-agent `
   --query "MetricAlarms[].{Name:AlarmName,State:StateValue}" --output table
 ```
 
-Kết quả quan sát thực tế:
-+ `aws-self-healing-agent-demo-errors` chuyển từ `OK` sang `ALARM`, EventBridge gọi sang `Orchestrator Lambda` thành công (`0` tin nhắn lỗi ở `eventbridge-dlq`).
-+ Log của Orchestrator ghi đủ `RECEIVED → VALIDATED → EVIDENCE_COLLECTED` (đọc 11 dòng log Demo + tải 3 file từ GitHub qua `SSM SecureString`).
-+ Khi Bedrock báo `ValidationException`, Lambda tự thử lại 2 lần rồi đẩy sự kiện vào `orchestrator-async-failure-dlq` (`1` tin nhắn khả dụng), làm bật chuông `orchestrator-async-failures` và gửi email cảnh báo SNS về hộp thư thật trong khi `eventbridge-dlq` vẫn là `0` tin nhắn (`OK`).
+Kết quả ghi nhận thực tế:
++ `aws-self-healing-agent-demo-errors` chuyển từ `OK` sang `ALARM`, EventBridge kích hoạt `Orchestrator Lambda` thành công (`0` tin nhắn lỗi trong `eventbridge-dlq`).
++ Nhật ký CloudWatch của Orchestrator ghi nhận đầy đủ các giai đoạn `RECEIVED → VALIDATED → EVIDENCE_COLLECTED` (đọc 11 dòng log từ Demo Lambda và tải 3 tệp GitHub trong allowlist thông qua `SSM SecureString`).
++ Khi Bedrock trả về `ValidationException`, Lambda tự động thử lại 2 lần sau đó chuyển sự kiện vào `orchestrator-async-failure-dlq` (`1` tin nhắn khả dụng), kích hoạt cảnh báo `orchestrator-async-failures` và gửi email thông báo SNS về hộp thư vận hành, trong khi `eventbridge-dlq` vẫn duy trì `0` tin nhắn (`OK`).
 
 ![CloudWatch Alarm chuyển sang trạng thái ALARM](/images/5-workshop/H-LIVE-06_M-06_cloudwatch-alarm-triggered.png)
 ![Xác minh qua CLI: Lambda, DynamoDB và đủ 8 Alarms](/images/5-workshop/H-LIVE-04-08-19_M-04-M-08-M-19_resources-and-8-alarms.png)
@@ -48,22 +48,22 @@ Kết quả quan sát thực tế:
 
 ---
 
-#### 3. Kiểm tra quota Bedrock (`M-14`) và test mở Pull Request thật (`M-17`)
+#### 3. Kiểm tra hạn mức Bedrock (`M-14`) và kiểm chứng mở Pull Request thực tế (`M-17`)
 
 {{% notice note %}}
-Khi kiểm tra bằng `aws service-quotas list-service-quotas --service-code bedrock --region us-east-1`, toàn bộ hạn mức `On-demand` của `Amazon Nova Lite` trên tài khoản lab đều đang bằng `0.0` (`AWS Support Case 179701500300797` tạm thời từ chối do lịch sử tài khoản mới). Vì vậy mục `M-14` (gọi Bedrock thật) được ghi nhận là `BLOCKED (AWS Account Quota = 0.0)`.
+Kết quả chạy `aws service-quotas list-service-quotas --service-code bedrock --region us-east-1` cho thấy toàn bộ hạn mức `On-demand` của `Amazon Nova Lite` trên tài khoản thực hành đều bằng `0.0` (`AWS Support Case 179701500300797` tạm thời chưa được phê duyệt do lịch sử tài khoản mới). Do đó, hạng mục `M-14` (gọi Bedrock trực tiếp) được ghi nhận là `BLOCKED (AWS Account Quota = 0.0)`.
 {{% /notice %}}
 
-Để kiểm chứng nốt luồng chạy thật từ AWS sang mở Pull Request trên GitHub:
-1. Đổi tạm biến `MODEL_MODE = "mock"` trên `aws-self-healing-agent-orchestrator` (giữ nguyên toàn bộ 18 biến môi trường) và gọi `aws-self-healing-agent-demo` 1 lần.
-2. Sau 1–2 phút, hệ thống trên AWS tự tạo **Pull Request #1** (`fix(aws-self-healing-agent-demo): align environment variable (20261212t041821z-eebb2471)`) trên `PhucTien2103/AWS-Self-Healing`:
+Để tiếp tục kiểm chứng luồng thực thi từ AWS tới thao tác tạo Pull Request trên GitHub:
+1. Chuyển tạm thời biến môi trường `MODEL_MODE = "mock"` trên `aws-self-healing-agent-orchestrator` (giữ nguyên toàn bộ 18 biến môi trường) và kích hoạt `aws-self-healing-agent-demo` một lần.
+2. Sau 1–2 phút, hệ thống trên AWS tự động tạo **Pull Request #1** (`fix(aws-self-healing-agent-demo): align environment variable (20261212t041821z-eebb2471)`) tại kho `PhucTien2103/AWS-Self-Healing`:
    + Nhánh: `agent/incident-lambda-env-20261212t041821z-eebb2471` → `main`
-   + Diff trên `terraform/demo_lambda.tf`: `- REQUIRED_BUKET` → `+ REQUIRED_BUCKET` (`+1 -1`)
-   + Trạng thái: `Open` / `Review required` (không tự merge).
-3. Đổi `MODEL_MODE` về lại `"bedrock"` ngay sau khi test xong để khớp cấu hình Terraform.
+   + Thay đổi trên `terraform/demo_lambda.tf`: `- REQUIRED_BUKET` → `+ REQUIRED_BUCKET` (`+1 -1`)
+   + Trạng thái: `Open` / `Review required` (không tự động merge).
+3. Khôi phục `MODEL_MODE` về `"bedrock"` ngay sau khi kiểm thử để cấu hình thực tế khớp hoàn toàn với Terraform.
 
 ![Pull Request #1 do AWS Lambda tự mở trên GitHub (chế độ mock)](/images/5-workshop/H-LIVE-17_M-17_github-pr-list-mock-mode.png)
-![Bản vá +1 -1 chuẩn xác trên terraform/demo_lambda.tf](/images/5-workshop/H-LIVE-17_M-17_github-pr-diff-mock-mode.png)
+![Bản vá +1 -1 chính xác trên terraform/demo_lambda.tf](/images/5-workshop/H-LIVE-17_M-17_github-pr-diff-mock-mode.png)
 
 ---
 
@@ -72,9 +72,9 @@ Khi kiểm tra bằng `aws service-quotas list-service-quotas --service-code bed
 | Mã kiểm thử | Nội dung | Trạng thái | Bằng chứng |
 |---|---|---|---|
 | `H-OFF-01/02`, `H-PKG-01` | 225 pytest offline, Terraform fmt/validate, SHA-256 ZIP | **PASS** | Mục `5.2` |
-| `M-01`, `M-16`, `H-GH-01` | IAM deployer, khóa nhánh & PAT GitHub, SSM `SecureString` | **PASS** | Mục `5.2` |
+| `M-01`, `M-16`, `H-GH-01` | IAM deployer, bảo vệ nhánh & PAT GitHub, SSM `SecureString` | **PASS** | Mục `5.2` |
 | `M-02`, `M-03`, `H-APPLY-01` | S3 remote state, lockfile, plan & apply 27 tài nguyên | **PASS** | Mục `5.3` |
 | `M-04`, `M-05`, `M-06` | 2 Lambda Python 3.12, lỗi KeyError, Alarm → EventBridge | **PASS** | Mục `5.3`–`5.4` |
 | `M-08`, `M-10`, `M-19` | 2 lần retry → SQS failure DLQ, 2 hàng đợi SSE, 8 Alarms + SNS | **PASS** | Mục `5.3`–`5.4` |
-| `M-14` (`BR-01`) | Gọi Amazon Bedrock Converse (`amazon.nova-lite-v1:0`) | **BLOCKED** | Quota On-Demand AWS = `0.0` |
-| `M-17` | Luồng AWS → mở PR `#1` trên GitHub (`+1 -1`, `Review required`) | **PASS (Mock Mode)** | Mục `5.4` (đã trả `MODEL_MODE=bedrock`) |
+| `M-14` (`BR-01`) | Gọi Amazon Bedrock Converse (`amazon.nova-lite-v1:0`) | **BLOCKED** | Hạn mức On-Demand AWS = `0.0` |
+| `M-17` | Luồng AWS → mở PR `#1` trên GitHub (`+1 -1`, `Review required`) | **PASS (Mock Mode)** | Mục `5.4` (đã khôi phục `MODEL_MODE=bedrock`) |

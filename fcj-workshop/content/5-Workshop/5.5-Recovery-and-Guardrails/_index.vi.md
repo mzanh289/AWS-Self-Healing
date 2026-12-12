@@ -8,22 +8,22 @@ pre: " <b> 5.5. </b> "
 
 #### 1. Hai hàng đợi lỗi SQS tách biệt
 
-| Hàng đợi | Khi nào nhận tin nhắn | Alarms theo dõi | Cách xử lý |
+| Hàng đợi | Điều kiện tiếp nhận tin nhắn | Alarms giám sát | Quy trình xử lý |
 |---|---|---|---|
-| `...-eventbridge-dlq` | EventBridge gọi sang Orchestrator Lambda bị lỗi | `eventbridge-dlq-messages`, `eventbridge-dlq-delivery-failures` | Kiểm tra rule, target và quyền gọi Lambda của EventBridge; kiểm tra DynamoDB & GitHub trước khi xử lý lại từng sự kiện. |
-| `...-async-failure-dlq` | Orchestrator Lambda chạy lỗi sau 2 lần retry bất đồng bộ (tối đa `3600s`) | `orchestrator-async-failures`, `lambda-destination-delivery-failures` | Đọc log CloudWatch của Orchestrator, xử lý nguyên nhân gốc (ví dụ quota Bedrock hoặc timeout GitHub), kiểm tra lại DynamoDB/GitHub rồi mới test lại. |
+| `...-eventbridge-dlq` | EventBridge không gửi được lời gọi tới Orchestrator Lambda | `eventbridge-dlq-messages`, `eventbridge-dlq-delivery-failures` | Kiểm tra rule, target và quyền gọi Lambda của EventBridge; đối chiếu DynamoDB và GitHub trước khi xử lý lại từng sự kiện. |
+| `...-async-failure-dlq` | Orchestrator Lambda gặp lỗi sau 2 lần retry bất đồng bộ (tối đa `3600s`) | `orchestrator-async-failures`, `lambda-destination-delivery-failures` | Kiểm tra log CloudWatch của Orchestrator, khắc phục nguyên nhân gốc (ví dụ hạn mức Bedrock hoặc timeout GitHub), đối chiếu DynamoDB/GitHub trước khi chạy lại. |
 
 {{% notice warning %}}
-Không xóa hàng loạt (purge) hoặc gọi `sqs:ReceiveMessage` tùy tiện. `ReceiveMessage` làm thay đổi thời gian ẩn tin nhắn, và chạy lại hàng loạt khi chưa kiểm tra DynamoDB/GitHub dễ gây trùng lặp PR.
+Không thực hiện xóa hàng loạt (purge) hoặc gọi `sqs:ReceiveMessage` khi chưa có quy trình đối chiếu. Lệnh `ReceiveMessage` làm thay đổi thời gian ẩn tin nhắn (`visibility timeout`), và việc xử lý lại hàng loạt mà không kiểm tra DynamoDB/GitHub có thể tạo ra Pull Request trùng lặp.
 {{% /notice %}}
 
 ---
 
-#### 2. Khóa DynamoDB và xử lý timeout khi tạo PR
+#### 2. Khóa DynamoDB và xử lý timeout khi tạo Pull Request
 
-Vì DynamoDB và GitHub không dùng chung một transaction, Orchestrator áp dụng 2 cơ chế chống trùng:
-1. **Khóa có điều kiện (`LeaseBusyError`):** Mỗi sự cố giữ khóa trong `lambda_timeout + 60s`. Nếu có sự kiện trùng chạy song song, Lambda trả `LeaseBusyError` để cơ chế retry thử lại sau khi hết khóa. Không xóa tay bản ghi đang chạy trên DynamoDB.
-2. **Đánh dấu `pr_create_pending` (không đặt TTL):** Ngay trước khi gọi `POST /pulls` lên GitHub, Orchestrator lưu trạng thái `pr_create_pending` không đặt TTL. Nếu mạng bị timeout, lần chạy sau sẽ kiểm tra lại các PR đang mở, đã đóng hoặc đã merge trên nhánh (`agent/incident-lambda-env-...`) thay vì tạo thêm PR thứ hai.
+Do DynamoDB và GitHub không chia sẻ một giao dịch nguyên tử chung, Orchestrator áp dụng 2 cơ chế chống trùng lặp:
+1. **Khóa có điều kiện (`LeaseBusyError`):** Mỗi sự cố giữ khóa trong khoảng `lambda_timeout + 60s`. Khi có sự kiện trùng lặp xảy ra đồng thời, Lambda trả về `LeaseBusyError` để cơ chế retry thử lại sau khi khóa hết hạn. Không xóa thủ công các bản ghi đang hoạt động trong DynamoDB.
+2. **Đánh dấu `pr_create_pending` (không đặt TTL):** Ngay trước khi gọi API `POST /pulls` lên GitHub, Orchestrator lưu trạng thái `pr_create_pending` không có TTL. Nếu yêu cầu gặp timeout, lần thực thi kế tiếp sẽ kiểm tra các PR đang mở, đã đóng hoặc đã merge trên nhánh cố định (`agent/incident-lambda-env-...`) thay vì tạo thêm PR thứ hai.
 
 ![Giao diện AWS DynamoDB Console hiển thị bảng điều phối Active On-demand](/images/5-workshop/H-LIVE-11_M-11_aws-console-dynamodb-table.png)
 
@@ -31,6 +31,6 @@ Vì DynamoDB và GitHub không dùng chung một transaction, Orchestrator áp d
 
 #### 3. Quy tắc bảo mật và rollback
 
-+ **Lọc bí mật & kiểm tra bản vá:** Log và mã nguồn được xem là dữ liệu đầu vào cần lọc; các chuỗi bí mật được che trước khi gửi đi, và bước kiểm tra JSON schema + allowlist + đúng cú pháp biến môi trường Terraform luôn chạy trước khi ghi lên GitHub.
-+ **Không đưa thông tin nhạy cảm lên Git:** Không commit AWS access key, GitHub PAT, giá trị giải mã SSM, file `tfstate` thô hoặc 12 số Account ID chưa che.
-+ **Rollback an toàn:** Không xóa tay `.tflock` hay chạy `-lock=false`. Khi cần hoàn tác, lập và kiểm tra bản `terraform plan` mới thay vì chạy `terraform destroy` vội vàng.
++ **Lọc bí mật và kiểm duyệt bản vá:** Log và mã nguồn được xử lý như dữ liệu đầu vào không đáng tin; các mẫu chuỗi bí mật được lọc trước khi gửi yêu cầu, đồng thời kiểm tra JSON schema, allowlist và đúng cú pháp biến môi trường Terraform trước khi ghi lên GitHub.
++ **Không đưa thông tin nhạy cảm lên Git:** Không commit AWS access key, GitHub PAT, giá trị giải mã SSM, tệp `tfstate` thô hoặc 12 chữ số Account ID chưa che.
++ **Rollback an toàn:** Không xóa thủ công tệp `.tflock` hay chạy Terraform với cờ `-lock=false`. Khi cần hoàn tác thay đổi, lập và kiểm duyệt một bản `terraform plan` mới thay vì sử dụng `terraform destroy` trong lúc xử lý sự cố.

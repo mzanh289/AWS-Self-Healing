@@ -15,7 +15,7 @@ Lỗi cấu hình biến môi trường trên cloud thường gây gián đoạn
 Xây dựng hệ thống Serverless hướng sự kiện trên AWS (`Demo Lambda` → `CloudWatch Alarm` → `EventBridge` → `Orchestrator Lambda` → `DynamoDB` + `SSM SecureString` + `Amazon Bedrock` → `GitHub PR`), quản lý toàn bộ bằng Terraform kết hợp S3 remote state và native lockfile.
 
 ### 3. Sản phẩm bàn giao chính
-- 27 tài nguyên AWS Serverless + xô S3 lưu Terraform state.
+- 27 tài nguyên AWS Serverless và S3 bucket lưu Terraform state.
 - 225 bài test tự động (`pytest`).
 - Bộ kiểm duyệt bản vá nghiêm ngặt + khóa bảo vệ nhánh `main` trên GitHub (`Review required`, không tự merge).
 - Website Workshop song ngữ chuẩn FCJ tự động triển khai qua GitHub Actions lên GitHub Pages.
