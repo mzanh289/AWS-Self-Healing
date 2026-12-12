@@ -29,8 +29,17 @@ Because DynamoDB and GitHub cannot share a single transaction, Orchestrator uses
 
 ---
 
-#### 3. Security and rollback rules
+#### 3. AI prompt security, patch validation, and rollback rules
 
-+ **Redaction & patch validation:** Logs and repo files are treated as untrusted input; secret patterns are redacted before prompting, and schema + allowlist + exact Terraform env-var validation run before any GitHub write.
-+ **No secrets in Git or reports:** Never commit AWS access keys, GitHub PATs, decrypted SSM values, raw `tfstate`, or unredacted Account IDs.
-+ **Safe rollback:** Never delete `.tflock` files manually or run `-lock=false`. Roll back changes through a reviewed `terraform plan` instead of running `terraform destroy` during an incident.
+Because logs and repository files are untrusted inputs to a Large Language Model, the Orchestrator enforces four deterministic defense layers before any GitHub write is permitted:
+
+1. **Prompt Boundary & Secret Redaction (`redact_text()`):** Separates immutable `SYSTEM POLICY` instructions from untrusted `INCIDENT DATA` to defend against prompt injection, while stripping AWS keys, GitHub tokens, and authorization headers before calling Amazon Bedrock or writing structured logs.
+2. **Strict 7-Field Response Schema (`response_validation.py`):** Rejects any Bedrock response that omits required fields, contains malformed JSON, or sets `requires_human_approval` to anything other than `true`.
+3. **Allowlist & Terraform Patch Guardrails (`patch_validation.py`):**
+   + Restricts modifications exclusively to allowlisted `.tf` files (`terraform/demo_lambda.tf`) and blocks path traversal (`..`).
+   + Rejects patches that attempt to alter IAM policies, add unrelated AWS resources, inject shell commands, or exceed maximum diff size limits.
+   + Checks existing branches and open Pull Requests (`branch_exists`, `find_open_pull_request`) to prevent duplicate PRs.
+4. **Human-in-the-Loop & Safe Rollback:**
+   + The Orchestrator has zero merge or deployment API methods; GitHub branch protection enforces `Review required` on `main`.
+   + Never commit AWS access keys, GitHub PATs, decrypted SSM values, raw `tfstate`, or unredacted Account IDs.
+   + Never delete `.tflock` files manually or run `-lock=false`. Roll back infrastructure changes through a reviewed `terraform plan` rather than running `terraform destroy` during an incident.

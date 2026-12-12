@@ -40,3 +40,15 @@ Alongside the core flow in the diagram, the Terraform stack (`us-east-1`, 27 res
 + **DynamoDB table** (`aws-self-healing-agent-incident-coordination`, `prevent_destroy = true`) to prevent duplicate runs with conditional leases and `pr_create_pending` markers.
 + **Two separate SQS queues** (`eventbridge-dlq` and `async-failure-dlq`, both SSE-SQS encrypted) paired with **8 CloudWatch Alarms**, confirmed **SNS email alerts**, and a **`$10/month` AWS Budget**.
 + **S3 remote state bucket** (`terraform/bootstrap/`) with versioning, AES256 encryption, Public Access Block, TLS-only policy, and native S3 lockfile (`use_lockfile = true`).
+
+---
+
+#### AWS Well-Architected Framework Alignment (5 Pillars)
+
+| Pillar | Concrete Implementation in AWS Self-Healing Agent |
+|---|---|
+| **1. Operational Excellence** | 100% Infrastructure-as-Code (`terraform/` + `terraform/bootstrap/`), deterministic Lambda ZIP packaging, structured JSON audit logs with `correlation_id` across all 8 lifecycle stages, 8 CloudWatch Metric Alarms + SNS email alerts, and 225 automated `pytest` tests. |
+| **2. Security** | Dedicated least-privilege IAM roles (`Demo Lambda Role` vs. `Orchestrator Role`), GitHub PAT encrypted in SSM `SecureString` (decrypted in memory only), automatic secret redaction before Bedrock prompts/logs, prompt-injection boundary separation, strict 3-file allowlist, and protected GitHub `main` branch (`Review required`, no auto-merge). |
+| **3. Reliability** | Event-driven decoupling via EventBridge, atomic conditional leases and `pr_create_pending` markers in DynamoDB (`prevent_destroy = true`), and two isolated SSE-SQS Dead-Letter Queues (`eventbridge-dlq` vs. `async-failure-dlq`) to separate delivery failures from handler failures. |
+| **4. Performance Efficiency** | 100% serverless compute (`AWS Lambda`, Python 3.12) scaling automatically from zero with event-driven invocation (`CloudWatch Alarm → EventBridge → Lambda`) and end-to-end remediation PR creation verified in **11.5 seconds** using `amazon.nova-lite-v1:0`. |
+| **5. Cost Optimization** | Zero always-on infrastructure (no EC2, NAT Gateway, or ALB), `7-day` CloudWatch Log retention, `PAY_PER_REQUEST` DynamoDB On-Demand billing, estimated workshop cost of `~$0.03/month`, and a `$10.00/month` AWS Budget alert ceiling (`$0.00` actual spend observed). |

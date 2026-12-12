@@ -29,8 +29,17 @@ Do DynamoDB và GitHub không chia sẻ một giao dịch nguyên tử chung, Or
 
 ---
 
-#### 3. Quy tắc bảo mật và rollback
+#### 3. Bảo mật Prompt AI, kiểm duyệt bản vá đa lớp và quy tắc rollback
 
-+ **Lọc bí mật và kiểm duyệt bản vá:** Log và mã nguồn được xử lý như dữ liệu đầu vào không đáng tin; các mẫu chuỗi bí mật được lọc trước khi gửi yêu cầu, đồng thời kiểm tra JSON schema, allowlist và đúng cú pháp biến môi trường Terraform trước khi ghi lên GitHub.
-+ **Không đưa thông tin nhạy cảm lên Git:** Không commit AWS access key, GitHub PAT, giá trị giải mã SSM, tệp `tfstate` thô hoặc 12 chữ số Account ID chưa che.
-+ **Rollback an toàn:** Không xóa thủ công tệp `.tflock` hay chạy Terraform với cờ `-lock=false`. Khi cần hoàn tác thay đổi, lập và kiểm duyệt một bản `terraform plan` mới thay vì sử dụng `terraform destroy` trong lúc xử lý sự cố.
+Do log sự cố và mã nguồn đều được xem là dữ liệu đầu vào không đáng tin đối với mô hình ngôn ngữ lớn (LLM), Orchestrator áp dụng 4 lớp phòng thủ xác định trước khi cho phép bất kỳ thao tác ghi nào lên GitHub:
+
+1. **Phân tách ranh giới Prompt và lọc bí mật (`redact_text()`):** Tách biệt rõ khối chỉ thị bất biến `SYSTEM POLICY` với khối dữ liệu `INCIDENT DATA` nhằm chống tấn công Prompt Injection, đồng thời tự động lọc AWS key, GitHub token và authorization header trước khi gọi Amazon Bedrock hoặc ghi log cấu trúc.
+2. **Kiểm duyệt nghiêm ngặt JSON Schema 7 trường (`response_validation.py`):** Từ chối mọi phản hồi từ Bedrock bị thiếu trường bắt buộc, sai định dạng JSON hoặc có giá trị `requires_human_approval` khác `true`.
+3. **Rào chắn Allowlist và kiểm duyệt bản vá Terraform (`patch_validation.py`):**
+   + Chỉ cho phép chỉnh sửa tệp `.tf` nằm trong danh sách allowlist (`terraform/demo_lambda.tf`) và chặn tuyệt đối kỹ thuật path traversal (`..`).
+   + Từ chối mọi bản vá có dấu hiệu chỉnh sửa IAM policy, thêm tài nguyên AWS ngoài phạm vi biến môi trường, chèn lệnh shell nguy hiểm hoặc vượt ngưỡng kích thước diff cho phép.
+   + Tự động kiểm tra nhánh và Pull Request đang mở (`branch_exists`, `find_open_pull_request`) để tránh tạo PR trùng lặp.
+4. **Kiểm duyệt có con người và quy trình rollback an toàn:**
+   + Orchestrator không có quyền hoặc phương thức API để merge hay tự động triển khai; luật bảo vệ nhánh trên GitHub bắt buộc trạng thái `Review required` đối với nhánh `main`.
+   + Không commit AWS access key, GitHub PAT, giá trị giải mã SSM, tệp `tfstate` thô hoặc 12 chữ số Account ID chưa che.
+   + Không xóa thủ công tệp `.tflock` hay chạy Terraform với cờ `-lock=false`. Khi cần hoàn tác thay đổi hạ tầng, lập và kiểm duyệt một bản `terraform plan` mới thay vì chạy `terraform destroy` trong lúc xử lý sự cố.
