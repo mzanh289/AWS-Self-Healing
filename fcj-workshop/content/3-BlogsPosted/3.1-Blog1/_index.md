@@ -16,6 +16,8 @@ pre: " <b> 3.1. </b> "
 ### Overview
 Deploying containerized workloads to AWS requires far more than building a Docker image and pushing it to Amazon ECR. A production-ready pipeline must address secure authentication between GitHub and AWS, centralized secret protection, pre-traffic validation of new releases, and automated rollback when a deployment degrades. Combining **GitHub Actions**, **OpenID Connect (OIDC)**, **Amazon ECR**, **Amazon ECS Fargate**, **AWS CodeDeploy**, **AWS Secrets Manager**, and **Amazon CloudWatch** eliminates long-lived AWS Access Keys while minimizing release risk.
 
+![CI/CD Blue-Green Deployment on Amazon ECS Fargate with Auto-Rollback](/images/3-blogs/blog1-cicd-ecs-bluegreen.jpg)
+
 ---
 
 ### Key Technical Highlights

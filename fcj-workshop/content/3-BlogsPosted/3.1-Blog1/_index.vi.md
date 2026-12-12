@@ -16,6 +16,8 @@ pre: " <b> 3.1. </b> "
 ### Tổng quan
 Khi triển khai ứng dụng container lên AWS, việc build Docker image và đẩy lên Amazon ECR mới chỉ là bước khởi đầu. Một quy trình production hoàn chỉnh cần giải quyết bài toán xác thực giữa GitHub và AWS không dùng khóa tĩnh, bảo vệ thông tin nhạy cảm tập trung, kiểm thử phiên bản mới trước khi nhận lưu lượng thực và tự động khôi phục khi phát sinh lỗi. Kiến trúc kết hợp **GitHub Actions**, **OpenID Connect (OIDC)**, **Amazon ECR**, **Amazon ECS Fargate**, **AWS CodeDeploy**, **AWS Secrets Manager** và **Amazon CloudWatch** đáp ứng trọn vẹn các yêu cầu này.
 
+![Sơ đồ kiến trúc CI/CD Blue-Green trên ECS Fargate với Auto-Rollback](/images/3-blogs/blog1-cicd-ecs-bluegreen.jpg)
+
 ---
 
 ### Các điểm kỹ thuật nổi bật
