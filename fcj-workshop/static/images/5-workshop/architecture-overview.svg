@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="520" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="560" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">AWS Self-Healing Agent — Deployed Serverless Architecture (us-east-1)</text>
+
+  <!-- AWS Cloud Boundary -->
+  <rect x="24" y="54" width="800" height="442" rx="12" fill="#ffffff" stroke="#f97316" stroke-width="2" stroke-dasharray="8 4"/>
+  <text x="42" y="78" font-size="14" font-weight="700" fill="#ea580c">AWS Account (us-east-1) — 27 Terraform Resources + S3 Remote State</text>
+
+  <!-- Row 1: Detection & Trigger -->
+  <rect x="46" y="102" width="175" height="76" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.8"/>
+  <text x="133" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">Demo Lambda</text>
+  <text x="133" y="147" text-anchor="middle" font-size="11" fill="#475569">Python 3.12</text>
+  <text x="133" y="164" text-anchor="middle" font-size="10.5" fill="#b91c1c">KeyError: REQUIRED_BUCKET</text>
+
+  <rect x="264" y="102" width="185" height="76" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.8"/>
+  <text x="356" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#9d174d">CloudWatch Logs &amp; Alarms</text>
+  <text x="356" y="147" text-anchor="middle" font-size="11" fill="#475569">8 Metric Alarms + SNS Email</text>
+  <text x="356" y="164" text-anchor="middle" font-size="10.5" fill="#475569">demo-errors -&gt; ALARM</text>
+
+  <rect x="492" y="102" width="160" height="76" rx="8" fill="#fef2f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="572" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#9f1239">EventBridge Rule</text>
+  <text x="572" y="147" text-anchor="middle" font-size="11" fill="#475569">Exact Alarm + ALARM</text>
+  <text x="572" y="164" text-anchor="middle" font-size="10.5" fill="#475569">Rule-scoped invoke</text>
+
+  <!-- Row 2: Orchestrator & Dependencies -->
+  <rect x="472" y="230" width="200" height="96" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="572" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">Orchestrator Lambda</text>
+  <text x="572" y="275" text-anchor="middle" font-size="11" fill="#334155">Validate -&gt; Lease -&gt; Redact</text>
+  <text x="572" y="292" text-anchor="middle" font-size="11" fill="#334155">Bedrock / Mock -&gt; Patch Check</text>
+  <text x="572" y="309" text-anchor="middle" font-size="10.5" fill="#475569">2 retries • 120s timeout • 256MB</text>
+
+  <!-- DynamoDB -->
+  <rect x="46" y="242" width="175" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="133" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">DynamoDB Table</text>
+  <text x="133" y="286" text-anchor="middle" font-size="11" fill="#475569">Leases &amp; pr_create_pending</text>
+  <text x="133" y="302" text-anchor="middle" font-size="10.5" fill="#475569">SSE • On-demand • prevent_destroy</text>
+
+  <!-- SSM + Bedrock -->
+  <rect x="256" y="242" width="175" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="343" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">SSM &amp; Amazon Bedrock</text>
+  <text x="343" y="286" text-anchor="middle" font-size="11" fill="#475569">SecureString GitHub PAT</text>
+  <text x="343" y="302" text-anchor="middle" font-size="10.5" fill="#475569">Converse (Nova Lite v1)</text>
+
+  <!-- Row 3: Dual SQS Queues + Governance -->
+  <rect x="678" y="102" width="130" height="76" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="743" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#854d0e">EventBridge DLQ</text>
+  <text x="743" y="147" text-anchor="middle" font-size="10.5" fill="#475569">SQS (SSE-SQS)</text>
+  <text x="743" y="163" text-anchor="middle" font-size="10" fill="#475569">Target delivery fail</text>
+
+  <rect x="472" y="392" width="200" height="76" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="572" y="418" text-anchor="middle" font-size="12.5" font-weight="700" fill="#854d0e">Lambda Async Failure DLQ</text>
+  <text x="572" y="436" text-anchor="middle" font-size="10.5" fill="#475569">SQS (SSE-SQS • 14d • prevent_destroy)</text>
+  <text x="572" y="452" text-anchor="middle" font-size="10" fill="#475569">Exhausted handler retries</text>
+
+  <rect x="46" y="392" width="385" height="76" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text x="238" y="418" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Governance, State &amp; Alerts</text>
+  <text x="238" y="438" text-anchor="middle" font-size="11" fill="#475569">S3 Remote State Bucket (AES256, Versioning, Lockfile) • AWS Budget ($10/mo)</text>
+  <text x="238" y="455" text-anchor="middle" font-size="11" fill="#475569">SNS Confirmed Email Alerts • Least-Privilege IAM Execution Roles</text>
+
+  <!-- External Trust Boundary: GitHub & Human Review -->
+  <rect x="854" y="54" width="242" height="442" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="2" stroke-dasharray="8 4"/>
+  <text x="975" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">External Trust Boundary</text>
+
+  <rect x="876" y="190" width="198" height="110" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+  <text x="975" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">GitHub Repository</text>
+  <text x="975" y="238" text-anchor="middle" font-size="11" fill="#475569">Read allowlisted files (3)</text>
+  <text x="975" y="256" text-anchor="middle" font-size="11" fill="#475569">Create branch &amp; commit</text>
+  <text x="975" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Open Pull Request (#1)</text>
+  <text x="975" y="291" text-anchor="middle" font-size="10" fill="#64748b">Protected main • Fine-grained PAT</text>
+
+  <rect x="876" y="360" width="198" height="96" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="975" y="388" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Human Reviewer</text>
+  <text x="975" y="408" text-anchor="middle" font-size="11" fill="#334155">Inspects diff (+1 -1)</text>
+  <text x="975" y="425" text-anchor="middle" font-size="11" fill="#334155">Approves &amp; merges manually</text>
+  <text x="975" y="443" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">NO auto-merge / NO auto-apply</text>
+
+  <!-- Arrows -->
+  <line x1="221" y1="140" x2="262" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="449" y1="140" x2="490" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="652" y1="140" x2="676" y2="140" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-red)"/>
+  <line x1="572" y1="178" x2="572" y2="228" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="472" y1="278" x2="433" y2="278" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="256" y1="278" x2="223" y2="278" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="572" y1="326" x2="572" y2="390" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-red)"/>
+  <line x1="672" y1="265" x2="874" y2="245" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <line x1="975" y1="300" x2="975" y2="358" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

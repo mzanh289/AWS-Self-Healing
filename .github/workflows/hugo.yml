@@ -1,0 +1,39 @@
+name: Deploy FCJ Workshop (Hugo) to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "fcj-workshop/**"
+      - ".github/workflows/hugo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: "0.134.3"
+          extended: true
+
+      - name: Build FCJ workshop website
+        working-directory: ./fcj-workshop
+        run: hugo --minify
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./fcj-workshop/public
+          publish_branch: gh-pages
+          force_orphan: true

@@ -1,0 +1,72 @@
+baseURL = "https://mzanh289.github.io/AWS-Self-Healing/"
+relativeURLs = false
+canonifyURLs = true
+defaultContentLanguage = "en"
+
+# Official FCJ Workshop theme
+theme = "hugo-theme-learn"
+
+# Enable sidebar search index
+[outputs]
+home = ["HTML", "RSS", "JSON"]
+
+[params]
+  themeVariant = "workshop"
+  editURL = "https://github.com/mzanh289/AWS-Self-Healing/edit/main/fcj-workshop/content/"
+  description = "AWS Self-Healing Agent — Event-driven incident detection, bounded evidence collection, and human-reviewed GitHub PR proposals."
+  author = "AWS Self-Healing Team"
+  showVisitedLinks = true
+  disableBreadcrumb = false
+  disableNextPrev = false
+
+[Languages]
+[Languages.en]
+title = "AWS Self-Healing Workshop"
+weight = 1
+languageName = "English"
+
+[[Languages.en.menu.shortcuts]]
+name = "<i class='fab fa-github'></i> Project Repository"
+identifier = "Project Repo"
+url = "https://github.com/mzanh289/AWS-Self-Healing"
+weight = 10
+
+[[Languages.en.menu.shortcuts]]
+name = "<i class='fab fa-aws'></i> AWS Study Group - Blog"
+identifier = "AWS Study Group"
+url = "https://awsstudygroup.com"
+weight = 20
+
+[[Languages.en.menu.shortcuts]]
+name = "<i class='fab fa-facebook'></i> AWS Study Group - FB Group"
+identifier = "AWS Study Group FB"
+url = "https://www.facebook.com/groups/awsstudygroupfcj"
+weight = 30
+
+[Languages.vi]
+title = "Workshop AWS Self-Healing"
+weight = 2
+languageName = "Tiếng Việt"
+
+[[Languages.vi.menu.shortcuts]]
+name = "<i class='fab fa-github'></i> Kho mã nguồn dự án"
+identifier = "Project Repo"
+url = "https://github.com/mzanh289/AWS-Self-Healing"
+weight = 10
+
+[[Languages.vi.menu.shortcuts]]
+name = "<i class='fab fa-aws'></i> AWS Study Group - Blog"
+identifier = "AWS Study Group"
+url = "https://awsstudygroup.com"
+weight = 20
+
+[[Languages.vi.menu.shortcuts]]
+name = "<i class='fab fa-facebook'></i> AWS Study Group - Nhóm FB"
+identifier = "AWS Study Group FB"
+url = "https://www.facebook.com/groups/awsstudygroupfcj"
+weight = 30
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
