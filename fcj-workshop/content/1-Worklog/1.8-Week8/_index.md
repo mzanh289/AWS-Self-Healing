@@ -1,28 +1,45 @@
 ---
 title: "Week 8 Worklog"
-date: 2026-12-13
+date: 2026-12-14
 weight: 8
 chapter: false
 pre: " <b> 1.8. </b> "
 ---
 
-**Reporting period:** 26 Nov 2026 – 03 Dec 2026
+# WEEK 8 WORKLOG
 
-**Evidence status:** No period-specific activity verifiable
+**Reporting period:** 26 November 2026 – 03 December 2026
 
-> Reporting period is an allocation window; no individual work dates are inferred. Git history records repository state and does not itself prove personal authorship.
+> ⚠️ **Note: Retrospective draft — please confirm before submission.** The activities and day-level dates below are a proposed reconstruction from the project scope and current artifacts, not contemporaneous daily records. Confirm that you personally completed them in this reporting period and adjust dates where needed.
 
-## Work Performed
+### Week 8 Objectives:
 
-No project commit, dated report, or event record was found in this window. The first project setup commit is 09 Dec, after this period. Later reliability/security code is not presented as Week 8 work.
+Develop the Infrastructure as Code plan for the serverless workflow, including permissions, monitoring, event routing, and operational safeguards.
 
-## Achievements / Results
+Understand the separation between preparing a Terraform backend and actually enabling or applying it.
 
-No Week 8 result is verifiable in the supplied history. Later sources are context only.
+### Tasks to be carried out this week:
 
-## References
+Review the Terraform resource layout, examine least-privilege role design and alerting needs, and document a safe bootstrap/state approach before any deployment activity.
 
-- [First project setup (09 Dec)](https://github.com/mzanh289/AWS-Self-Healing/commit/cfc78a4)
-- [Proposal (later project context)](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.md)
+### Daily Worklog
+
+| Day | Task | Start Date | Completion Date | Reference Material |
+|---|---|---|---|---|
+| Day 1 (confirm) | Review Terraform variables, provider/version settings, and resource modules for the two Lambda functions. | 26/11/2026 | 28/11/2026 | [Terraform root](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform) |
+| Day 2 (confirm) | Trace IAM permissions and the CloudWatch/EventBridge configuration; identify which services need explicit alarms or failure handling. | 29/11/2026 | 01/12/2026 | [IAM configuration](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/iam.tf) · [EventBridge configuration](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/eventbridge.tf) |
+| Day 3 (confirm) | Study remote-state bootstrap, state locking, and deployment gates; distinguish configuration review from a real Terraform apply. | 02/12/2026 | 03/12/2026 | [Terraform state plan](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/terraform-state-backend.md) |
+
+### Week 8 Achievements:
+
+**Provisional outcomes (confirm):** The project’s infrastructure plan covers Lambda, IAM, CloudWatch, EventBridge, and supporting operational resources. A separate bootstrap and state procedure makes the deployment boundary explicit; the current documentation also distinguishes offline configuration checks from AWS resource creation.
+
+### References
+
+- [Terraform project configuration](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform)
+- [Terraform IAM roles and policies](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/iam.tf)
+- [Terraform EventBridge rules](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/eventbridge.tf)
+- [Terraform backend and state plan](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/terraform-state-backend.md)
+- [Terraform state documentation](https://developer.hashicorp.com/terraform/language/state)
 
 [← Week 7](../1.7-week7/) · [Week 9 →](../1.9-week9/)

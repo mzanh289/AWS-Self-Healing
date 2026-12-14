@@ -1,33 +1,38 @@
 ---
 title: "Nhật ký công việc Tuần 12"
-date: 2026-12-13
+date: 2026-12-14
 weight: 12
 chapter: false
 pre: " <b> 1.12. </b> "
 ---
 
+# NHẬT KÝ TUẦN 12
+
 **Kỳ báo cáo:** 26/12/2026 – 01/01/2027
 
-**Trạng thái bằng chứng:** Dự kiến — kỳ chưa bắt đầu tại ngày 14/12
+> ⚠️ **Note: Kỳ báo cáo nằm sau ngày kết thúc thực tập đã xác định.** Tính đến 14/12/2026, khoảng 26/12/2026–01/01/2027 còn ở tương lai, trong khi thời gian thực tập dự kiến kết thúc ngày 20/12. Không ghi nhận công việc hoặc kết quả thực tập nào trong tuần này.
 
-> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
+### Mục tiêu Tuần 12:
 
-## Công việc đã thực hiện
+Giữ lịch báo cáo đầy đủ và chính xác; không ghi lùi ngày hoặc quy các hoạt động sau thực tập thành công việc trong kỳ thực tập.
 
-Kỳ tương lai này chưa bắt đầu tại 14/12/2026. Không khẳng định hoạt động/kết quả sau 20/12 nếu chưa có evidence tương lai hoặc xác nhận của người dùng.
+### Công việc cần thực hiện trong tuần:
 
-## Kết quả / Thành tựu
+Theo mốc kết thúc thực tập ngày 20/12 đã xác định, không có công việc thực tập nào được lên lịch trong kỳ báo cáo này. Nếu có bảo trì, công bố hoặc theo dõi dự án sau đó, cần báo cáo riêng chỉ khi hoạt động thực sự diễn ra và được cho phép.
 
-Chưa có kết quả. Giữ trạng thái dự kiến đến khi thực hiện và có hồ sơ; không suy diễn AWS redeploy hay dịch vụ recovery.
+### Nhật ký công việc hằng ngày
 
-## Công việc dự kiến / Kết quả kỳ vọng
+| Ngày | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+|---|---|---|---|---|
+| Không lên lịch công việc thực tập | Ngày báo cáo nằm sau ngày kết thúc thực tập; không khẳng định có hoạt động, deployment, kiểm thử, công bố hay thành tựu nào. | 26/12/2026 | 01/01/2027 | [Lịch báo cáo thực tập](../) |
 
-Dự kiến: chốt báo cáo chỉ bằng kết quả đã xác minh; xác nhận quyết định vận hành/retention còn lại với owner có thẩm quyền; ghi trạng thái Workshop/handover cuối. Đầu ra kỳ vọng là báo cáo đã đối chiếu evidence, không phải lời hứa deployment/recovery.
+### Kết quả Tuần 12:
 
-## Tài liệu tham khảo
+Không dự kiến ghi nhận thành tựu thực tập trong kỳ này vì khoảng thời gian nằm sau ngày kết thúc thực tập đã nêu. Nếu kỳ báo cáo chính thức hoặc ngày kết thúc thực tập thay đổi, hãy cập nhật trang bằng hồ sơ đã xác nhận thay vì giả định.
 
-- [Workshop overview and current draft](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.vi.md)
-- [Hướng dẫn chi phí và cleanup](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/5.6-Cleanup/_index.vi.md)
-- [Báo cáo handover](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md)
+### Tài liệu tham khảo
+
+- [Tổng quan Worklog và các kỳ báo cáo](../)
+- [Tổng quan Workshop — tài liệu dự án để tham khảo, không phải evidence hoạt động sau thực tập](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md)
 
 [← Tuần 11](../1.11-week11/)

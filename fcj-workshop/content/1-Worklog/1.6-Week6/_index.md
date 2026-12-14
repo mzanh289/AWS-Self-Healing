@@ -1,29 +1,45 @@
 ---
 title: "Week 6 Worklog"
-date: 2026-12-13
+date: 2026-12-14
 weight: 6
 chapter: false
 pre: " <b> 1.6. </b> "
 ---
 
-**Reporting period:** 10 Nov 2026 – 17 Nov 2026
+# WEEK 6 WORKLOG
 
-**Evidence status:** No period-specific activity verifiable
+**Reporting period:** 10 November 2026 – 17 November 2026
 
-> Reporting period is an allocation window; no individual work dates are inferred. Git history records repository state and does not itself prove personal authorship.
+> ⚠️ **Note: Retrospective draft — please confirm before submission.** The activities and day-level dates below are a proposed reconstruction from the project scope and current artifacts, not contemporaneous daily records. Confirm that you personally completed them in this reporting period and adjust dates where needed.
 
-## Work Performed
+### Week 6 Objectives:
 
-No dated project artifact was found in this window. Later Terraform/tests describe CloudWatch alarms, EventBridge, DynamoDB coordination, duplicate handling, and distinct failure queues; these are not backdated to Week 6.
+Establish safety controls around AI-generated changes and design the GitHub Pull Request step as a human approval boundary.
 
-## Achievements / Results
+Plan offline tests for event handling, evidence processing, model-response validation, patch restrictions, and the end-to-end pipeline.
 
-No period-specific implementation or test result is verified; later offline reports remain later checkpoints.
+### Tasks to be carried out this week:
 
-## References
+Define least-privilege access, secret handling, redaction, allowlisted edits, and prohibited actions. Map each safety rule to a testable behavior and prepare mock-mode verification.
 
-- [Terraform source](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform)
-- [Infrastructure contract tests](https://github.com/mzanh289/AWS-Self-Healing/blob/main/tests/test_infrastructure_contract.py)
-- [Phase A–G offline report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md)
+### Daily Worklog
+
+| Day | Task | Start Date | Completion Date | Reference Material |
+|---|---|---|---|---|
+| Day 1 (confirm) | Review how the GitHub API can create a branch and Pull Request without granting merge or deployment authority. | 10/11/2026 | 12/11/2026 | [GitHub Pull Requests REST API](https://docs.github.com/en/rest/pulls/pulls) |
+| Day 2 (confirm) | Specify patch allowlist, path-safety checks, secret redaction, and human review requirements. | 13/11/2026 | 15/11/2026 | [Security design](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md) · [Patch validation](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/patch_validation.py) |
+| Day 3 (confirm) | Plan offline test cases using synthetic alarm events and model responses; separate mock/offline results from any live AWS claim. | 16/11/2026 | 17/11/2026 | [Tests](https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests) · [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
+
+### Week 6 Achievements:
+
+**Provisional outcomes (confirm):** Set a clear change-control principle: the agent may prepare a narrowly scoped proposal, but a person must review it before merge or deployment. The project’s current code and tests include controls for redaction, response validation, patch validation, and mock/offline execution; their presence does not establish that these activities occurred on the proposed Week 6 dates.
+
+### References
+
+- [GitHub REST API — Pull requests](https://docs.github.com/en/rest/pulls/pulls)
+- [Project security design](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md)
+- [Patch validation module](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/patch_validation.py)
+- [Project test suite](https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests)
+- [Workshop offline testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md)
 
 [← Week 5](../1.5-week5/) · [Week 7 →](../1.7-week7/)

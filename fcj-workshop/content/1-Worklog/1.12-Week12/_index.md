@@ -1,33 +1,38 @@
 ---
 title: "Week 12 Worklog"
-date: 2026-12-13
+date: 2026-12-14
 weight: 12
 chapter: false
 pre: " <b> 1.12. </b> "
 ---
 
-**Reporting period:** 26 Dec 2026 – 01 Jan 2027
+# WEEK 12 WORKLOG
 
-**Evidence status:** Planned — period not started as of 14 Dec
+**Reporting period:** 26 December 2026 – 01 January 2027
 
-> Reporting period is an allocation window; no individual work dates are inferred. Git history records repository state and does not itself prove personal authorship.
+> ⚠️ **Note: Reporting period is after the stated internship end date.** As of 14 December 2026, 26 December 2026–1 January 2027 is in the future, and the internship is scheduled to end on 20 December. No internship work or results are claimed for this week.
 
-## Work Performed
+### Week 12 Objectives:
 
-This future period has not started as of 14 Dec 2026. No activity or result after 20 Dec is asserted without future dated evidence or user confirmation.
+Maintain an accurate record of the full reporting schedule and avoid backdating or attributing post-internship work to the internship period.
 
-## Achievements / Results
+### Tasks to be carried out this week:
 
-No results yet. Keep planned until performed and supported; do not infer AWS redeployment or service recovery.
+No internship tasks are scheduled for this reporting period under the confirmed 20 December end date. Any later project maintenance, publication, or follow-up should be reported separately only if it occurs and is authorized.
 
-## Planned Work / Expected Results
+### Daily Worklog
 
-Planned: close the report using verified outcomes only; confirm remaining operational/resource-retention decisions with the authorized owner; record final Workshop/handover state. Expected output is an evidence-reconciled report, not a promised deployment/recovery.
+| Day | Task | Start Date | Completion Date | Reference Material |
+|---|---|---|---|---|
+| No internship work scheduled | The reporting dates fall after the internship end date; no activity, deployment, testing, publication, or achievement is asserted. | 26/12/2026 | 01/01/2027 | [Internship reporting schedule](../) |
 
-## References
+### Week 12 Achievements:
 
-- [Workshop overview and current draft](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md)
-- [Cost and cleanup guidance](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/5.6-Cleanup/_index.md)
-- [Handover report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md)
+No internship achievements are expected to be recorded for this period because it falls after the stated end of the internship. If the official reporting period or internship end date changes, revise this page using confirmed records rather than assumptions.
+
+### References
+
+- [Worklog overview and reporting periods](../)
+- [Workshop overview — project material for reference, not evidence of post-internship activity](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md)
 
 [← Week 11](../1.11-week11/)

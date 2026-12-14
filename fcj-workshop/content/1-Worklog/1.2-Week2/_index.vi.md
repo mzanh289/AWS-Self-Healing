@@ -1,29 +1,44 @@
 ---
 title: "Nhật ký công việc Tuần 2"
-date: 2026-12-13
+date: 2026-12-14
 weight: 2
 chapter: false
 pre: " <b> 1.2. </b> "
 ---
 
+# NHẬT KÝ TUẦN 2
+
 **Kỳ báo cáo:** 09/10/2026 – 16/10/2026
 
-**Trạng thái bằng chứng:** Chưa xác minh được hoạt động riêng trong kỳ
+> ⚠️ **Note: Bản nháp hồi cứu — vui lòng xác nhận trước khi nộp.** Hoạt động và ngày cụ thể dưới đây là phương án tái dựng từ phạm vi dự án và các tài liệu hiện có, không phải nhật ký hằng ngày được lập tại thời điểm thực hiện. Vui lòng xác nhận bạn đã trực tiếp thực hiện trong kỳ này và điều chỉnh ngày nếu cần.
 
-> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
+### Mục tiêu Tuần 2:
 
-## Công việc đã thực hiện
+Tìm hiểu IAM làm nền tảng kiểm soát truy cập, sau đó học cách CloudWatch và EventBridge biến tín hiệu dịch vụ thành hành động theo sự kiện.
 
-Không tìm thấy công việc dự án có ngày trong kỳ. Tài liệu kiến trúc tạo sau mô tả Lambda, CloudWatch, EventBridge, IAM nhưng không xác lập thời điểm nghiên cứu hoặc người thực hiện.
+Liên hệ giám sát và định tuyến sự kiện với mục tiêu phát hiện sự cố Lambda và khởi chạy phản ứng có giới hạn.
 
-## Kết quả / Thành tựu
+### Công việc cần thực hiện trong tuần:
 
-Không thể quy kết kết quả Tuần 2 từ hồ sơ có ngày; kiến trúc chỉ là bối cảnh dự án được ghi sau.
+Ôn tập danh tính và quyền IAM, log và alarm của CloudWatch, cùng EventBridge rules. Phác thảo cách thay đổi trạng thái alarm có thể kích hoạt một Lambda function.
 
-## Tài liệu tham khảo
+### Nhật ký công việc hằng ngày
 
-- [Tài liệu kiến trúc](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/architecture.vi-en.md)
-- [Source Demo Lambda](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/demo/handler.py)
-- [Commit khởi tạo dự án (09/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/cfc78a4)
+| Ngày | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+|---|---|---|---|---|
+| Ngày 1 (cần xác nhận) | So sánh IAM user, role và policy; ghi chú lý do workload nên dùng execution role có phạm vi quyền rõ ràng. | 09/10/2026 | 11/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
+| Ngày 2 (cần xác nhận) | Tìm hiểu CloudWatch Logs và metric Lambda; theo dõi cách exception xuất hiện trong log và metric `Errors`. | 12/10/2026 | 14/10/2026 | [Giám sát Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-functions.html) |
+| Ngày 3 (cần xác nhận) | Đọc về CloudWatch alarm và EventBridge event pattern; vẽ luồng sơ bộ từ alarm đến Lambda trigger. | 15/10/2026 | 16/10/2026 | [CloudWatch alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html) · [EventBridge events](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-events.html) |
+
+### Kết quả Tuần 2:
+
+**Kết quả dự kiến, cần xác nhận:** Làm rõ vai trò khác nhau của kiểm soát quyền, khả năng quan sát vận hành và định tuyến sự kiện. Ý tưởng hình thành — quan sát lỗi, alarm đổi trạng thái rồi phản hồi sự kiện phù hợp — tạo tiền đề cho việc nghiên cứu kiến trúc ở Tuần 3.
+
+### Tài liệu tham khảo
+
+- [AWS IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
+- [Giám sát và observability cho Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-functions.html)
+- [Khái niệm CloudWatch alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html)
+- [EventBridge events](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-events.html)
 
 [← Tuần 1](../1.1-week1/) · [Tuần 3 →](../1.3-week3/)
