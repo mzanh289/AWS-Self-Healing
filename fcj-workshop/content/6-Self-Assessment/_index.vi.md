@@ -12,7 +12,7 @@ pre: " <b> 6. </b> "
 
 ## Giới thiệu về bản tự đánh giá
 
-Thời gian thực tập của tôi là **01/10/2026 – 20/12/2026**, với dự án AWS Self-Healing là chủ đề kỹ thuật chính trong báo cáo này. Dự án kết hợp các dịch vụ AWS hướng sự kiện, orchestration serverless, thu thập evidence có giới hạn, validation, kiểm thử và GitHub pull request cần con người review. Tôi dùng bản tự đánh giá này để nhìn lại tiến độ trong kỳ thực tập, xác định điều mà tài liệu dự án thể hiện và nhận diện những nội dung cần tiếp tục thực hành. Các mức đánh giá hiện là bản nháp để tôi đối chiếu với trải nghiệm thực tế của mình.
+Thời gian thực tập của tôi là **01/10/2026 – 01/01/2027**, với dự án AWS Self-Healing là chủ đề kỹ thuật chính trong báo cáo này. Dự án kết hợp các dịch vụ AWS hướng sự kiện, orchestration serverless, thu thập evidence có giới hạn, validation, kiểm thử và GitHub pull request cần con người review. Tôi dùng bản tự đánh giá này để nhìn lại tiến độ trong kỳ thực tập, xác định điều mà tài liệu dự án thể hiện và nhận diện những nội dung cần tiếp tục thực hành. Các mức đánh giá hiện là bản nháp để tôi đối chiếu với trải nghiệm thực tế của mình.
 
 ## Tiêu chí tự đánh giá
 

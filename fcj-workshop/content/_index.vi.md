@@ -24,7 +24,7 @@ AWS Self-Healing là dự án serverless hướng sự kiện trên AWS (`us-eas
     <p><strong>Chuyên ngành:</strong> Kỹ thuật phần mềm</p>
     <p><strong>Đơn vị thực tập:</strong> Amazon Web Services Viet Nam Company Limited</p>
     <p><strong>Vị trí thực tập:</strong> Workforce Bootcamp - First Cloud AI Journey</p>
-    <p><strong>Thời gian thực tập:</strong> 01/10/2026 – 20/12/2026</p>
+    <p><strong>Thời gian thực tập:</strong> 01/10/2026 – 01/01/2026</p>
   </div>
   <img class="student-profile-photo" src="/images/minhdanh.jpg" alt="Ảnh chân dung Chau Võ Minh Danh" loading="lazy">
 </div>

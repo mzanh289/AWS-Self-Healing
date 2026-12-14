@@ -17,14 +17,14 @@ AWS Self-Healing is an event-driven serverless project on AWS (`us-east-1`). It 
 
 <div class="student-profile">
   <div class="student-profile-fields">
-    <p><strong>Full Name:</strong> Chau Võ Minh Danh</p>
+    <p><strong>Full Name:</strong> Chau Vo Minh Danh</p>
     <p><strong>Phone Number:</strong> 0846297967</p>
     <p><strong>Email:</strong> minhdanh2824@gmail.com</p>
     <p><strong>University:</strong> Ho Chi Minh City University of Technology and Education (HCMUTE)</p>
     <p><strong>Major:</strong> Software Engineering</p>
     <p><strong>Internship Company:</strong> Amazon Web Services Viet Nam Company Limited</p>
     <p><strong>Internship Position:</strong> Workforce Bootcamp - First Cloud AI Journey</p>
-    <p><strong>Internship Duration:</strong> 01 October 2026 – 20 December 2026</p>
+    <p><strong>Internship Duration:</strong> 01 October 2026 – 01 January 2027</p>
   </div>
   <img class="student-profile-photo" src="/images/minhdanh.jpg" alt="Profile photo of Chau Võ Minh Danh" loading="lazy">
 </div>

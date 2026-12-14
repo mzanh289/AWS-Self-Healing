@@ -12,7 +12,7 @@ pre: " <b> 6. </b> "
 
 ## Self-Assessment Introduction
 
-My internship period is **01 October 2026 – 20 December 2026**, and the central technical topic of this report is the AWS Self-Healing project. The project brings together event-driven AWS services, serverless orchestration, bounded evidence collection, validation, testing, and a human-reviewed GitHub pull request. I use this self-assessment to review progress across the internship period, identify what the project materials demonstrate, and recognize areas where I need further practice. The ratings remain a draft for me to confirm against my own experience.
+My internship period is **01 October 2026 – 01 January 2027**, and the central technical topic of this report is the AWS Self-Healing project. The project brings together event-driven AWS services, serverless orchestration, bounded evidence collection, validation, testing, and a human-reviewed GitHub pull request. I use this self-assessment to review progress across the internship period, identify what the project materials demonstrate, and recognize areas where I need further practice. The ratings remain a draft for me to confirm against my own experience.
 
 ## Self-Assessment Criteria
 
