@@ -6,40 +6,35 @@ chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
-**Reporting period:** 03 Dec 2026 – 09 Dec 2026  
-**Progress status:** `Partially completed; readiness work and exact task timing require distinction`
+**Reporting period:** 12 Dec 2026 – 18 Dec 2026
 
+**Evidence status:** In progress as of 14 Dec; completed evidence through 14 Dec
 
-## Week 10 Objectives
+> Reporting period is an allocation window; no individual work dates are inferred. Git history records repository state and does not itself prove personal authorship.
 
-Assess deployment readiness and review dated offline checkpoints without conflating them with live outcomes.
+## Work Performed
 
-## Tasks to be carried out this week
+On 12 Dec, handover/evidence report an AWS deployment and live Bedrock Nova Lite run through the eight-stage flow to GitHub PR #2; review required, unmerged. The Cloud Mastery x FCAJ event record is dated 12 Dec. Git history also records creation/expansion of the bilingual Hugo Workshop site and Blogs Posted pages during 12–14 Dec; this does not establish original blog-publication dates or individual roles, and official FCAJ compliance remains unverified. On 14 Dec, the Workshop cleanup page and 21 tracked screenshots record a 27-resource destroy; the S3 state bucket is retained. These are documented claims, not an independent query of AWS current state.
 
-### Daily Worklog
+## Achievements / Results
 
-<div class="worklog-table">
+Handover reports 27 application resources applied and the live flow completing in 11.5 seconds with zero retries, creating PR #2. Later cleanup evidence records 27 resources destroyed, so the live run is historical, not a currently deployed stack. No PR merge or post-fix recovery is evidenced. Workshop is a bilingual draft/local site; official FCAJ compliance/publication is unverified. Window remains open as of 14 Dec.
 
-**Date and reconstruction note:** Start Date and Completion Date are calculated from the calendar weekdays (Monday–Friday) that fall within the existing reporting period above. A one-day activity has the same start and completion date. “Day 2”–“Day 6” are row labels, not weekday names. Daily task descriptions are editorial reconstructions from the existing weekly narrative and linked project artifacts; they are not contemporaneous timesheet records. The partial 17–20 December reporting period contains only Thursday 17 December and Friday 18 December as weekdays within the internship; weekend dates are not assigned work rows.
+## Planned Work / Expected Results
 
-<table><thead><tr>
-<th scope="col">Day</th>
-<th scope="col">Task</th>
-<th scope="col">Start Date</th>
-<th scope="col">Completion Date</th>
-<th scope="col">Reference Material</th>
-</tr></thead><tbody>
-<tr><td>Day 2</td><td>Review identity, state, permissions, approval, and rollback/cleanup readiness gates.</td><td>03/12/2026</td><td>03/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/aws-deployment-readiness.md">AWS deployment readiness</a></td></tr>
-<tr><td>Day 3</td><td>Read the Phase A–G report and record offline-test and Terraform-validation scope.</td><td>04/12/2026</td><td>04/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md">Phase A–G readiness report</a></td></tr>
-<tr><td>Day 4</td><td>Separate unresolved prerequisites from completed repository work.</td><td>07/12/2026</td><td>07/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/aws-deployment-readiness.md">AWS deployment readiness</a></td></tr>
-<tr><td>Day 5</td><td>Check deployment and cleanup documentation for cost controls and state safety.</td><td>08/12/2026</td><td>08/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/deployment.md">Deployment guide</a></td></tr>
-<tr><td>Day 6</td><td>Prepare a checklist for a later authorized live run; readiness review is not deployment proof.</td><td>09/12/2026</td><td>09/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md">Verification and testing</a></td></tr>
-</tbody></table>
+Planned only for 15–18 Dec: reconcile deployment/destroy evidence and retained state; review PR #2 and owner gates; update handover from actual evidence. Do not claim redeployment, merge, remediation, or recovery without new proof.
 
-</div>
+## References
 
-## Week 10 Achievements
-
-Readiness remains distinct from deployment. The later handover is not attributed to this week.
+- [CloudOps event record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.3-Cloud-Mastery-x-FCAJ-CloudOps/_index.md)
+- [Deployment and Bedrock handover report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md)
+- [Live Bedrock PR #2 evidence (12 Dec)](https://github.com/mzanh289/AWS-Self-Healing/commit/51ab205)
+- [Terraform destroy record and screenshots](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/5.6-Cleanup/_index.md)
+- [Destroy screenshot narration (14 Dec)](https://github.com/mzanh289/AWS-Self-Healing/commit/710747e)
+- [Screenshot cleanup (14 Dec)](https://github.com/mzanh289/AWS-Self-Healing/commit/8819062)
+- [Workshop overview](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md)
+- [Bilingual Workshop site and GitHub Pages workflow (12 Dec)](https://github.com/mzanh289/AWS-Self-Healing/commit/585e1a7)
+- [Blogs Posted pages added (12 Dec; publication dates/roles not inferred)](https://github.com/mzanh289/AWS-Self-Healing/commit/ba2fda7)
+- [Blogs Posted overview; no publication dates/roles inferred](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/3-BlogsPosted/_index.md)
 
 [← Week 9](../1.9-week9/) · [Week 11 →](../1.11-week11/)

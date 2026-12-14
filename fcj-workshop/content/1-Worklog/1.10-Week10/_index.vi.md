@@ -6,40 +6,35 @@ chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
-**Kỳ báo cáo:** 03/12/2026 – 09/12/2026  
-**Trạng thái tiến độ:** `Partially completed; readiness work and exact task timing require distinction`
+**Kỳ báo cáo:** 12/12/2026 – 18/12/2026
 
+**Trạng thái bằng chứng:** Đang diễn ra ngày 14/12; evidence đã ghi nhận đến 14/12
 
-## Mục tiêu Tuần 10
+> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
 
-Đánh giá deployment readiness và rà soát checkpoint offline có ngày, không gộp với live outcome.
+## Công việc đã thực hiện
 
-## Công việc cần thực hiện trong tuần
+Ngày 12/12, handover/evidence báo cáo deployment AWS và lần chạy live Bedrock Nova Lite qua 8 giai đoạn đến GitHub PR #2; cần review, chưa merge. Trang Cloud Mastery x FCAJ ghi nhận sự kiện ngày 12/12. Git history cũng ghi nhận tạo/mở rộng site Hugo Workshop song ngữ và trang Blogs Posted trong 12–14/12; điều này không xác lập ngày đăng gốc hoặc vai trò cá nhân của các bài blog, và chưa xác minh tuân thủ FCAJ chính thức. Ngày 14/12, trang cleanup Workshop và 21 screenshot được track ghi nhận destroy 27 tài nguyên; S3 state bucket được giữ. Đây là nội dung được ghi nhận, không phải truy vấn độc lập AWS hiện tại.
 
-### Nhật ký công việc hằng ngày
+## Kết quả / Thành tựu
 
-<div class="worklog-table">
+Handover báo cáo đã apply 27 tài nguyên ứng dụng; luồng live hoàn tất 11,5 giây, không retry, tạo PR #2. Evidence cleanup sau đó ghi nhận destroy 27 tài nguyên, nên lần live run là lịch sử, không phải stack hiện đang deployed. Không có bằng chứng PR đã merge hoặc recovery sau sửa. Workshop là bản nháp/site song ngữ; chưa xác minh tuân thủ/xuất bản FCAJ chính thức. Kỳ vẫn mở tại 14/12.
 
-**Ghi chú về ngày và nội dung dựng lại:** Ngày bắt đầu và ngày hoàn tất được tính theo các ngày trong tuần (Thứ Hai–Thứ Sáu) nằm trong kỳ báo cáo hiện có ở trên. Với công việc trong một ngày, hai ngày này giống nhau. “Ngày 2”–“Ngày 6” là nhãn dòng, không phải tên thứ. Mô tả công việc hằng ngày được biên tập dựng lại từ nội dung tường thuật tuần và artifact dự án đã liên kết; đây không phải timesheet được ghi đồng thời. Kỳ báo cáo rút gọn 17–20/12 chỉ có Thứ Năm 17/12 và Thứ Sáu 18/12 là ngày trong tuần trước khi kết thúc kỳ thực tập; hai ngày cuối tuần không được tính thành dòng công việc.
+## Công việc dự kiến / Kết quả kỳ vọng
 
-<table><thead><tr>
-<th scope="col">Ngày</th>
-<th scope="col">Công việc</th>
-<th scope="col">Ngày bắt đầu</th>
-<th scope="col">Ngày hoàn tất</th>
-<th scope="col">Tài liệu tham khảo</th>
-</tr></thead><tbody>
-<tr><td>Ngày 2</td><td>Rà soát gate readiness về identity, state, quyền, phê duyệt và rollback/cleanup.</td><td>03/12/2026</td><td>03/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/aws-deployment-readiness.md">AWS deployment readiness</a></td></tr>
-<tr><td>Ngày 3</td><td>Đọc Phase A–G report và ghi phạm vi offline test cùng Terraform validation.</td><td>04/12/2026</td><td>04/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md">Phase A–G readiness report</a></td></tr>
-<tr><td>Ngày 4</td><td>Phân biệt prerequisite chưa giải quyết với công việc repository đã hoàn tất.</td><td>07/12/2026</td><td>07/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/aws-deployment-readiness.md">AWS deployment readiness</a></td></tr>
-<tr><td>Ngày 5</td><td>Kiểm tra tài liệu deployment/cleanup về kiểm soát chi phí và an toàn state.</td><td>08/12/2026</td><td>08/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/deployment.md">Deployment guide</a></td></tr>
-<tr><td>Ngày 6</td><td>Chuẩn bị checklist cho lần chạy live sau được cấp quyền; readiness review không phải bằng chứng deployment.</td><td>09/12/2026</td><td>09/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md">Verification and testing</a></td></tr>
-</tbody></table>
+Chỉ dự kiến 15–18/12: đối chiếu evidence deployment/destroy và state được giữ; rà soát PR #2, owner gate; cập nhật handover theo evidence thực tế. Không khẳng định redeploy, merge, remediation hoặc recovery nếu chưa có bằng chứng mới.
 
-</div>
+## Tài liệu tham khảo
 
-## Kết quả Tuần 10
-
-Readiness được phân biệt với deployment. Handover sau này không quy về tuần này.
+- [Hồ sơ sự kiện CloudOps](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.3-Cloud-Mastery-x-FCAJ-CloudOps/_index.vi.md)
+- [Báo cáo handover deployment/Bedrock](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md)
+- [Evidence live Bedrock PR #2 (12/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/51ab205)
+- [Hồ sơ Terraform destroy và screenshot](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/5.6-Cleanup/_index.vi.md)
+- [Thuyết minh screenshot destroy (14/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/710747e)
+- [Chỉnh sửa screenshot (14/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/8819062)
+- [Tổng quan Workshop](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.vi.md)
+- [Site Workshop song ngữ và GitHub Pages workflow (12/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/585e1a7)
+- [Thêm trang Blogs Posted (12/12; không suy ra ngày đăng/vai trò)](https://github.com/mzanh289/AWS-Self-Healing/commit/ba2fda7)
+- [Tổng quan Blogs Posted; không suy ra ngày đăng/vai trò](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/3-BlogsPosted/_index.vi.md)
 
 [← Tuần 9](../1.9-week9/) · [Tuần 11 →](../1.11-week11/)

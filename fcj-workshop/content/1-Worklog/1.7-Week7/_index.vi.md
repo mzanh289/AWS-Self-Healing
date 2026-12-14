@@ -6,40 +6,23 @@ chapter: false
 pre: " <b> 1.7. </b> "
 ---
 
-**Kỳ báo cáo:** 12/11/2026 – 18/11/2026  
-**Trạng thái tiến độ:** `Evidence and model controls implemented; deployment state is separately reported`
+**Kỳ báo cáo:** 18/11/2026 – 25/11/2026
 
+**Trạng thái bằng chứng:** Có hồ sơ sự kiện; chưa có ngày công việc dự án
 
-## Mục tiêu Tuần 7
+> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
 
-Chuẩn bị nền tảng AWS deployment qua bootstrap state, IAM, dependency Terraform và guardrail.
+## Công việc đã thực hiện
 
-## Công việc cần thực hiện trong tuần
+Mục Events Participated ghi nhận tham dự AWS Student Community Day Vietnam ngày 21/11: chia sẻ Cloud Security doanh nghiệp, trình bày nhóm sinh viên, Quiz Quest/Word Quest và giao lưu. Không có mốc code dự án mang ngày trong kỳ.
 
-### Nhật ký công việc hằng ngày
+## Kết quả / Thành tựu
 
-<div class="worklog-table">
+Reflection/ảnh sự kiện được ghi lại; đây không phải mốc triển khai dự án. Trang không khẳng định thắng cuộc thi dựa trên ảnh nhận quà trên sân khấu.
 
-**Ghi chú về ngày và nội dung dựng lại:** Ngày bắt đầu và ngày hoàn tất được tính theo các ngày trong tuần (Thứ Hai–Thứ Sáu) nằm trong kỳ báo cáo hiện có ở trên. Với công việc trong một ngày, hai ngày này giống nhau. “Ngày 2”–“Ngày 6” là nhãn dòng, không phải tên thứ. Mô tả công việc hằng ngày được biên tập dựng lại từ nội dung tường thuật tuần và artifact dự án đã liên kết; đây không phải timesheet được ghi đồng thời. Kỳ báo cáo rút gọn 17–20/12 chỉ có Thứ Năm 17/12 và Thứ Sáu 18/12 là ngày trong tuần trước khi kết thúc kỳ thực tập; hai ngày cuối tuần không được tính thành dòng công việc.
+## Tài liệu tham khảo
 
-<table><thead><tr>
-<th scope="col">Ngày</th>
-<th scope="col">Công việc</th>
-<th scope="col">Ngày bắt đầu</th>
-<th scope="col">Ngày hoàn tất</th>
-<th scope="col">Tài liệu tham khảo</th>
-</tr></thead><tbody>
-<tr><td>Ngày 2</td><td>Kiểm tra Terraform bootstrap root riêng và xác định tài nguyên state dự kiến.</td><td>12/11/2026</td><td>12/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform/bootstrap/">Terraform bootstrap</a></td></tr>
-<tr><td>Ngày 3</td><td>Rà soát remote-state, locking/versioning và prerequisite cho lần chạy được cấp quyền.</td><td>13/11/2026</td><td>13/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/deployment.md">Deployment guide</a></td></tr>
-<tr><td>Ngày 4</td><td>Rà soát IAM policy và quyền dịch vụ cần cho application stack.</td><td>16/11/2026</td><td>16/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform/">Terraform configuration</a></td></tr>
-<tr><td>Ngày 5</td><td>Theo dõi dependency giữa Lambda, alarm, EventBridge, queue, DynamoDB và tài nguyên hỗ trợ.</td><td>17/11/2026</td><td>17/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform/">Terraform configuration</a></td></tr>
-<tr><td>Ngày 6</td><td>Kiểm tra readiness và guardrail cost/cleanup trước khi xem deployment là hoàn tất.</td><td>18/11/2026</td><td>18/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/aws-deployment-readiness.md">AWS deployment readiness</a></td></tr>
-</tbody></table>
-
-</div>
-
-## Kết quả Tuần 7
-
-Artifact Terraform/bootstrap và hướng dẫn deployment hỗ trợ giai đoạn này. Chỉ có source không chứng minh AWS đã apply.
+- [Hồ sơ AWS Student Community Day](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.1-AWS-Student-Community-Day-Vietnam-2026/_index.vi.md)
+- [Tổng quan sự kiện](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/_index.vi.md)
 
 [← Tuần 6](../1.6-week6/) · [Tuần 8 →](../1.8-week8/)

@@ -6,40 +6,25 @@ chapter: false
 pre: " <b> 1.5. </b> "
 ---
 
-**Reporting period:** 29 Oct 2026 – 04 Nov 2026  
-**Progress status:** `Core application source implemented; exact week allocation reconstructed`
+**Reporting period:** 02 Nov 2026 – 09 Nov 2026
 
+**Evidence status:** No period-specific activity verifiable
 
-## Week 5 Objectives
+> Reporting period is an allocation window; no individual work dates are inferred. Git history records repository state and does not itself prove personal authorship.
 
-Develop the core Python Lambda flow and connect module responsibilities to defined requirements.
+## Work Performed
 
-## Tasks to be carried out this week
+No dated source or test record falls in this period. The repository later contains the demo handler, Orchestrator modules, and pipeline tests; their presence does not prove implementation occurred in Week 5.
 
-### Daily Worklog
+## Achievements / Results
 
-<div class="worklog-table">
+No Week 5 implementation result can be confirmed. Later code/test records are dated December, not November evidence.
 
-**Date and reconstruction note:** Start Date and Completion Date are calculated from the calendar weekdays (Monday–Friday) that fall within the existing reporting period above. A one-day activity has the same start and completion date. “Day 2”–“Day 6” are row labels, not weekday names. Daily task descriptions are editorial reconstructions from the existing weekly narrative and linked project artifacts; they are not contemporaneous timesheet records. The partial 17–20 December reporting period contains only Thursday 17 December and Friday 18 December as weekdays within the internship; weekend dates are not assigned work rows.
+## References
 
-<table><thead><tr>
-<th scope="col">Day</th>
-<th scope="col">Task</th>
-<th scope="col">Start Date</th>
-<th scope="col">Completion Date</th>
-<th scope="col">Reference Material</th>
-</tr></thead><tbody>
-<tr><td>Day 2</td><td>Inspect the demo handler and controlled configuration failure used to generate an incident signal.</td><td>29/10/2026</td><td>29/10/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/demo/handler.py">Demo Lambda handler</a></td></tr>
-<tr><td>Day 3</td><td>Trace Orchestrator event parsing and validation before workflow processing.</td><td>30/10/2026</td><td>30/10/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/handler.py">Orchestrator source</a></td></tr>
-<tr><td>Day 4</td><td>Review modules for coordination, evidence collection, model interaction, and proposal generation.</td><td>02/11/2026</td><td>02/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/handler.py">Orchestrator source</a></td></tr>
-<tr><td>Day 5</td><td>Read pipeline tests to understand behaviors exercised with controlled clients and fakes.</td><td>03/11/2026</td><td>03/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests/test_pipeline.py">Pipeline tests</a></td></tr>
-<tr><td>Day 6</td><td>Compare implementation modules with requirements without interpreting offline tests as AWS live verification.</td><td>04/11/2026</td><td>04/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests/">Offline tests</a></td></tr>
-</tbody></table>
-
-</div>
-
-## Week 5 Achievements
-
-Core application modules and offline pipeline coverage exist in the repository; exact timing is reconstructed, not individually attributed.
+- [Demo Lambda](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/demo/handler.py)
+- [Orchestrator entry point](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/handler.py)
+- [Pipeline tests](https://github.com/mzanh289/AWS-Self-Healing/blob/main/tests/test_pipeline.py)
+- [Initial implementation (10 Dec)](https://github.com/mzanh289/AWS-Self-Healing/commit/027dead)
 
 [← Week 4](../1.4-week4/) · [Week 6 →](../1.6-week6/)

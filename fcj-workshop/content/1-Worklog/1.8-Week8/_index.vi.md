@@ -6,40 +6,23 @@ chapter: false
 pre: " <b> 1.8. </b> "
 ---
 
-**Kỳ báo cáo:** 19/11/2026 – 25/11/2026  
-**Trạng thái tiến độ:** `Patch and GitHub safeguards implemented; review remains human-owned`
+**Kỳ báo cáo:** 26/11/2026 – 03/12/2026
 
+**Trạng thái bằng chứng:** Chưa xác minh được hoạt động riêng trong kỳ
 
-## Mục tiêu Tuần 8
+> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
 
-Rà soát trình tự deployment được cấp quyền và checkpoint evidence state, không mặc định AWS đã apply vào các ngày dựng lại này.
+## Công việc đã thực hiện
 
-## Công việc cần thực hiện trong tuần
+Không tìm thấy commit dự án, báo cáo có ngày hoặc hồ sơ sự kiện trong kỳ. Commit dự án đầu tiên ngày 09/12, sau kỳ này. Code reliability/bảo mật tạo sau không trình bày là việc Tuần 8.
 
-### Nhật ký công việc hằng ngày
+## Kết quả / Thành tựu
 
-<div class="worklog-table">
+Không xác minh được kết quả Tuần 8 trong history hiện có. Source sau chỉ làm bối cảnh.
 
-**Ghi chú về ngày và nội dung dựng lại:** Ngày bắt đầu và ngày hoàn tất được tính theo các ngày trong tuần (Thứ Hai–Thứ Sáu) nằm trong kỳ báo cáo hiện có ở trên. Với công việc trong một ngày, hai ngày này giống nhau. “Ngày 2”–“Ngày 6” là nhãn dòng, không phải tên thứ. Mô tả công việc hằng ngày được biên tập dựng lại từ nội dung tường thuật tuần và artifact dự án đã liên kết; đây không phải timesheet được ghi đồng thời. Kỳ báo cáo rút gọn 17–20/12 chỉ có Thứ Năm 17/12 và Thứ Sáu 18/12 là ngày trong tuần trước khi kết thúc kỳ thực tập; hai ngày cuối tuần không được tính thành dòng công việc.
+## Tài liệu tham khảo
 
-<table><thead><tr>
-<th scope="col">Ngày</th>
-<th scope="col">Công việc</th>
-<th scope="col">Ngày bắt đầu</th>
-<th scope="col">Ngày hoàn tất</th>
-<th scope="col">Tài liệu tham khảo</th>
-</tr></thead><tbody>
-<tr><td>Ngày 2</td><td>Rà soát gate deployment được phê duyệt trước thao tác Terraform.</td><td>19/11/2026</td><td>19/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/planning/aws-deployment-readiness.md">AWS deployment readiness</a></td></tr>
-<tr><td>Ngày 3</td><td>Tìm hiểu trình tự bootstrap state và prerequisite account/region được tài liệu hóa.</td><td>20/11/2026</td><td>20/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform/bootstrap/">Terraform bootstrap</a></td></tr>
-<tr><td>Ngày 4</td><td>Rà soát evidence plan/apply của application stack riêng với cấu hình source.</td><td>23/11/2026</td><td>23/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md">Handover report</a></td></tr>
-<tr><td>Ngày 5</td><td>Kiểm tra điểm verification cho Lambda, alarm, event routing, queue và tài nguyên điều phối.</td><td>24/11/2026</td><td>24/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md">Verification and testing</a></td></tr>
-<tr><td>Ngày 6</td><td>Rà soát teardown và an toàn state; không xem tài nguyên có thể xóa tùy ý khi chưa được cấp quyền.</td><td>25/11/2026</td><td>25/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/cleanup.md">Cleanup guide</a></td></tr>
-</tbody></table>
-
-</div>
-
-## Kết quả Tuần 8
-
-Bước deployment và evidence được phân biệt; phân bổ này không khẳng định thao tác Terraform diễn ra đúng ngày.
+- [Commit khởi tạo dự án (09/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/cfc78a4)
+- [Proposal (bối cảnh dự án được ghi sau)](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.vi.md)
 
 [← Tuần 7](../1.7-week7/) · [Tuần 9 →](../1.9-week9/)

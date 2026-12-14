@@ -6,40 +6,31 @@ chapter: false
 pre: " <b> 1.9. </b> "
 ---
 
-**Kỳ báo cáo:** 26/11/2026 – 02/12/2026  
-**Trạng thái tiến độ:** `Reliability/security improvements implemented and tested offline at later checkpoints`
+**Kỳ báo cáo:** 04/12/2026 – 11/12/2026
 
+**Trạng thái bằng chứng:** Công việc dự án và báo cáo offline có ngày 09–11/12
 
-## Mục tiêu Tuần 9
+> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
 
-Rà soát tiêu chí verification cho deployment, độ tin cậy và giới hạn vận hành trước khi xem live evidence là đã được xác lập.
+## Công việc đã thực hiện
 
-## Công việc cần thực hiện trong tuần
+Git history ghi nhận khởi tạo dự án và hardening pipeline ngày 09/12; Orchestrator, Terraform, điều phối, bảo mật/recovery ngày 10/12; retry/response validation, async failure control, hướng dẫn bootstrap state, readiness và bản nháp Workshop ngày 11/12. Trang Events Participated ghi nhận tham dự re:Invent Watch & Build Party ngày 05/12 và mô tả thử thách 90 phút xây dựng cửa hàng thiết bị tân trang. Commit thể hiện lịch sử repository, không xác lập tác giả cá nhân.
 
-### Nhật ký công việc hằng ngày
+## Kết quả / Thành tựu
 
-<div class="worklog-table">
+Source dự án và xác minh offline có hồ sơ ngày. Báo cáo có snapshot riêng: 206 pass (Phase A–G), 224 (Phase L), 225 trên 19 module (Phase M/O); tất cả đều offline, không phải tích hợp AWS. Test claim của repo sự kiện chưa chạy lại độc lập và không xác lập vai trò triển khai cá nhân.
 
-**Ghi chú về ngày và nội dung dựng lại:** Ngày bắt đầu và ngày hoàn tất được tính theo các ngày trong tuần (Thứ Hai–Thứ Sáu) nằm trong kỳ báo cáo hiện có ở trên. Với công việc trong một ngày, hai ngày này giống nhau. “Ngày 2”–“Ngày 6” là nhãn dòng, không phải tên thứ. Mô tả công việc hằng ngày được biên tập dựng lại từ nội dung tường thuật tuần và artifact dự án đã liên kết; đây không phải timesheet được ghi đồng thời. Kỳ báo cáo rút gọn 17–20/12 chỉ có Thứ Năm 17/12 và Thứ Sáu 18/12 là ngày trong tuần trước khi kết thúc kỳ thực tập; hai ngày cuối tuần không được tính thành dòng công việc.
+## Tài liệu tham khảo
 
-<table><thead><tr>
-<th scope="col">Ngày</th>
-<th scope="col">Công việc</th>
-<th scope="col">Ngày bắt đầu</th>
-<th scope="col">Ngày hoàn tất</th>
-<th scope="col">Tài liệu tham khảo</th>
-</tr></thead><tbody>
-<tr><td>Ngày 2</td><td>Rà soát test event sai định dạng và input bị từ chối cho nhánh validation lỗi.</td><td>26/11/2026</td><td>26/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests/">Offline tests</a></td></tr>
-<tr><td>Ngày 3</td><td>Kiểm tra test retry, event trùng, recovery; phân biệt mô phỏng với cam kết cloud.</td><td>27/11/2026</td><td>27/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests/test_pr_lifecycle_recovery.py">PR lifecycle recovery tests</a></td></tr>
-<tr><td>Ngày 4</td><td>Rà soát ghi chú vận hành về kết quả GitHub chưa rõ, retry và failure destination.</td><td>30/11/2026</td><td>30/11/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/troubleshooting.md">Troubleshooting guide</a></td></tr>
-<tr><td>Ngày 5</td><td>Đối chiếu infrastructure-contract test với cấu hình AWS và xác định điều mỗi loại không chứng minh.</td><td>01/12/2026</td><td>01/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests/test_infrastructure_contract.py">Infrastructure contract tests</a></td></tr>
-<tr><td>Ngày 6</td><td>Liệt kê câu hỏi live verification và chỉ dùng evidence có ngày cho checkpoint được ghi nhận.</td><td>02/12/2026</td><td>02/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-m-o-completion-report.md">Phase M/O completion report</a></td></tr>
-</tbody></table>
-
-</div>
-
-## Kết quả Tuần 9
-
-Artifact reliability/bảo mật có trong dự án; báo cáo offline sau này không ghi lùi thành live verification.
+- [Khởi tạo dự án và hardening pipeline (09/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/cfc78a4)
+- [Validation pipeline / offline test (09/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/c136550)
+- [Orchestrator, Terraform, tài liệu nghiên cứu (10/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/027dead)
+- [Điều phối và durable recovery (10/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/246820f)
+- [Retry/response validation (11/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/95e1e1d)
+- [Bootstrap và async failure control (11/12)](https://github.com/mzanh289/AWS-Self-Healing/commit/de54a02)
+- [Phase A–G: 206 offline test](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md)
+- [Phase L: 224 offline test](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-l-completion-report.md)
+- [Phase M/O: 225 test / 19 module](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-m-o-completion-report.md)
+- [Hồ sơ sự kiện re:Invent](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.2-AWS-reInvent-2026-Watch-Build-Party-Ho-Chi-Minh-City/_index.vi.md)
 
 [← Tuần 8](../1.8-week8/) · [Tuần 10 →](../1.10-week10/)

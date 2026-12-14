@@ -6,37 +6,28 @@ chapter: false
 pre: " <b> 1.12. </b> "
 ---
 
-**Kỳ báo cáo:** 17/12/2026 – 20/12/2026  
-**Trạng thái tiến độ:** `Planned — final period has not started as of 13 Dec 2026`
+**Kỳ báo cáo:** 26/12/2026 – 01/01/2027
 
+**Trạng thái bằng chứng:** Dự kiến — kỳ chưa bắt đầu tại ngày 14/12
 
-## Mục tiêu Tuần 12
+> Kỳ báo cáo là khoảng thời gian phân bổ; không suy ra ngày làm việc cụ thể. Git history ghi lại trạng thái repository, không tự chứng minh tác giả cá nhân.
 
-Dự kiến: hoàn tất Workshop và handover sau kỳ còn lại; chỉ cập nhật từ evidence ghi nhận đồng thời.
+## Công việc đã thực hiện
 
-## Công việc cần thực hiện trong tuần
+Kỳ tương lai này chưa bắt đầu tại 14/12/2026. Không khẳng định hoạt động/kết quả sau 20/12 nếu chưa có evidence tương lai hoặc xác nhận của người dùng.
 
-### Nhật ký công việc hằng ngày
+## Kết quả / Thành tựu
 
-<div class="worklog-table">
+Chưa có kết quả. Giữ trạng thái dự kiến đến khi thực hiện và có hồ sơ; không suy diễn AWS redeploy hay dịch vụ recovery.
 
-**Ghi chú về ngày và nội dung dựng lại:** Ngày bắt đầu và ngày hoàn tất được tính theo các ngày trong tuần (Thứ Hai–Thứ Sáu) nằm trong kỳ báo cáo hiện có ở trên. Với công việc trong một ngày, hai ngày này giống nhau. “Ngày 2”–“Ngày 6” là nhãn dòng, không phải tên thứ. Mô tả công việc hằng ngày được biên tập dựng lại từ nội dung tường thuật tuần và artifact dự án đã liên kết; đây không phải timesheet được ghi đồng thời. Kỳ báo cáo rút gọn 17–20/12 chỉ có Thứ Năm 17/12 và Thứ Sáu 18/12 là ngày trong tuần trước khi kết thúc kỳ thực tập; hai ngày cuối tuần không được tính thành dòng công việc.
+## Công việc dự kiến / Kết quả kỳ vọng
 
-<table><thead><tr>
-<th scope="col">Ngày</th>
-<th scope="col">Công việc</th>
-<th scope="col">Ngày bắt đầu</th>
-<th scope="col">Ngày hoàn tất</th>
-<th scope="col">Tài liệu tham khảo</th>
-</tr></thead><tbody>
-<tr><td>Ngày 2</td><td>Dự kiến: rà soát prerequisite và bảo đảm account, quyền, guardrail chi phí rõ ràng.</td><td>17/12/2026</td><td>17/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/5.2-Prerequisites/_index.md">Workshop prerequisites</a></td></tr>
-<tr><td>Ngày 3</td><td>Dự kiến: sắp xếp hướng dẫn bootstrap/deployment, gồm state và gate cấp quyền.</td><td>18/12/2026</td><td>18/12/2026</td><td><a href="https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md">Workshop sequence</a></td></tr>
-</tbody></table>
+Dự kiến: chốt báo cáo chỉ bằng kết quả đã xác minh; xác nhận quyết định vận hành/retention còn lại với owner có thẩm quyền; ghi trạng thái Workshop/handover cuối. Đầu ra kỳ vọng là báo cáo đã đối chiếu evidence, không phải lời hứa deployment/recovery.
 
-</div>
+## Tài liệu tham khảo
 
-## Kết quả Tuần 12
-
-Chỉ là kế hoạch tại checkpoint 13/12. Không khẳng định Workshop hoàn tất hay có đóng góp cá nhân mới.
+- [Workshop overview and current draft](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.vi.md)
+- [Hướng dẫn chi phí và cleanup](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/5.6-Cleanup/_index.vi.md)
+- [Báo cáo handover](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md)
 
 [← Tuần 11](../1.11-week11/)
