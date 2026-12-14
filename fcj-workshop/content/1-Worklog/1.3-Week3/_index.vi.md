@@ -10,35 +10,33 @@ pre: " <b> 1.3. </b> "
 
 **Kỳ báo cáo:** 17/10/2026 – 24/10/2026
 
-> ⚠️ **Note: Bản nháp hồi cứu — vui lòng xác nhận trước khi nộp.** Hoạt động và ngày cụ thể dưới đây là phương án tái dựng từ phạm vi dự án và các tài liệu hiện có, không phải nhật ký hằng ngày được lập tại thời điểm thực hiện. Vui lòng xác nhận bạn đã trực tiếp thực hiện trong kỳ này và điều chỉnh ngày nếu cần.
+*Bản nháp hồi cứu: vui lòng xác nhận hoạt động và ngày dự kiến có đúng với trải nghiệm của bạn trước khi nộp.*
 
 ### Mục tiêu Tuần 3:
 
-So sánh thiết kế serverless và event-driven với cách vận hành máy chủ thường trực; tìm hiểu cách self-healing hỗ trợ phân loại sự cố mà không trao quyền tự động không an toàn.
-
-Nghiên cứu đề xuất sử dụng Amazon Bedrock, quy trình Pull Request của GitHub và Terraform làm Infrastructure as Code.
+- So sánh xử lý serverless theo sự kiện với compute chạy liên tục trong workflow incident.
+- Nghiên cứu cách Amazon Bedrock phân tích evidence và tạo đề xuất remediation có cấu trúc.
+- Tìm hiểu GitHub Pull Request và Terraform để xây dựng quy trình có thể review, tái lập.
 
 ### Công việc cần thực hiện trong tuần:
 
-Tìm hiểu orchestration dựa trên Lambda, suy luận AI có kiểm soát, thao tác GitHub API và khai báo hạ tầng có thể tái lập. Chuyển ý tưởng dự án thành yêu cầu ban đầu và luồng tổng quát.
+Khảo sát các lựa chọn thiết kế chính và chuyển phần nghiên cứu dịch vụ AWS thành yêu cầu ban đầu cho dự án.
 
 ### Nhật ký công việc hằng ngày
 
-| Ngày | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Ngày 1 (cần xác nhận) | So sánh xử lý Lambda theo sự kiện với compute chạy liên tục; liệt kê các đánh đổi cho quy trình xử lý incident quy mô nhỏ. | 17/10/2026 | 19/10/2026 | [Tổng quan Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) |
-| Ngày 2 (cần xác nhận) | Tìm hiểu Bedrock Converse và yêu cầu giới hạn dữ liệu đầu vào, kiểm tra kết quả do model tạo ra. | 20/10/2026 | 21/10/2026 | [Bedrock Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html) |
-| Ngày 3 (cần xác nhận) | Xem cách thao tác Pull Request qua GitHub API và quy trình Terraform; phác thảo yêu cầu cho remediation chỉ tạo PR và cần phê duyệt. | 22/10/2026 | 24/10/2026 | [GitHub Pull Requests REST API](https://docs.github.com/en/rest/pulls/pulls) · [Quy trình Terraform](https://developer.hashicorp.com/terraform/intro) |
+| Day 2 | - Tìm hiểu mô hình thực thi Lambda và cách invocation theo event.<br>  + So sánh function chạy theo nhu cầu với server thường trực.<br>  + Ghi lại lợi ích và giới hạn của workload triage quy mô nhỏ. | 17/10/2026 | 17/10/2026 | [AWS Lambda Developer Guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) · [Lambda event source mappings](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html) |
+| Day 3 | - Nghiên cứu Amazon Bedrock Converse và luồng request/response của model.<br>  + Xác định incident context nào giúp giải thích root cause.<br>  + Ghi chú vì sao cần schema và validation cho model output. | 19/10/2026 | 19/10/2026 | [Amazon Bedrock Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html) |
+| Day 4 | - Tìm hiểu GitHub Pull Request và REST API.<br>  + Theo dõi branch, commit và PR như các bước riêng biệt.<br>  + Xác định human review là ranh giới phê duyệt, không tự động merge. | 21/10/2026 | 21/10/2026 | [GitHub REST API — Pull requests](https://docs.github.com/en/rest/pulls/pulls) · [About pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests) |
+| Day 5 | - Tìm hiểu khái niệm configuration, plan và apply của Terraform.<br>  + Liên hệ khai báo hạ tầng với việc tạo tài nguyên AWS có thể tái lập.<br>  + Phân biệt IaC proposal với thay đổi đã apply vào account. | 23/10/2026 | 23/10/2026 | [Terraform introduction](https://developer.hashicorp.com/terraform/intro) · [Terraform workflow](https://developer.hashicorp.com/terraform/cli/run) |
+| Day 6 | - Kết hợp nội dung nghiên cứu thành luồng và danh sách yêu cầu ban đầu.<br>  + Bao gồm detection, thu thập evidence, model analysis, patch checks và PR cần review.<br>  + Ghi rõ non-goal: không tự động merge hoặc deploy production. | 24/10/2026 | 24/10/2026 | [Proposal dự án](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.vi.md) |
 
 ### Kết quả Tuần 3:
 
-**Kết quả dự kiến, cần xác nhận:** Hình thành ý tưởng kiến trúc có phạm vi rõ ràng, kết hợp xử lý sự kiện serverless, chẩn đoán có hỗ trợ AI, Infrastructure as Code và Pull Request cần con người review. Phân biệt giữa đề xuất remediation và thay đổi production tự động trở thành yêu cầu thiết kế trọng yếu.
-
-### Tài liệu tham khảo
-
-- [AWS Lambda Developer Guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html)
-- [Amazon Bedrock — Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)
-- [GitHub REST API — Pull requests](https://docs.github.com/en/rest/pulls/pulls)
-- [Tổng quan Terraform](https://developer.hashicorp.com/terraform/intro)
+- Hình thành kiến trúc serverless, event-driven bước đầu cho dự án.
+- Xác định Amazon Bedrock là thành phần phân tích, không phải operator có quyền không giới hạn.
+- Chọn GitHub Pull Request và human review làm quy trình đề xuất thay đổi; Terraform định nghĩa hạ tầng.
+- Chuyển phạm vi ban đầu sang giai đoạn thiết kế kiến trúc trong Tuần 4.
 
 [← Tuần 2](../1.2-week2/) · [Tuần 4 →](../1.4-week4/)

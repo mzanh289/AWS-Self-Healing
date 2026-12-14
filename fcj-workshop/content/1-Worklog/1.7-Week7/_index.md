@@ -8,37 +8,34 @@ pre: " <b> 1.7. </b> "
 
 # WEEK 7 WORKLOG
 
-**Reporting period:** 18 November 2026 – 25 November 2026
+**Reporting period:** 18/11/2026 – 25/11/2026
 
-> ⚠️ **Note: Retrospective draft — please confirm before submission.** The project tasks below are a proposed reconstruction and need confirmation for dates and personal participation. The event entry is dated 21 November in the Events Participated record; confirm attendance and your own reflection before using it as a personal claim.
+*Retrospective draft: confirm project activities and, if included, personal attendance at the 21 November event.*
 
 ### Week 7 Objectives:
 
-Connect the project’s human-in-the-loop approach with current CloudOps practice and refine the system’s operational and security requirements.
-
-Begin translating the logical architecture into infrastructure and deployment considerations.
+- Refine the project’s CloudOps requirements around safe, observable incident response.
+- Map application behavior to the AWS resources needed for deployment and operations.
+- Incorporate learning from AWS community activities into the project’s reliability perspective.
 
 ### Tasks to be carried out this week:
 
-Review project requirements against event learnings, identify operational risks that need explicit controls, and outline the AWS resources required by the proposed workflow.
+Review the workflow against operational and security needs, then translate the design into an initial AWS infrastructure plan.
 
 ### Daily Worklog
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Day 1 (confirm) | Revisit the incident flow and list controls needed for a safe, observable response rather than an autonomous production change. | 18/11/2026 | 20/11/2026 | [Project Proposal](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.md) |
-| Day 2 (record dated; confirm attendance) | Attend AWS Student Community Day Vietnam 2026 (event record dated 21 November) and note ideas relevant to CloudOps, reliability, and incident response. | 21/11/2026 | 21/11/2026 | [Event record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.1-AWS-Student-Community-Day-Vietnam-2026/_index.md) |
-| Day 3 (confirm) | Map the design to Lambda, CloudWatch, EventBridge, IAM, and supporting operational resources; note questions for Terraform design. | 22/11/2026 | 25/11/2026 | [Terraform configuration](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform) |
+| Day 2 | - Review the end-to-end incident stages and identify operational failure points.<br>  + Check event filtering, duplicate processing, retries, and failure destinations.<br>  + List which outcomes need structured logs or alarms. | 18/11/2026 | 18/11/2026 | [Project architecture](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.md) · [Operations configuration](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/operations.tf) |
+| Day 3 | - Map each runtime action to its required AWS permission and resource.<br>  + Separate Demo Lambda and Orchestrator execution roles.<br>  + Identify access needed for CloudWatch Logs, SSM, Bedrock, GitHub, and coordination. | 20/11/2026 | 20/11/2026 | [Terraform IAM configuration](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/iam.tf) · [IAM policy guidance](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html) |
+| Day 4 | - Attend AWS Student Community Day Vietnam 2026 and note reliability or CloudOps ideas relevant to the project.<br>  + Relate monitoring and recovery concepts to the incident workflow.<br>  + **Attendance and personal takeaways require confirmation.** | 21/11/2026 | 21/11/2026 | [Event record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.1-AWS-Student-Community-Day-Vietnam-2026/_index.md) |
+| Day 5 | - Design operational coordination and failure handling for repeated or delayed events.<br>  + Consider DynamoDB incident leases and idempotency markers.<br>  + Separate EventBridge delivery failures from Lambda asynchronous failures. | 24/11/2026 | 24/11/2026 | [Coordination module](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/coordination.py) · [EventBridge configuration](https://github.com/mzanh289/AWS-Self-Healing/blob/main/terraform/eventbridge.tf) |
+| Day 6 | - Consolidate the resource map for the next infrastructure phase.<br>  + Include Lambda, CloudWatch, EventBridge, IAM, DynamoDB, and SQS failure queues.<br>  + Note the security and reliability decisions that Terraform must express. | 25/11/2026 | 25/11/2026 | [Terraform project files](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform) · [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) |
 
 ### Week 7 Achievements:
 
-**Provisional outcomes (confirm):** The system requirements were framed around safe, traceable operations rather than “automatic healing” without review. The event record provides a learning milestone to connect operational reliability concepts to the project; it does not by itself show that the project implemented the event’s broader CloudOps practices.
-
-### References
-
-- [AWS Student Community Day Vietnam 2026 — event record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.1-AWS-Student-Community-Day-Vietnam-2026/_index.md)
-- [Project Proposal](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.md)
-- [Terraform project files](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform)
-- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- Connected application-level incident handling with deployment-time IAM and operational failure controls.
+- Expanded the architecture to consider retries, duplicate incidents, leases, and separate failure queues.
+- Recorded a community learning point relevant to CloudOps, pending confirmation of event attendance and personal notes.
 
 [← Week 6](../1.6-week6/) · [Week 8 →](../1.8-week8/)

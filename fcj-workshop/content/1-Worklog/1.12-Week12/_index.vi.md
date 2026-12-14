@@ -10,29 +10,30 @@ pre: " <b> 1.12. </b> "
 
 **Kỳ báo cáo:** 26/12/2026 – 01/01/2027
 
-> ⚠️ **Note: Kỳ báo cáo nằm sau ngày kết thúc thực tập đã xác định.** Tính đến 14/12/2026, khoảng 26/12/2026–01/01/2027 còn ở tương lai, trong khi thời gian thực tập dự kiến kết thúc ngày 20/12. Không ghi nhận công việc hoặc kết quả thực tập nào trong tuần này.
+*Kỳ sau thực tập. Tính đến ngày 14/12, các ngày này còn ở tương lai và nằm sau ngày kết thúc thực tập đã nêu là 20/12/2026.*
 
 ### Mục tiêu Tuần 12:
 
-Giữ lịch báo cáo đầy đủ và chính xác; không ghi lùi ngày hoặc quy các hoạt động sau thực tập thành công việc trong kỳ thực tập.
+- Giữ đầy đủ chuỗi kỳ báo cáo mà không quy hoạt động sau thực tập thành công việc trong kỳ thực tập.
+- Tách riêng mọi hoạt động theo dõi dự án sau này khỏi báo cáo thực tập.
 
 ### Công việc cần thực hiện trong tuần:
 
-Theo mốc kết thúc thực tập ngày 20/12 đã xác định, không có công việc thực tập nào được lên lịch trong kỳ báo cáo này. Nếu có bảo trì, công bố hoặc theo dõi dự án sau đó, cần báo cáo riêng chỉ khi hoạt động thực sự diễn ra và được cho phép.
+Không có công việc thực tập nào được lên lịch trong kỳ này. Nếu có bảo trì hoặc công bố dự án sau khi kết thúc thực tập, chỉ ghi riêng sau khi hoạt động thực sự diễn ra.
 
 ### Nhật ký công việc hằng ngày
 
-| Ngày | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Không lên lịch công việc thực tập | Ngày báo cáo nằm sau ngày kết thúc thực tập; không khẳng định có hoạt động, deployment, kiểm thử, công bố hay thành tựu nào. | 26/12/2026 | 01/01/2027 | [Lịch báo cáo thực tập](../) |
+| Day 2 (sau thực tập) | - Không lên lịch công việc thực tập.<br>  + Giữ ngày này chỉ để thể hiện kỳ báo cáo đã yêu cầu. | 26/12/2026 | 26/12/2026 | — |
+| Day 3 (sau thực tập) | - Không lên lịch công việc thực tập.<br>  + Không ghi lùi hoạt động bảo trì hoặc công bố dự án. | 28/12/2026 | 28/12/2026 | — |
+| Day 4 (sau thực tập) | - Không lên lịch công việc thực tập.<br>  + Mọi theo dõi tiếp theo cần được ghi trong hồ sơ hậu kỳ riêng. | 29/12/2026 | 29/12/2026 | — |
+| Day 5 (sau thực tập) | - Không lên lịch công việc thực tập; không ghi nhận kết quả cho ngày này. | 31/12/2026 | 31/12/2026 | — |
+| Day 6 (sau thực tập) | - Không lên lịch công việc thực tập; ngày này thuộc kỳ báo cáo nhưng ngoài thời gian thực tập. | 01/01/2027 | 01/01/2027 | — |
 
 ### Kết quả Tuần 12:
 
-Không dự kiến ghi nhận thành tựu thực tập trong kỳ này vì khoảng thời gian nằm sau ngày kết thúc thực tập đã nêu. Nếu kỳ báo cáo chính thức hoặc ngày kết thúc thực tập thay đổi, hãy cập nhật trang bằng hồ sơ đã xác nhận thay vì giả định.
-
-### Tài liệu tham khảo
-
-- [Tổng quan Worklog và các kỳ báo cáo](../)
-- [Tổng quan Workshop — tài liệu dự án để tham khảo, không phải evidence hoạt động sau thực tập](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md)
+- Không ghi nhận thành tựu thực tập trong Tuần 12 vì kỳ báo cáo bắt đầu sau ngày kết thúc thực tập đã nêu.
+- Worklog vẫn giữ đủ kỳ báo cáo mà không trình bày hoạt động tương lai hoặc hậu kỳ như công việc đã hoàn thành.
 
 [← Tuần 11](../1.11-week11/)

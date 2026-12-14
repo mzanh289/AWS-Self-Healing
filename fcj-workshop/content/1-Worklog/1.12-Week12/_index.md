@@ -8,31 +8,32 @@ pre: " <b> 1.12. </b> "
 
 # WEEK 12 WORKLOG
 
-**Reporting period:** 26 December 2026 – 01 January 2027
+**Reporting period:** 26/12/2026 – 01/01/2027
 
-> ⚠️ **Note: Reporting period is after the stated internship end date.** As of 14 December 2026, 26 December 2026–1 January 2027 is in the future, and the internship is scheduled to end on 20 December. No internship work or results are claimed for this week.
+*Post-internship period. As of 14 December, these dates are in the future and fall after the stated internship end date of 20 December 2026.*
 
 ### Week 12 Objectives:
 
-Maintain an accurate record of the full reporting schedule and avoid backdating or attributing post-internship work to the internship period.
+- Preserve the complete reporting-period sequence without attributing post-internship activities to the internship.
+- Keep any later project follow-up separate from the internship record.
 
 ### Tasks to be carried out this week:
 
-No internship tasks are scheduled for this reporting period under the confirmed 20 December end date. Any later project maintenance, publication, or follow-up should be reported separately only if it occurs and is authorized.
+No internship tasks are scheduled during this reporting period. If project maintenance or publication occurs after the internship, it should be documented separately and only after it has actually taken place.
 
 ### Daily Worklog
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| No internship work scheduled | The reporting dates fall after the internship end date; no activity, deployment, testing, publication, or achievement is asserted. | 26/12/2026 | 01/01/2027 | [Internship reporting schedule](../) |
+| Day 2 (after internship end) | - No internship work scheduled.<br>  + This date is retained only to represent the requested reporting period. | 26/12/2026 | 26/12/2026 | — |
+| Day 3 (after internship end) | - No internship work scheduled.<br>  + Do not backdate project maintenance or publication activity. | 28/12/2026 | 28/12/2026 | — |
+| Day 4 (after internship end) | - No internship work scheduled.<br>  + Any follow-up belongs in a separate post-internship record. | 29/12/2026 | 29/12/2026 | — |
+| Day 5 (after internship end) | - No internship work scheduled; no work result is claimed for this date. | 31/12/2026 | 31/12/2026 | — |
+| Day 6 (after internship end) | - No internship work scheduled; this date remains within the reporting period but outside the internship. | 01/01/2027 | 01/01/2027 | — |
 
 ### Week 12 Achievements:
 
-No internship achievements are expected to be recorded for this period because it falls after the stated end of the internship. If the official reporting period or internship end date changes, revise this page using confirmed records rather than assumptions.
-
-### References
-
-- [Worklog overview and reporting periods](../)
-- [Workshop overview — project material for reference, not evidence of post-internship activity](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/5-Workshop/_index.md)
+- No internship achievements are recorded for Week 12 because the reporting period begins after the stated internship end date.
+- The internship worklog remains complete without presenting future or post-internship activity as completed work.
 
 [← Week 11](../1.11-week11/)

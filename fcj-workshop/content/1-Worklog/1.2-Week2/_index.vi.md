@@ -10,35 +10,32 @@ pre: " <b> 1.2. </b> "
 
 **Kỳ báo cáo:** 09/10/2026 – 16/10/2026
 
-> ⚠️ **Note: Bản nháp hồi cứu — vui lòng xác nhận trước khi nộp.** Hoạt động và ngày cụ thể dưới đây là phương án tái dựng từ phạm vi dự án và các tài liệu hiện có, không phải nhật ký hằng ngày được lập tại thời điểm thực hiện. Vui lòng xác nhận bạn đã trực tiếp thực hiện trong kỳ này và điều chỉnh ngày nếu cần.
+*Bản nháp hồi cứu: vui lòng xác nhận hoạt động và ngày dự kiến có đúng với trải nghiệm của bạn trước khi nộp.*
 
 ### Mục tiêu Tuần 2:
 
-Tìm hiểu IAM làm nền tảng kiểm soát truy cập, sau đó học cách CloudWatch và EventBridge biến tín hiệu dịch vụ thành hành động theo sự kiện.
-
-Liên hệ giám sát và định tuyến sự kiện với mục tiêu phát hiện sự cố Lambda và khởi chạy phản ứng có giới hạn.
+- Hiểu IAM roles và policies làm cơ sở cho nguyên tắc least privilege.
+- Tìm hiểu cách log và metric AWS Lambda cung cấp evidence khi function lỗi.
+- Theo dõi cách CloudWatch alarm và EventBridge định tuyến sự kiện incident đến function phản hồi.
 
 ### Công việc cần thực hiện trong tuần:
 
-Ôn tập danh tính và quyền IAM, log và alarm của CloudWatch, cùng EventBridge rules. Phác thảo cách thay đổi trạng thái alarm có thể kích hoạt một Lambda function.
+Tìm hiểu các dịch vụ identity, monitoring và event routing cần thiết cho luồng phát hiện incident ban đầu.
 
 ### Nhật ký công việc hằng ngày
 
-| Ngày | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Ngày 1 (cần xác nhận) | So sánh IAM user, role và policy; ghi chú lý do workload nên dùng execution role có phạm vi quyền rõ ràng. | 09/10/2026 | 11/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
-| Ngày 2 (cần xác nhận) | Tìm hiểu CloudWatch Logs và metric Lambda; theo dõi cách exception xuất hiện trong log và metric `Errors`. | 12/10/2026 | 14/10/2026 | [Giám sát Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-functions.html) |
-| Ngày 3 (cần xác nhận) | Đọc về CloudWatch alarm và EventBridge event pattern; vẽ luồng sơ bộ từ alarm đến Lambda trigger. | 15/10/2026 | 16/10/2026 | [CloudWatch alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html) · [EventBridge events](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-events.html) |
+| Day 2 | - Đọc phần giới thiệu IAM và xem roles, policies, permission evaluation.<br>  + So sánh danh tính người dùng với Lambda execution role.<br>  + Xác định vì sao Orchestrator chỉ nên có quyền cần thiết cho workflow. | 09/10/2026 | 09/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) · [Lambda execution role](https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html) |
+| Day 3 | - Tìm hiểu cách Lambda ghi kết quả invocation vào CloudWatch Logs và xuất bản metrics.<br>  + Xác định metric `Errors` và hình thái của một invocation thất bại.<br>  + Phân biệt log message với metric dùng để phát cảnh báo. | 11/10/2026 | 11/10/2026 | [Monitoring Lambda functions](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-functions.html) · [CloudWatch Logs cho Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html) |
+| Day 4 | - Nghiên cứu trạng thái CloudWatch alarm và điều kiện chuyển sang `ALARM`.<br>  + Xem xét ngưỡng metric Lambda `Errors` làm tín hiệu incident của dự án.<br>  + Ghi chú cách thay đổi trạng thái alarm được biểu diễn thành event. | 12/10/2026 | 12/10/2026 | [Khái niệm CloudWatch alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html) |
+| Day 5 | - Xem EventBridge event pattern và Lambda target.<br>  + Phác thảo rule nhận diện alarm cụ thể chuyển sang `ALARM`.<br>  + Tìm hiểu cách filter giúp không phản hồi nhầm alarm khác. | 15/10/2026 | 15/10/2026 | [EventBridge events](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-events.html) · [EventBridge targets](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-targets.html) |
+| Day 6 | - Vẽ trình tự phát hiện và định tuyến cho dự án.<br>  + Nối Lambda error → CloudWatch metric/alarm → EventBridge rule → Orchestrator Lambda.<br>  + Liệt kê các trường event mà function phản hồi cần xác thực. | 16/10/2026 | 16/10/2026 | [Proposal dự án](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.vi.md) · [EventBridge event patterns](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html) |
 
 ### Kết quả Tuần 2:
 
-**Kết quả dự kiến, cần xác nhận:** Làm rõ vai trò khác nhau của kiểm soát quyền, khả năng quan sát vận hành và định tuyến sự kiện. Ý tưởng hình thành — quan sát lỗi, alarm đổi trạng thái rồi phản hồi sự kiện phù hợp — tạo tiền đề cho việc nghiên cứu kiến trúc ở Tuần 3.
-
-### Tài liệu tham khảo
-
-- [AWS IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
-- [Giám sát và observability cho Lambda](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-functions.html)
-- [Khái niệm CloudWatch alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html)
-- [EventBridge events](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-events.html)
+- Hiểu vai trò riêng của IAM, CloudWatch và EventBridge trong workflow incident.
+- Phác thảo đường đi sự kiện rõ ràng từ tín hiệu Lambda lỗi đến trigger orchestration được filter hẹp.
+- Chuẩn bị cơ sở để so sánh kiến trúc và nghiên cứu ranh giới remediation có AI hỗ trợ ở Tuần 3.
 
 [← Tuần 1](../1.1-week1/) · [Tuần 3 →](../1.3-week3/)

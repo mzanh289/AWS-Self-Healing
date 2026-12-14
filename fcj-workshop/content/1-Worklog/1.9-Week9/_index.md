@@ -8,39 +8,34 @@ pre: " <b> 1.9. </b> "
 
 # WEEK 9 WORKLOG
 
-**Reporting period:** 04 December 2026 – 11 December 2026
+**Reporting period:** 04/12/2026 – 11/12/2026
 
-> ⚠️ **Note: Evidence-based retrospective; confirm personal participation before submission.** Repository records and dated reports show project development and offline verification on 9–11 December. They establish project chronology, not individual authorship or daily hours.
+*Draft from dated project records: please confirm personal participation and the proposed 4 December activity before submission.*
 
 ### Week 9 Objectives:
 
-Integrate the core project components and strengthen the offline verification baseline before relying on any cloud environment.
-
-Record relevant learning from the 5 December re:Invent Watch & Build Party without confusing that event activity with project implementation.
+- Bring the Python workflow, Terraform configuration, and operational documentation together.
+- Review the recorded offline test checkpoints and understand what they do and do not verify.
+- Connect community learning from the re:Invent Watch & Build Party to the project’s cloud-operations goals.
 
 ### Tasks to be carried out this week:
 
-Review implementation changes to the Orchestrator, Terraform, incident coordination, recovery, and response validation. Inspect offline test reports and identify deployment checks that remain distinct from local verification.
+Review the integration milestones, offline reports, and remaining questions before the separately recorded live AWS run in the next reporting period.
 
 ### Daily Worklog
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Event record | The Events Participated page records attendance at the re:Invent Watch & Build Party and a 90-minute refurbished-device shop challenge; confirm your participation and role. | 05/12/2026 | 05/12/2026 | [Event record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.2-AWS-reInvent-2026-Watch-Build-Party-Ho-Chi-Minh-City/_index.md) |
-| Project checkpoint | Review the initial project setup, pipeline validation, and test baseline recorded for 9 December. | 09/12/2026 | 09/12/2026 | [Phase A–G report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md) |
-| Project checkpoint | Review Orchestrator, Terraform, incident coordination, and durable recovery changes recorded for 10 December. | 10/12/2026 | 10/12/2026 | [Phase L report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-l-completion-report.md) |
-| Project checkpoint | Review retry/response validation, async-failure controls, bootstrap guidance, Workshop draft, and the 11 December offline verification report. | 11/12/2026 | 11/12/2026 | [Phase M/O report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-m-o-completion-report.md) · [Offline finalization report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/offline-finalization-report.md) |
+| Day 2 | - Review the project scope and prepare an integration checklist.<br>  + Trace the path from alarm event through evidence collection and model response to GitHub PR.<br>  + Identify which checks can be completed offline before any cloud deployment. | 04/12/2026 | 04/12/2026 | [Project Proposal](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/2-Proposal/_index.md) · [Detailed project plan](https://github.com/mzanh289/AWS-Self-Healing/blob/main/detailed-project-plan.md) |
+| Day 3 | - Review the re:Invent Watch & Build Party record and the refurbished-device shop challenge.<br>  + Note any cloud architecture or delivery practices that relate to the internship topic.<br>  + **Confirm event attendance and personal role before retaining this entry.** | 05/12/2026 | 05/12/2026 | [Event record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.2-AWS-reInvent-2026-Watch-Build-Party-Ho-Chi-Minh-City/_index.md) |
+| Day 4 | - Review the project setup and initial pipeline verification checkpoint recorded for 9 December.<br>  + Inspect the reported event-validation, incident, and pipeline test coverage.<br>  + Treat the report’s 206 passing tests as that checkpoint’s result, not a newly rerun result. | 09/12/2026 | 09/12/2026 | [Phase A–G readiness report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md) · [Test suite](https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests) |
+| Day 5 | - Review the Orchestrator, Terraform, coordination, and recovery work recorded on 10 December.<br>  + Compare the offline finalization checks with the deployment requirements.<br>  + Note that Terraform validation and unit tests are not an AWS deployment. | 10/12/2026 | 10/12/2026 | [Offline finalization report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/offline-finalization-report.md) · [Phase L report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-l-completion-report.md) |
+| Day 6 | - Review the latest project integration checkpoint and Workshop draft.<br>  + Follow retry/response validation, asynchronous failure controls, and Terraform bootstrap guidance.<br>  + The handover report records 225 offline tests across 19 modules; keep this distinct from live verification. | 11/12/2026 | 11/12/2026 | [Phase M/O report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-m-o-completion-report.md) · [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
 
 ### Week 9 Achievements:
 
-Project records show a substantially integrated source tree, Terraform configuration, Workshop guidance, and multiple offline verification checkpoints. The handover report records 225 offline unit/contract tests across 19 modules; this is a reported checkpoint, not a result independently rerun for this worklog. Offline verification does not establish live AWS, Bedrock, or GitHub behavior. Personal contributions and the exact activity dates should be confirmed before submission.
-
-### References
-
-- [Offline finalization report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/offline-finalization-report.md)
-- [Phase A–G readiness report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-a-g-readiness-report.md)
-- [Phase L completion report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-l-completion-report.md)
-- [Phase M/O completion report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/reports/phase-m-o-completion-report.md)
-- [re:Invent Watch & Build Party record](https://github.com/mzanh289/AWS-Self-Healing/blob/main/fcj-workshop/content/4-EventParticipated/4.2-AWS-reInvent-2026-Watch-Build-Party-Ho-Chi-Minh-City/_index.md)
+- Project reports document integration across the Python Orchestrator, Terraform resources, recovery controls, and Workshop instructions.
+- Separate offline verification checkpoints were recorded; the handover report lists 225 passing unit/contract tests across 19 modules. These are project-reported results, not a new test run for this entry.
+- Used the offline verification checkpoints as a baseline for the live-workflow review in Week 10.
 
 [← Week 8](../1.8-week8/) · [Week 10 →](../1.10-week10/)

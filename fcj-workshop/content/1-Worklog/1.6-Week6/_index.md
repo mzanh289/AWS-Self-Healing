@@ -8,38 +8,34 @@ pre: " <b> 1.6. </b> "
 
 # WEEK 6 WORKLOG
 
-**Reporting period:** 10 November 2026 – 17 November 2026
+**Reporting period:** 10/11/2026 – 17/11/2026
 
-> ⚠️ **Note: Retrospective draft — please confirm before submission.** The activities and day-level dates below are a proposed reconstruction from the project scope and current artifacts, not contemporaneous daily records. Confirm that you personally completed them in this reporting period and adjust dates where needed.
+*Retrospective draft: please confirm that these activities and proposed day-level dates match your experience before submission.*
 
 ### Week 6 Objectives:
 
-Establish safety controls around AI-generated changes and design the GitHub Pull Request step as a human approval boundary.
-
-Plan offline tests for event handling, evidence processing, model-response validation, patch restrictions, and the end-to-end pipeline.
+- Integrate Bedrock analysis with strict response and patch validation.
+- Design GitHub branch, commit, and Pull Request creation as a human-reviewed change path.
+- Add security guardrails and offline tests before considering live service calls.
 
 ### Tasks to be carried out this week:
 
-Define least-privilege access, secret handling, redaction, allowlisted edits, and prohibited actions. Map each safety rule to a testable behavior and prepare mock-mode verification.
+Develop the model-to-PR portion of the workflow while keeping secrets, proposed patches, and repository side effects within explicit limits.
 
 ### Daily Worklog
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Day 1 (confirm) | Review how the GitHub API can create a branch and Pull Request without granting merge or deployment authority. | 10/11/2026 | 12/11/2026 | [GitHub Pull Requests REST API](https://docs.github.com/en/rest/pulls/pulls) |
-| Day 2 (confirm) | Specify patch allowlist, path-safety checks, secret redaction, and human review requirements. | 13/11/2026 | 15/11/2026 | [Security design](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md) · [Patch validation](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/patch_validation.py) |
-| Day 3 (confirm) | Plan offline test cases using synthetic alarm events and model responses; separate mock/offline results from any live AWS claim. | 16/11/2026 | 17/11/2026 | [Tests](https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests) · [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
+| Day 2 | - Implement or review the Bedrock client boundary and mock mode.<br>  + Keep model selection and inference mode configurable.<br>  + Use mock responses for local testing without invoking AWS. | 10/11/2026 | 10/11/2026 | [Model client](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/model_client.py) · [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
+| Day 3 | - Validate model response fields and proposed file changes.<br>  + Enforce the allowed-file set and reject unsafe paths or malformed diffs.<br>  + Keep remediation proposal separate from execution or deployment. | 12/11/2026 | 12/11/2026 | [Response validation](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/response_validation.py) · [Patch validation](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/patch_validation.py) |
+| Day 4 | - Build the GitHub change flow around an isolated remediation branch.<br>  + Prepare a minimal commit and descriptive Pull Request.<br>  + Require human review; do not add automatic merge or deploy behavior. | 14/11/2026 | 14/11/2026 | [GitHub client](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/github_client.py) · [GitHub Pull Requests API](https://docs.github.com/en/rest/pulls/pulls) |
+| Day 5 | - Apply security checks to incident data and generated changes.<br>  + Redact credential-like values before prompts and logs.<br>  + Review IAM scope, secret retrieval, and prompt-injection boundaries. | 16/11/2026 | 16/11/2026 | [Redaction module](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/redaction.py) · [Security design](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md) |
+| Day 6 | - Add offline tests for event validation, model response, patch safety, and pipeline behavior.<br>  + Use synthetic fixtures and mock clients.<br>  + Record clearly that local tests do not prove AWS or GitHub live integration. | 17/11/2026 | 17/11/2026 | [Python test suite](https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests) · [Offline testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
 
 ### Week 6 Achievements:
 
-**Provisional outcomes (confirm):** Set a clear change-control principle: the agent may prepare a narrowly scoped proposal, but a person must review it before merge or deployment. The project’s current code and tests include controls for redaction, response validation, patch validation, and mock/offline execution; their presence does not establish that these activities occurred on the proposed Week 6 dates.
-
-### References
-
-- [GitHub REST API — Pull requests](https://docs.github.com/en/rest/pulls/pulls)
-- [Project security design](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md)
-- [Patch validation module](https://github.com/mzanh289/AWS-Self-Healing/blob/main/lambda/orchestrator/patch_validation.py)
-- [Project test suite](https://github.com/mzanh289/AWS-Self-Healing/tree/main/tests)
-- [Workshop offline testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md)
+- Designed a bounded path from model output to a proposed GitHub change, with schema checks and an allowlist before repository operations.
+- Preserved human approval as the final gate; the workflow does not auto-merge or deploy a proposed patch.
+- Established offline test scenarios using mock model responses and synthetic events, preparing the infrastructure integration work for Week 7.
 
 [← Week 5](../1.5-week5/) · [Week 7 →](../1.7-week7/)
