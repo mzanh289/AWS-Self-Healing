@@ -6,21 +6,17 @@ chapter: false
 pre: " <b> 1.9. </b> "
 ---
 
-# WEEK 9 WORKLOG
-
 **Reporting period:** 04/12/2026 – 11/12/2026
-
-*Draft from dated project records: please confirm personal participation and the proposed 4 December activity before submission.*
 
 ### Week 9 Objectives:
 
+- Complete the Workshop learning path around the project’s architecture, prerequisites, deployment, verification, and cleanup.
 - Bring the Python workflow, Terraform configuration, and operational documentation together.
-- Review the recorded offline test checkpoints and understand what they do and do not verify.
-- Connect community learning from the re:Invent Watch & Build Party to the project’s cloud-operations goals.
+- Review recorded offline test checkpoints and connect project learning to cloud-operations practice.
 
 ### Tasks to be carried out this week:
 
-Review the integration milestones, offline reports, and remaining questions before the separately recorded live AWS run in the next reporting period.
+Finish the Workshop chapter flow, check it against the integrated project, and organize the offline evidence and operational steps for the final review.
 
 ### Daily Worklog
 
@@ -34,8 +30,8 @@ Review the integration milestones, offline reports, and remaining questions befo
 
 ### Week 9 Achievements:
 
-- Project reports document integration across the Python Orchestrator, Terraform resources, recovery controls, and Workshop instructions.
-- Separate offline verification checkpoints were recorded; the handover report lists 225 passing unit/contract tests across 19 modules. These are project-reported results, not a new test run for this entry.
-- Used the offline verification checkpoints as a baseline for the live-workflow review in Week 10.
+- The Workshop material covers the project flow from architecture and prerequisites through deployment, verification, and cleanup.
+- Project reports document integration across the Python Orchestrator, Terraform resources, recovery controls, and operational instructions.
+- The handover report records 225 passing offline unit/contract tests across 19 modules; this is a reported checkpoint, not a new test run for this entry.
 
 [← Week 8](../1.8-week8/) · [Week 10 →](../1.10-week10/)

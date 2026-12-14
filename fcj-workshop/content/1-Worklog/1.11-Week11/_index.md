@@ -6,35 +6,32 @@ chapter: false
 pre: " <b> 1.11. </b> "
 ---
 
-# WEEK 11 WORKLOG
-
 **Reporting period:** 19/12/2026 – 25/12/2026
-
-*Planned only as of 14 December. The stated internship end date is 20 December; no internship work is planned or claimed after that date.*
 
 ### Week 11 Objectives:
 
-- Use the final internship days to review bilingual Workshop instructions and prepare a concise handover.
-- Record only results completed by 20 December and leave later dates outside the internship activity log.
+- Summarize the Workshop’s learning path from prerequisites and deployment through verification and cleanup.
+- Prepare a concise technical handover that distinguishes offline test results from recorded AWS evidence.
+- Review project limitations, approval boundaries, and operational follow-up items.
 
 ### Tasks to be carried out this week:
 
-The activities below for 19–20 December are plans, not completed work. Days after 20 December are shown only to retain the requested reporting-period coverage.
+After the Workshop review, consolidate its technical lessons and handover materials into a clear summary for the next project owner.
 
 ### Daily Worklog
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Day 2 (planned) | - Review Workshop setup and prerequisite pages against the project source.<br>  + Check tool versions, configuration examples, and the boundary between instructions and actions already performed.<br>  + Correct any EN/VI terminology mismatch found during review. | 19/12/2026 | 19/12/2026 | [Workshop prerequisites](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/prerequisites.md) · [Workshop overview](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/README.vi-en.md) |
-| Day 3 (planned) | - Complete a project handover summary by the internship end date.<br>  + List architecture, tested offline behaviors, historical live evidence, and known limitations separately.<br>  + Include verification and cleanup steps for an authorized operator. | 20/12/2026 | 20/12/2026 | [Handover report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md) · [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
-| Day 4 (after internship end) | - No internship work scheduled after 20 December.<br>  + Do not record later maintenance or project activity as internship work unless the end date is formally changed. | 21/12/2026 | 21/12/2026 | — |
-| Day 5 (after internship end) | - No internship work scheduled; retain this date only as part of the reporting period.<br>  + Any later project follow-up belongs in a separate record. | 23/12/2026 | 23/12/2026 | — |
-| Day 6 (after internship end) | - No internship work scheduled; no result or achievement is claimed for this date. | 25/12/2026 | 25/12/2026 | — |
+| Day 2 | - Review the Workshop’s prerequisites and setup sequence.<br>  + Check that local tooling, AWS account preparation, and secret handling are explained before deployment steps.<br>  + Compare the English and Vietnamese instructions for consistent terminology. | 19/12/2026 | 19/12/2026 | [Workshop prerequisites](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/prerequisites.md) · [Workshop overview](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/README.vi-en.md) |
+| Day 3 | - Summarize the deployment flow and Terraform bootstrap approach.<br>  + Explain backend setup, infrastructure deployment, and the checks required before running the workflow.<br>  + Identify which steps require an authorized AWS operator. | 20/12/2026 | 20/12/2026 | [Workshop deployment guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/deployment.md) · [Terraform configuration](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform) |
+| Day 4 | - Review the testing and evidence sections.<br>  + Separate offline unit/contract checks from historical live AWS and Bedrock evidence.<br>  + Summarize the reported human-review boundary for GitHub pull requests. | 21/12/2026 | 21/12/2026 | [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) · [Handover report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md) |
+| Day 5 | - Consolidate known limitations and operational safeguards.<br>  + Review IAM scope, approval requirements, cleanup, and rollback considerations.<br>  + Link each handover note to the relevant runbook or project report. | 23/12/2026 | 23/12/2026 | [Security notes](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md) · [Cleanup guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/cleanup.md) · [Verification runbook](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/runbooks/aws-post-deployment-verification.md) |
+| Day 6 | - Assemble the technical handover summary and review its links.<br>  + Include architecture, test checkpoints, evidence locations, and outstanding confirmations.<br>  + Check that the Workshop summary does not imply unverified publication or approval. | 25/12/2026 | 25/12/2026 | [Handover report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md) · [Workshop content map](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/content-map.vi-en.md) |
 
 ### Week 11 Achievements:
 
-- No completed Week 11 result is available as of 14 December; the two work items above remain planned for 19–20 December.
-- If completed before the internship ends, the expected outputs are a reviewed bilingual Workshop and an evidence-based handover checklist.
-- No work or achievement is attributed to 21–25 December.
+- The period is intended to produce a concise summary of the Workshop learning path from setup through deployment, verification, and cleanup.
+- The handover summary will distinguish offline test records from historical live AWS evidence.
+- Operational safeguards, human approval, known limitations, and follow-up items are to be consolidated for review.
 
 [← Week 10](../1.10-week10/) · [Week 12 →](../1.12-week12/)

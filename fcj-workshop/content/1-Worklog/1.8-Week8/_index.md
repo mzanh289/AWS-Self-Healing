@@ -6,11 +6,7 @@ chapter: false
 pre: " <b> 1.8. </b> "
 ---
 
-# WEEK 8 WORKLOG
-
 **Reporting period:** 26/11/2026 – 03/12/2026
-
-*Retrospective draft: please confirm that these activities and proposed day-level dates match your experience before submission.*
 
 ### Week 8 Objectives:
 

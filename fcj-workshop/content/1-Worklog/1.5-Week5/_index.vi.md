@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 1.5. </b> "
 ---
 
-# NHẬT KÝ TUẦN 5
-
 **Kỳ báo cáo:** 02/11/2026 – 09/11/2026
 
 *Bản nháp hồi cứu: vui lòng xác nhận hoạt động và ngày dự kiến có đúng với trải nghiệm của bạn trước khi nộp.*

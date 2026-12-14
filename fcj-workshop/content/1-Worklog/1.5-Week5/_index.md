@@ -6,11 +6,7 @@ chapter: false
 pre: " <b> 1.5. </b> "
 ---
 
-# WEEK 5 WORKLOG
-
 **Reporting period:** 02/11/2026 – 09/11/2026
-
-*Retrospective draft: please confirm that these activities and proposed day-level dates match your experience before submission.*
 
 ### Week 5 Objectives:
 

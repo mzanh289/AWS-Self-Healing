@@ -6,11 +6,7 @@ chapter: false
 pre: " <b> 1.4. </b> "
 ---
 
-# WEEK 4 WORKLOG
-
 **Reporting period:** 25/10/2026 – 01/11/2026
-
-*Retrospective draft: please confirm that these activities and proposed day-level dates match your experience before submission.*
 
 ### Week 4 Objectives:
 

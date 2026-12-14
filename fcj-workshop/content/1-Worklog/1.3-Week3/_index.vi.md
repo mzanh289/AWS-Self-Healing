@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 1.3. </b> "
 ---
 
-# NHẬT KÝ TUẦN 3
-
 **Kỳ báo cáo:** 17/10/2026 – 24/10/2026
 
 *Bản nháp hồi cứu: vui lòng xác nhận hoạt động và ngày dự kiến có đúng với trải nghiệm của bạn trước khi nộp.*

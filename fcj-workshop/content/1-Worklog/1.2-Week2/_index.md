@@ -6,11 +6,7 @@ chapter: false
 pre: " <b> 1.2. </b> "
 ---
 
-# WEEK 2 WORKLOG
-
 **Reporting period:** 09/10/2026 – 16/10/2026
-
-*Retrospective draft: please confirm that these activities and proposed day-level dates match your experience before submission.*
 
 ### Week 2 Objectives:
 

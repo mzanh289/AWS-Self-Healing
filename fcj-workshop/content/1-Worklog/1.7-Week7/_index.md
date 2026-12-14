@@ -6,11 +6,7 @@ chapter: false
 pre: " <b> 1.7. </b> "
 ---
 
-# WEEK 7 WORKLOG
-
 **Reporting period:** 18/11/2026 – 25/11/2026
-
-*Retrospective draft: confirm project activities and, if included, personal attendance at the 21 November event.*
 
 ### Week 7 Objectives:
 

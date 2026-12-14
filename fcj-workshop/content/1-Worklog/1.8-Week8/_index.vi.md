@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 1.8. </b> "
 ---
 
-# NHẬT KÝ TUẦN 8
-
 **Kỳ báo cáo:** 26/11/2026 – 03/12/2026
 
 *Bản nháp hồi cứu: vui lòng xác nhận hoạt động và ngày dự kiến có đúng với trải nghiệm của bạn trước khi nộp.*

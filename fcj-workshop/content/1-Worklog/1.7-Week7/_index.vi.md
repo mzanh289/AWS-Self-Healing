@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 1.7. </b> "
 ---
 
-# NHẬT KÝ TUẦN 7
-
 **Kỳ báo cáo:** 18/11/2026 – 25/11/2026
 
 *Bản nháp hồi cứu: vui lòng xác nhận công việc dự án và, nếu đưa vào, việc tham dự sự kiện ngày 21/11.*

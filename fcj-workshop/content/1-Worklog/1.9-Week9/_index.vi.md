@@ -6,21 +6,19 @@ chapter: false
 pre: " <b> 1.9. </b> "
 ---
 
-# NHẬT KÝ TUẦN 9
-
 **Kỳ báo cáo:** 04/12/2026 – 11/12/2026
 
 *Bản nháp theo hồ sơ dự án có ngày: vui lòng xác nhận mức độ tham gia cá nhân và công việc dự kiến ngày 04/12 trước khi nộp.*
 
 ### Mục tiêu Tuần 9:
 
+- Hoàn thiện lộ trình Workshop xoay quanh kiến trúc, prerequisites, deployment, verification và cleanup của dự án.
 - Tích hợp Python workflow, Terraform configuration và tài liệu vận hành.
-- Rà soát các mốc offline test và hiểu rõ phạm vi kiểm chứng của chúng.
-- Liên hệ nội dung từ re:Invent Watch & Build Party với mục tiêu Cloud Operations của dự án.
+- Rà soát các mốc offline test và liên hệ bài học dự án với thực hành cloud operations.
 
 ### Công việc cần thực hiện trong tuần:
 
-Rà soát các mốc tích hợp, báo cáo offline và vấn đề còn lại trước lần chạy AWS live được ghi nhận ở kỳ tiếp theo.
+Hoàn thiện mạch nội dung Workshop, đối chiếu với dự án đã tích hợp và sắp xếp offline evidence cùng các bước vận hành để chuẩn bị cho lượt review cuối.
 
 ### Nhật ký công việc hằng ngày
 
@@ -34,8 +32,8 @@ Rà soát các mốc tích hợp, báo cáo offline và vấn đề còn lại t
 
 ### Kết quả Tuần 9:
 
-- Báo cáo dự án ghi nhận tích hợp Python Orchestrator, Terraform resources, recovery controls và hướng dẫn Workshop.
-- Có nhiều mốc xác minh offline riêng biệt; handover report ghi nhận 225 unit/contract tests pass trên 19 modules. Đây là kết quả được báo cáo, không phải lần chạy test mới cho worklog này.
-- Dùng các mốc xác minh offline làm cơ sở để rà soát workflow live trong Tuần 10.
+- Tài liệu Workshop bao quát luồng dự án từ kiến trúc và prerequisite đến deployment, verification và cleanup.
+- Báo cáo dự án ghi nhận tích hợp Python Orchestrator, Terraform resources, recovery controls và hướng dẫn vận hành.
+- Handover report ghi nhận 225 offline unit/contract tests pass trên 19 modules; đây là số liệu của một mốc báo cáo, không phải lần chạy test mới cho worklog này.
 
 [← Tuần 8](../1.8-week8/) · [Tuần 10 →](../1.10-week10/)

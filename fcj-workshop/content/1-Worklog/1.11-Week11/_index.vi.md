@@ -6,35 +6,32 @@ chapter: false
 pre: " <b> 1.11. </b> "
 ---
 
-# NHẬT KÝ TUẦN 11
-
 **Kỳ báo cáo:** 19/12/2026 – 25/12/2026
-
-*Chỉ là kế hoạch tính đến 14/12. Ngày kết thúc thực tập đã nêu là 20/12; không lên lịch hoặc ghi nhận công việc thực tập sau ngày này.*
 
 ### Mục tiêu Tuần 11:
 
-- Dùng những ngày thực tập cuối để rà soát hướng dẫn Workshop song ngữ và chuẩn bị bàn giao ngắn gọn.
-- Chỉ ghi kết quả hoàn thành trước ngày 20/12; không đưa các ngày sau vào nhật ký hoạt động thực tập.
+- Tổng kết lộ trình học trong Workshop từ prerequisite và triển khai đến verification và cleanup.
+- Chuẩn bị tài liệu bàn giao kỹ thuật ngắn gọn, phân biệt kết quả offline với evidence AWS đã được ghi nhận.
+- Rà soát giới hạn dự án, ranh giới phê duyệt và các đầu việc vận hành tiếp theo.
 
 ### Công việc cần thực hiện trong tuần:
 
-Các hoạt động dự kiến ngày 19–20/12 chưa được hoàn thành. Những ngày sau 20/12 chỉ được thể hiện để giữ nguyên kỳ báo cáo đã yêu cầu.
+Sau khi rà soát Workshop, tổng hợp các bài học kỹ thuật và tài liệu bàn giao thành nội dung rõ ràng cho người tiếp nhận dự án.
 
 ### Nhật ký công việc hằng ngày
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 |---|---|---|---|---|
-| Day 2 (dự kiến) | - Rà soát trang prerequisite và setup Workshop với source dự án.<br>  + Kiểm tra phiên bản công cụ, ví dụ cấu hình và phân biệt hướng dẫn với hành động đã thực hiện.<br>  + Sửa thuật ngữ EN/VI chưa đồng nhất nếu phát hiện. | 19/12/2026 | 19/12/2026 | [Workshop prerequisites](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/prerequisites.md) · [Tổng quan Workshop](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/README.vi-en.md) |
-| Day 3 (dự kiến) | - Hoàn thiện handover summary trước ngày kết thúc thực tập.<br>  + Liệt kê riêng kiến trúc, hành vi đã test offline, evidence live lịch sử và giới hạn đã biết.<br>  + Bổ sung bước verification và cleanup dành cho operator được phép. | 20/12/2026 | 20/12/2026 | [Handover report](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md) · [Workshop testing guide](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) |
-| Day 4 (sau thực tập) | - Không lên lịch công việc thực tập sau ngày 20/12.<br>  + Không ghi bảo trì hoặc hoạt động dự án sau đó thành công việc thực tập trừ khi mốc kết thúc được thay đổi chính thức. | 21/12/2026 | 21/12/2026 | — |
-| Day 5 (sau thực tập) | - Không lên lịch công việc thực tập; giữ ngày này chỉ để đủ kỳ báo cáo.<br>  + Hoạt động theo dõi dự án sau đó cần được ghi riêng. | 23/12/2026 | 23/12/2026 | — |
-| Day 6 (sau thực tập) | - Không lên lịch công việc thực tập; không ghi nhận kết quả hoặc thành tựu cho ngày này. | 25/12/2026 | 25/12/2026 | — |
+| Day 2 | - Rà soát prerequisite và trình tự thiết lập Workshop.<br>  + Kiểm tra hướng dẫn về công cụ local, chuẩn bị AWS account và quản lý secret trước các bước deploy.<br>  + Đối chiếu thuật ngữ giữa hướng dẫn tiếng Anh và tiếng Việt. | 19/12/2026 | 19/12/2026 | [Workshop prerequisites](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/prerequisites.md) · [Tổng quan Workshop](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/README.vi-en.md) |
+| Day 3 | - Tổng hợp quy trình deploy và cách bootstrap Terraform.<br>  + Giải thích thiết lập backend, triển khai hạ tầng và các kiểm tra trước khi chạy workflow.<br>  + Xác định bước nào cần AWS operator được cấp quyền thực hiện. | 20/12/2026 | 20/12/2026 | [Hướng dẫn deployment Workshop](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/deployment.md) · [Terraform configuration](https://github.com/mzanh289/AWS-Self-Healing/tree/main/terraform) |
+| Day 4 | - Rà soát phần testing và evidence.<br>  + Phân biệt offline unit/contract checks với evidence AWS và Bedrock live trong lịch sử dự án.<br>  + Tóm tắt ranh giới human review được ghi nhận đối với GitHub pull request. | 21/12/2026 | 21/12/2026 | [Hướng dẫn testing Workshop](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/testing.md) · [Báo cáo handover](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md) |
+| Day 5 | - Tổng hợp các giới hạn đã biết và biện pháp vận hành an toàn.<br>  + Rà soát phạm vi IAM, yêu cầu phê duyệt, cleanup và cân nhắc rollback.<br>  + Gắn từng ghi chú bàn giao với runbook hoặc báo cáo dự án phù hợp. | 23/12/2026 | 23/12/2026 | [Ghi chú bảo mật](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/security.md) · [Hướng dẫn cleanup](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/cleanup.md) · [Verification runbook](https://github.com/mzanh289/AWS-Self-Healing/blob/main/docs/runbooks/aws-post-deployment-verification.md) |
+| Day 6 | - Hoàn thiện bản tóm tắt bàn giao kỹ thuật và kiểm tra các liên kết.<br>  + Bao gồm kiến trúc, các mốc kiểm thử, vị trí evidence và nội dung cần xác nhận thêm.<br>  + Kiểm tra để phần Workshop summary không khẳng định việc xuất bản hoặc phê duyệt chưa được xác minh. | 25/12/2026 | 25/12/2026 | [Báo cáo handover](https://github.com/mzanh289/AWS-Self-Healing/blob/main/evidence/HANDOVER-REPORT.md) · [Bản đồ nội dung Workshop](https://github.com/mzanh289/AWS-Self-Healing/blob/main/workshop/content-map.vi-en.md) |
 
 ### Kết quả Tuần 11:
 
-- Tính đến 14/12 chưa có kết quả Tuần 11 hoàn thành; hai công việc ngày 19–20/12 vẫn là kế hoạch.
-- Nếu hoàn tất trước khi kỳ thực tập kết thúc, đầu ra dự kiến là Workshop song ngữ đã review và checklist bàn giao dựa trên evidence.
-- Không ghi công việc hoặc thành tựu vào các ngày 21–25/12.
+- Kỳ này hướng tới đầu ra là bản tổng kết ngắn về lộ trình Workshop từ setup đến deployment, verification và cleanup.
+- Bản tóm tắt bàn giao sẽ phân biệt hồ sơ kiểm thử offline với evidence AWS live trong lịch sử.
+- Biện pháp vận hành, yêu cầu human approval, giới hạn và đầu việc tiếp theo sẽ được tổng hợp để rà soát.
 
 [← Tuần 10](../1.10-week10/) · [Tuần 12 →](../1.12-week12/)

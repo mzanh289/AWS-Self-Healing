@@ -6,11 +6,7 @@ chapter: false
 pre: " <b> 1.3. </b> "
 ---
 
-# WEEK 3 WORKLOG
-
 **Reporting period:** 17/10/2026 – 24/10/2026
-
-*Retrospective draft: please confirm that these activities and proposed day-level dates match your experience before submission.*
 
 ### Week 3 Objectives:
 
@@ -37,6 +33,6 @@ Explore the main design choices and translate the AWS service research into init
 - Established a first-pass serverless, event-driven architecture for the project.
 - Identified Amazon Bedrock as an analysis component, not an unrestricted operator.
 - Set the GitHub Pull Request and human review as the route for proposing a change; Terraform provides the infrastructure definition.
-- Carried the initial scope into the architecture-design work planned for Week 4.
+- Established initial scope questions to address during the architecture design in Week 4.
 
 [← Week 2](../1.2-week2/) · [Week 4 →](../1.4-week4/)
