@@ -1,0 +1,189 @@
+<mxfile host="prompt2aws" version="1" exporter="p2a-export/1">
+  <diagram id="c-page_main" name="prompt2aws">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="c-aws_cloud" value="AWS Cloud" style="rounded=0;fillColor=none;strokeColor=#232F3E;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;p2a_kind=aws_cloud;" vertex="1" parent="1">
+          <mxGeometry x="184" y="24" width="1640" height="616" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-external_zone" value="External Zone" style="rounded=0;fillColor=none;strokeColor=#7D8998;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;p2a_kind=external_zone;" vertex="1" parent="1">
+          <mxGeometry x="1976" y="256" width="360" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-aws_account" value="AWS Account" style="rounded=0;fillColor=none;strokeColor=#232F3E;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;p2a_kind=aws_account;" vertex="1" parent="c-aws_cloud">
+          <mxGeometry x="24" y="56" width="1592" height="536" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-region_primary" value="Primary Region" style="rounded=0;fillColor=none;strokeColor=#00A4A6;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;p2a_kind=region;" vertex="1" parent="c-aws_account">
+          <mxGeometry x="288" y="56" width="1280" height="456" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-bedrock" value="Amazon Bedrock" style="shape=mxgraph.aws4.bedrock;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=service:artificial-intelligence:amazon-bedrock;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="1152" y="56" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-cw_alarm" value="CloudWatch Alarm" style="shape=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=resource:management-tools:amazon-cloudwatch-alarm;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="304" y="112" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-cw_logs_demo" value="CloudWatch Logs (Demo)" style="shape=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=service:management-tools:amazon-cloudwatch;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="308" y="264" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-cw_logs_orch" value="CloudWatch Logs (Orch)" style="shape=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=service:management-tools:amazon-cloudwatch;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="1152" y="192" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-demo_lambda" value="Demo Lambda" style="shape=mxgraph.aws4.lambda;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=service:compute:aws-lambda;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="48" y="208" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-eventbridge_rule" value="EventBridge Rule" style="shape=mxgraph.aws4.eventbridge;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=resource:application-integration:amazon-eventbridge-rule;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="548" y="184" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-github_repo" value="GitHub Repository" style="rounded=1;arcSize=10;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=external_system;" vertex="1" parent="c-external_zone">
+          <mxGeometry x="56" y="48" width="48" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-human_reviewer" value="Human Reviewer" style="rounded=1;arcSize=10;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=actor;" vertex="1" parent="c-external_zone">
+          <mxGeometry x="260" y="48" width="48" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-iam_roles" value="IAM Roles" style="shape=mxgraph.aws4.identity_and_access_management;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=service:security-identity:aws-identity-and-access-management;" vertex="1" parent="c-aws_account">
+          <mxGeometry x="60" y="232" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-orchestrator_lambda" value="Orchestrator Lambda" style="shape=mxgraph.aws4.lambda;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=service:compute:aws-lambda;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="816" y="208" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-ssm_param_store" value="SSM Parameter Store" style="shape=mxgraph.aws4.systems_manager;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=service;p2a_catalog_id=aws-icons;p2a_entry_id=resource:management-tools:aws-systems-manager-parameter-store;" vertex="1" parent="c-region_primary">
+          <mxGeometry x="1156" y="328" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-test_caller" value="Test Caller" style="rounded=1;arcSize=10;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;html=0;p2a_node_kind=actor;" vertex="1" parent="1">
+          <mxGeometry x="36" y="296" width="48" height="48" as="geometry"/>
+        </mxCell>
+        <object id="c-edge_alarm_eventbridge" label="State change ALARM" p2a_description="EventBridge rule filtered strictly to this project&apos;s alarm name and ALARM state">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-cw_alarm" target="c-eventbridge_rule">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1040" y="280"/>
+                <mxPoint x="1040" y="352"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_demo_alarm" label="Lambda Errors metric" p2a_description="Native AWS/Lambda Errors metric &gt;= 1 triggers ALARM state">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-demo_lambda" target="c-cw_alarm">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="616" y="368"/>
+                <mxPoint x="616" y="280"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_demo_logs" label="Exception logs" p2a_description="Runtime KeyError stack trace &amp; request context; IAM logs:PutLogEvents">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-demo_lambda" target="c-cw_logs_demo">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="800" y="384"/>
+                <mxPoint x="800" y="432"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_eventbridge_orch" label="Invoke orchestrator" p2a_description="Triggers controlled remediation pipeline on valid alarm event; IAM lambda:InvokeFunction">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-eventbridge_rule" target="c-orchestrator_lambda">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1304" y="352"/>
+                <mxPoint x="1304" y="376"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_github_reviewer" label="Manual review" p2a_description="Human-in-the-loop inspection of root cause, evidence, Terraform diff, test plan &amp; risk; No auto-merge">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-github_repo" target="c-human_reviewer">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="c-edge_iam_demo" label="Demo Lambda Role" p2a_description="Least-privilege demo_lambda IAM role (logs:PutLogEvents only; no Bedrock/SSM permissions)">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-iam_roles" target="c-demo_lambda">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="536" y="336"/>
+                <mxPoint x="536" y="384"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_iam_orch" label="Orchestrator Role" p2a_description="Least-privilege orchestrator_lambda IAM role scoped to project log groups, SSM path, and Bedrock InvokeModel">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-iam_roles" target="c-orchestrator_lambda">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="544" y="352"/>
+                <mxPoint x="544" y="320"/>
+                <mxPoint x="1312" y="320"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_logs_orch" label="Read incident logs" p2a_description="Bounded CloudWatch Logs FilterLogEvents evidence query; IAM logs:FilterLogEvents">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-cw_logs_demo" target="c-orchestrator_lambda">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1008" y="432"/>
+                <mxPoint x="1008" y="440"/>
+                <mxPoint x="1144" y="440"/>
+                <mxPoint x="1144" y="392"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_orch_bedrock" label="Structured prompt" p2a_description="Bounded evidence payload sent to Amazon Ergo via Bedrock Converse API (client.converse) returning root cause, patch, test plan &amp; risk; IAM bedrock:InvokeModel">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-orchestrator_lambda" target="c-bedrock">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1384" y="360"/>
+                <mxPoint x="1384" y="224"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_orch_github" label="Read allowlist + Branch + commit + PR" p2a_description="Read allowlisted files only (lambda/demo/handler.py, terraform/demo_lambda.tf, terraform/variables.tf) and check duplicate branch/PR; create remediation branch, commit patch, and open Pull Request only (no merge/deploy)">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="c-orchestrator_lambda" target="c-github_repo">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1632" y="368"/>
+                <mxPoint x="1632" y="312"/>
+                <mxPoint x="2024" y="312"/>
+                <mxPoint x="2024" y="328"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_orch_logs" label="Audit logs" p2a_description="Redacted structured JSON audit log with correlation ID (zero secrets); IAM logs:PutLogEvents">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-orchestrator_lambda" target="c-cw_logs_orch">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1640" y="384"/>
+                <mxPoint x="1640" y="360"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_orch_ssm" label="Read token / GetParameter" p2a_description="SSM Parameter Store Standard SecureString (WithDecryption=true, never logged); IAM ssm:GetParameter">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-orchestrator_lambda" target="c-ssm_param_store">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1408" y="392"/>
+                <mxPoint x="1408" y="496"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="c-edge_test_demo" label="Invoke demo" p2a_description="Deterministic KeyError: Python reads REQUIRED_BUCKET while Terraform misconfigures REQUIRED_BUKET.">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=none;endArrow=classic;" edge="1" parent="1" source="c-test_caller" target="c-demo_lambda">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="256" y="320"/>
+                <mxPoint x="256" y="296"/>
+                <mxPoint x="544" y="296"/>
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
